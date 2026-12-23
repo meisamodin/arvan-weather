@@ -120,3 +120,12 @@
 - Forecast tab: tools (read aloud TTS, 16-day CSV, city link), `py` this day in 10 years + possible record, `oc` occasions, `as` sky calendar + moon month, `fl` GloFAS flood, `td` tides (Gulf coast only), `eo` NASA EONET, `kp` NOAA Kp, `rg` rain gauge diary (`rgLog`). Travel tab: trip weather by date (forecast ≤16 d, else 10-year climate).
 - App: cfg gets `lang`, `cm` (commute times), `more` (up to 4 other cities). WxJob: English notifications (`EN`, `TR`), history `nlog` (bridge `nlog()`), commute alert 20–100 min before, severe alerts for other cities, `days` for the new 4×1 widget (WxWidgetDays) and 1×1 widget (WxWidgetMini); bridge `widgetDays()`.
 - Tests: smoke.py now answers the language step, mocks flood/EONET/SWPC/tides and runs an English pass (`EN_LEFT` = Persian text left untranslated).
+
+## 1.32.0 — accuracy pack (50 more)
+- `vf` verification: Previous Runs API per model (`pr.<id>`, 6 h), 24 h-forecast MAE + rain hit rate over 10 days, forecast change since yesterday's run, yesterday forecast vs actual; `S.localSkill` reweights `SMART` by local MAE (`skill.<id>`).
+- Model run times from `api.open-meteo.com/data/<model>/static/meta.json`; reloads when a newer run lands.
+- `obc`: IDW of nearest 3 METARs, bias-corrected next 12 h (e-folding 6 h), personal correction `pcorr.<id>` (6 h), TAF of nearest airport decoded.
+- `prb`: GEFS+ECMWF ENS (82 members, `ens82.<id>`): P(rain≥1/≥10), frost, 35°+, gust 50+, snow, 10–90% high, daily confidence, 7-day total percentiles, rain-at-hour query.
+- `sy` (`x132.<id>`): 500 hPa trough/ridge, cold front, inversion (BLH<300 m, calm, warm 925), hail, 3 h flash flood, road ice (soil 0 cm), dust storm, snow depth & SLR, model sounding 1000–300 hPa, 15-min 24 h chart with slider, auto discussion.
+- `an`: per-day anomaly/percentile vs 10-year ±7 days, 90-day drought index; wind rose; exact elevation per city (`c.elev` → `&elevation=`).
+- WxJob: tomorrow-forecast-change alert (`fcm_<date>`, ≥4° or +40% rain), hail (96/99), night fog (RH≥97, wind<8), 8° drop in 6 h.

@@ -184,6 +184,18 @@ def handle(route):
         d0 = datetime.strptime(q['start_date'][0], '%Y-%m-%d'); n = (datetime.strptime(q['end_date'][0], '%Y-%m-%d') - d0).days + 1
         t = [(d0 + timedelta(days=k)) for k in range(n)]
         return J({'daily': {'time': [x.strftime('%Y-%m-%d') for x in t], 'temperature_2m_max': [round(22 + 13 * math.sin((x.timetuple().tm_yday - 105) / 365 * 2 * math.pi) + (k % 7) - 3 + (x.year - 1995) * .05, 1) for k, x in enumerate(t)], 'temperature_2m_min': [round(10 + 11 * math.sin((x.timetuple().tm_yday - 105) / 365 * 2 * math.pi) + (k % 5) - 2, 1) for k, x in enumerate(t)], 'precipitation_sum': [round(max(0, math.cos(x.timetuple().tm_yday / 365 * 2 * math.pi)) * (k % 4) * (0.5 + (x.year * 7 % 10) / 8), 1) for k, x in enumerate(t)]}})
+    if u.hostname == 'previous-runs-api.open-meteo.com':
+        T = [(NOW.replace(hour=0) - timedelta(days=10) + timedelta(hours=k)) for k in range(13 * 24)]
+        b = {'ecmwf_ifs025': .4, 'icon_seamless': .9, 'gfs_seamless': 1.6, 'ukmo_seamless': .7, 'meteofrance_seamless': 1.1}.get(q['models'][0], 1)
+        a = [round(12 + 7 * math.sin((x.hour - 9) / 24 * 2 * math.pi), 1) for x in T]
+        return J({'hourly': {'time': [x.strftime('%Y-%m-%dT%H:%M') for x in T], 'temperature_2m': a, 'temperature_2m_previous_day1': [round(v + b * math.sin(i / 5), 1) for i, v in enumerate(a)], 'precipitation': [.5 if i % 50 < 4 else 0 for i in range(len(T))], 'precipitation_previous_day1': [.5 if i % 50 < 5 else 0 for i in range(len(T))]}})
+    if u.hostname == 'api.open-meteo.com' and u.path.startswith('/data/'):
+        import time as _t
+        return J({'last_run_initialisation_time': int(_t.time()) // 21600 * 21600 - 21600, 'last_run_availability_time': int(_t.time()) - 7200})
+    if u.hostname == 'aviationweather.gov' and 'taf' in u.path:
+        import time as _t
+        n = int(_t.time())
+        return J([{'rawTAF': 'TAF OIII 230500Z 2306/2412 27010KT 9999 SCT030 TEMPO 2312/2316 -TSRA BKN025CB', 'fcsts': [{'timeFrom': n, 'timeTo': n + 6 * 3600, 'wdir': 270, 'wspd': 10, 'visib': '6+'}, {'timeFrom': n + 6 * 3600, 'timeTo': n + 10 * 3600, 'fcstChange': 'TEMPO', 'wspd': 15, 'wgst': 28, 'visib': 5, 'wxString': '-TSRA'}]}])
     if u.hostname == 'flood-api.open-meteo.com':
         T = [(NOW + timedelta(days=k)).strftime('%Y-%m-%d') for k in range(30)]
         return J({'daily': {'time': T, 'river_discharge': [20 + 40 * math.exp(-((k - 6) / 3) ** 2) for k in range(30)], 'river_discharge_median': [18] * 30, 'river_discharge_max': [90] * 30}})

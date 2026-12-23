@@ -154,6 +154,7 @@ public class WxJob {
     }
 
     static final String[][] TR = {
+            {"پیش‌بینی فردا عوض شد", "Tomorrow's forecast changed"}, {"هشدار تگرگ", "Hail warning"}, {"رعد و برق همراه تگرگ پیش‌بینی می‌شود. ماشین را زیر سقف ببر.", "thunderstorms with hail expected. Park under cover."}, {"هشدار مه", "Fog warning"}, {"مه غلیظ محتمل است. با احتیاط و چراغ مه‌شکن رانندگی کن.", "dense fog likely. Drive carefully with fog lights."}, {"افت ناگهانی دما", "Sudden temperature drop"}, {"دما ظرف ۶ ساعت", "temperature falls within 6 h by"}, {"درجه پایین می‌آید (احتمالاً عبور جبهه‌ی سرد). لباس گرم همراه داشته باش.", "degrees (likely a cold front). Take warm clothes."},
             {"احتمال بارش حدود ساعت", "Rain chance around"}, {"در ۲۴ ساعت آینده احتمال رعد و برق هست.", "Thunderstorms possible in the next 24 hours."}, {"مسیر رفت", "Commute out"}, {"مسیر برگشت", "Commute home"}, {"چتر یادت نره", "take an umbrella"},
             {"چتر همراهت باشه", "take an umbrella"}, {"ضدآفتاب فراموش نشه", "don't forget sunscreen"}, {"UV بالا؛", "High UV;"},
             {"هوای فردا", "Tomorrow's weather"}, {"هوای امروز", "Today's weather"}, {"احتمال بارش", "rain chance"}, {"کمینه", "low"}, {"بیشینه", "high"},
@@ -239,7 +240,7 @@ public class WxJob {
         try {
             String u = "https://api.open-meteo.com/v1/forecast?latitude=" + o.getDouble("lat") + "&longitude=" + o.getDouble("lon")
                     + "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m"
-                    + "&hourly=temperature_2m,weather_code,precipitation_probability,wind_gusts_10m,is_day"
+                    + "&hourly=temperature_2m,weather_code,precipitation_probability,wind_gusts_10m,is_day,relative_humidity_2m,wind_speed_10m"
                     + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code,sunrise,sunset,uv_index_max"
                     + "&minutely_15=precipitation&forecast_days=5&forecast_hours=50&forecast_minutely_15=8&timezone=auto";
             String key = o.optString("key", "");
@@ -401,6 +402,38 @@ public class WxJob {
                     }
                 } catch (Exception ignored) {
                 }
+            }
+            if (mode == 0 && o.optBoolean("sev", true)) {
+                // tomorrow's forecast changed a lot since we last looked
+                try {
+                    String tk = dl.getJSONArray("time").getString(1);
+                    double tmx = dl.getJSONArray("temperature_2m_max").optDouble(1);
+                    int tpp = dl.getJSONArray("precipitation_probability_max").optInt(1, 0);
+                    String mem = sp.getString("fcm_" + tk, "");
+                    if (mem.isEmpty()) sp.edit().putString("fcm_" + tk, tmx + "," + tpp).apply();
+                    else {
+                        String[] pq = mem.split(",");
+                        double d0 = tmx - Double.parseDouble(pq[0]);
+                        int p0 = Integer.parseInt(pq[1]);
+                        if ((Math.abs(d0) >= 4 || tpp - p0 >= 40) && once(sp, "fch" + tk, 30)) {
+                            notify(c, 760, "🔄 پیش‌بینی فردا عوض شد" + where, (Math.abs(d0) >= 4 ? "بیشینه " + deg(Double.parseDouble(pq[0]), F) + " ← " + deg(tmx, F) + " " : "") + (tpp - p0 >= 40 ? "احتمال بارش " + fa(String.valueOf(p0)) + "٪ ← " + fa(String.valueOf(tpp)) + "٪" : ""));
+                            sp.edit().putString("fcm_" + tk, tmx + "," + tpp).apply();
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+                JSONArray hrh = hr.optJSONArray("relative_humidity_2m"), hws = hr.optJSONArray("wind_speed_10m");
+                int hail = -1, fog = -1, drop = -1;
+                for (int i = start; i < Math.min(ht.length(), start + 24); i++) {
+                    int cc = hc.optInt(i);
+                    if (hail < 0 && (cc == 96 || cc == 99)) hail = i;
+                    int H = Integer.parseInt(ht.getString(i).substring(11, 13));
+                    if (fog < 0 && hrh != null && hws != null && (H >= 21 || H <= 8) && hrh.optDouble(i, 0) >= 97 && hws.optDouble(i, 99) < 8) fog = i;
+                    if (drop < 0 && i + 6 < ht.length() && htmp.optDouble(i, 0) - htmp.optDouble(i + 6, 0) >= 8) drop = i;
+                }
+                if (hail >= 0 && once(sp, "hail" + today2, 20)) notify(c, 761, "🧊 هشدار تگرگ" + where, "از حدود ساعت " + fa(ht.getString(hail).substring(11, 13)) + " رعد و برق همراه تگرگ پیش‌بینی می‌شود. ماشین را زیر سقف ببر.");
+                if (fog >= 0 && once(sp, "fog" + today2, 20)) notify(c, 762, "🌫️ هشدار مه" + where, "از حدود ساعت " + fa(ht.getString(fog).substring(11, 13)) + " مه غلیظ محتمل است. با احتیاط و چراغ مه‌شکن رانندگی کن.");
+                if (drop >= 0 && once(sp, "drop" + today2, 20)) notify(c, 763, "📉 افت ناگهانی دما" + where, "از حدود ساعت " + fa(ht.getString(drop).substring(11, 13)) + " دما ظرف ۶ ساعت " + fa(String.valueOf(Math.round(htmp.optDouble(drop) - htmp.optDouble(drop + 6)))) + " درجه پایین می‌آید (احتمالاً عبور جبهه‌ی سرد). لباس گرم همراه داشته باش.");
             }
             // commute: an hour before leaving / returning, warn if rain is likely around that time
             JSONArray cm = o.optJSONArray("cm");
