@@ -408,6 +408,13 @@ body[data-fx=fog]{--bg1:#6b7480!important;--bg2:#a9b1ba!important}
   <div class="sec">هشدارها</div>
   <div class="setl"><span>خلاصه صبحگاهی هوا<br><small style="color:var(--dim)">هر صبح یک اعلان کوتاه (برنامه نصب‌شده روی اندروید)</small></span><button class="sw" id="mornSw" aria-label="خلاصه صبحگاهی"></button></div>
   <div class="setl"><span>اعلان هشدارهای جوی<br><small style="color:var(--dim)">طوفان، گرد و غبار، یخبندان، گرمای شدید، آلودگی</small></span><button class="sw" id="notifSw" aria-label="اعلان"></button></div>
+  <div id="appSet" style="display:none">
+  <div class="setl"><span>ساعت خلاصه صبحگاهی</span><input class="inp" type="time" id="mTime" value="07:30" style="width:auto;padding:7px 10px"></div>
+  <div class="setl"><span>هشدار «بارش نزدیک است»<br><small style="color:var(--dim)">وقتی تا ۲ ساعت آینده در شهر انتخابی بارش شروع شود (حتی وقتی برنامه بسته است)</small></span><button class="sw" id="nRainSw" aria-label="بارش نزدیک"></button></div>
+  <div class="setl"><span>هشدار هوای شدید در پس‌زمینه<br><small style="color:var(--dim)">رعد و برق، باد شدید، گرمای شدید، یخبندان و برف سنگین تا ۲۴ ساعت آینده</small></span><button class="sw" id="nSevSw" aria-label="هوای شدید"></button></div>
+  <div class="setl" style="font-size:12px;color:var(--dim)"><span>ویجت: صفحه‌ی اصلی گوشی را نگه دار › ویجت‌ها › «اروان ودر». شهر ویجت و اعلان‌ها همان شهری است که الان در برنامه انتخاب کرده‌ای.</span></div>
+  </div>
+  <a class="row" id="apkLink" href="https://github.com/meisamodin/arvan-weather/releases/latest/download/ArvanWeather.apk" style="text-decoration:none;color:inherit;display:none"><span style="font-size:22px">📱</span><span class="t"><b>دانلود اپ اندروید</b><small>ویجت صفحه‌ی اصلی، هشدار بارش نزدیک و هوای شدید حتی وقتی برنامه بسته است</small></span><span>‹</span></a>
   <div class="sec">ابزارها</div>
   <a class="row" id="toolsLink" href="tools.html" style="text-decoration:none;color:inherit"><span style="font-size:22px">🧰</span><span class="t"><b>ابزارهای کاربردی</b><small>اوقات شرعی، تقویم، قبله‌نما، ماشین‌حساب، تبدیل واحد، قیمت ارز و طلا، مترو و…</small></span><span>‹</span></a>
   <div class="sec">پشتیبان‌گیری</div>
@@ -447,7 +454,7 @@ body[data-fx=fog]{--bg1:#6b7480!important;--bg2:#a9b1ba!important}
 
 <script>
 'use strict';
-const VERSION='1.24.0';
+const VERSION='1.25.0';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem('aw.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('aw.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('aw.'+k)}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2233,6 +2240,31 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(HFX){HF
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(S.home&&cities.find(c=>c.id===S.home)){curId=S.home;LS.set('cur',curId)}
 applyTheme();load(false);try{const qt=new URLSearchParams(location.search).get('tab')||(S.startTab!=='now'?S.startTab:'');if(['fc','rd','tr','aq','map','md'].includes(qt))setTimeout(()=>go(qt),300)}catch(e){}if(FIRST_RUN)setTimeout(onboard,400);updOnline();
+
+/* ---------- Android app (MGNative bridge): widgets, background alerts, morning summary ---------- */
+const APP=window.MGNative||null;
+const appEmo=(c,day)=>c===0?(day?'☀️':'🌙'):c<=2?(day?'⛅':'☁️'):c===3?'☁️':c<=48?'🌫️':(c<=67||(c>=80&&c<=82))?'🌧️':(c<=77||c===85||c===86)?'🌨️':'⛈️';
+function appCfg(){if(!APP||!APP.wxCfg)return;try{const c=city();APP.wxCfg(JSON.stringify({lat:c.lat,lon:c.lon,name:c.name,t:S.t,morning:!!S.morning,mtime:S.mtime||'07:30',rain:S.nRain!==false,sev:S.nSev!==false,key:S.omKey||''}))}catch(e){}}
+function appWidget(){if(!APP||!APP.widget||!D||!D.current)return;try{const c=city(),cu=D.current,dy=D.daily||{},hr=D.hourly||{},k=cu.time.slice(0,13);let st=(hr.time||[]).findIndex(t=>t.slice(0,13)>k);if(st<0)st=0;const hours=[];for(let i=st;i<Math.min((hr.time||[]).length,st+5);i++)hours.push([fa(hr.time[i].slice(11,13)),appEmo(hr.weather_code[i],hr.is_day?hr.is_day[i]===1:1),tS(hr.temperature_2m[i])]);
+ APP.widget(JSON.stringify({name:c.name,t:tS(cu.temperature_2m),code:cu.weather_code,day:cu.is_day===1,txt:WC[cu.weather_code]||'',hi:tS((dy.temperature_2m_max||[])[0]),lo:tS((dy.temperature_2m_min||[])[0]),pp:(dy.precipitation_probability_max||[])[0]||0,feels:tS(cu.apparent_temperature),hours}))}catch(e){}}
+if(APP){
+ document.documentElement.classList.add('in-app');
+ const as=$('#appSet');if(as)as.style.display='';
+ if(S.nRain==null){S.nRain=true;S.nSev=true;saveS()}
+ setMorning=async function(on){S.morning=on;saveS();try{APP.reqNotif&&APP.reqNotif()}catch(e){}appCfg();toast(on?'خلاصه صبحگاهی ساعت '+fa(S.mtime||'07:30')+' فعال شد':'خلاصه صبحگاهی خاموش شد');return true};
+ const _rs=renderSettings;renderSettings=function(){_rs();const mt=$('#mTime');if(mt)mt.value=S.mtime||'07:30';const r=$('#nRainSw');if(r)r.classList.toggle('on',S.nRain!==false);const v=$('#nSevSw');if(v)v.classList.toggle('on',S.nSev!==false)};
+ $('#mTime').onchange=e=>{S.mtime=e.target.value||'07:30';saveS();appCfg();toast('ذخیره شد')};
+ $('#nRainSw').onclick=()=>{S.nRain=S.nRain===false;saveS();try{APP.reqNotif&&APP.reqNotif()}catch(e){}appCfg();renderSettings();toast(S.nRain?'هشدار بارش نزدیک روشن شد':'خاموش شد')};
+ $('#nSevSw').onclick=()=>{S.nSev=S.nSev===false;saveS();try{APP.reqNotif&&APP.reqNotif()}catch(e){}appCfg();renderSettings();toast(S.nSev?'هشدار هوای شدید روشن شد':'خاموش شد')};
+ const _ra=renderAll;renderAll=function(){_ra();appWidget();appCfg()};
+ window.awResume=()=>{try{if(D&&Date.now()-(D._t||0)>10*60e3)load(false)}catch(e){}};
+ setTimeout(()=>{appCfg();appWidget()},1500);
+}else if(/android/i.test(navigator.userAgent)){const al=$('#apkLink');if(al)al.style.display='';
+ // visitors of the website on Android: a one-tap prompt to install the app (again after 3 days if dismissed)
+ const apkAsk=()=>{try{const last=+LS.get('apkAsk',0);if(Date.now()-last<3*864e5||document.getElementById('apkBar'))return;if(document.querySelector('.sheet.on')){setTimeout(apkAsk,15000);return}const b=document.createElement('div');b.id='apkBar';b.setAttribute('role','dialog');
+  b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9999;background:linear-gradient(135deg,#1d4ed8,#2b7de9);color:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 12px 30px rgba(0,0,0,.35);direction:rtl;font-size:14px;line-height:1.7';
+  b.innerHTML='<img src="icons/icon-192.png" alt="" style="width:44px;height:44px;border-radius:12px;flex:none"><div style="flex:1"><b>اپ اندروید اروان ودر</b><div style="font-size:12px;opacity:.9">ویجت صفحه‌ی اصلی و هشدار بارش نزدیک، حتی وقتی برنامه بسته است</div></div><a id="apkGo" href="https://github.com/meisamodin/arvan-weather/releases/latest/download/ArvanWeather.apk" style="background:#fff;color:#1d4ed8;font-weight:800;border-radius:12px;padding:8px 12px;text-decoration:none;flex:none">نصب</a><button id="apkNo" aria-label="بستن" style="background:none;border:0;color:#fff;font-size:20px;flex:none;cursor:pointer">✕</button>';
+  document.body.appendChild(b);const done=()=>{LS.set('apkAsk',Date.now());b.remove()};$('#apkNo').onclick=done;$('#apkGo').onclick=()=>{LS.set('apkAsk',Date.now());setTimeout(()=>b.remove(),300);toast('بعد از دانلود، فایل را باز کن و «نصب» را بزن')}}catch(e){}};setTimeout(apkAsk,2500)}
 </script>
 </body>
 </html>

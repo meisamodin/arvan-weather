@@ -87,3 +87,11 @@
 
 ## v1.24.0
 - `nowObsCheck()`: when the model says dry "now", samples the latest RainViewer tile (z7, ±6 km, alpha>40, ≥15% of pixels) and the nearest METAR within 45 km (wx RA/DZ/SN/SH/TS/GR/PL, <90 min). If either shows precipitation, `D.current` is overridden (`_ov`, original code in `_mc`), a banner explains the correction, nowcast text adapts, and page rain/snow FX start. Requires RainViewer tile CORS (createImageBitmap + getImageData).
+
+## v1.25.0 — Android app
+- `android/`: native WebView wrapper (package `ir.arvanping.arvanweather`, adapted from Lunar cycle's). Web files are bundled into `assets/www` by `.github/workflows/android.yml`; auto-update from `update.json` (main + dl branch + GitHub Pages), never forced.
+- Bridge `MGNative` (same names as Lunar cycle): `wxCfg(json)` (city lat/lon/name, unit, morning on/time, rain/severe alerts, optional Open-Meteo key), `widget(json)` (fresh numbers after each load), `reqNotif`, `notify`, `share`, `saveFile`…
+- `WxJob` (Java): every ~30 min (inexact alarm) fetches Open-Meteo for the chosen city → widgets (`WxWidget` 2×2, `WxWidgetWide` 4×2 with 5 hours), «بارش نزدیک است» (minutely_15, once per 3 h), severe weather in 24 h (thunder, gusts ≥60, ≥40°C, frost, heavy snow; once per kind per day), morning summary at `mtime`.
+- Web: settings rows `#appSet` (in app only), APK download row and an install bar `#apkBar` for website visitors on Android (again after 3 days if dismissed).
+- `stats.html`: downloads from GitHub releases + jsDelivr.
+- Signing: repo secrets KEYSTORE_B64, KEYSTORE_PASS, KEY_ALIAS (without them the workflow builds a debug APK artifact only, no release).
