@@ -95,3 +95,8 @@
 - Web: settings rows `#appSet` (in app only), APK download row and an install bar `#apkBar` for website visitors on Android (again after 3 days if dismissed).
 - `stats.html`: downloads from GitHub releases + jsDelivr.
 - Signing: repo secrets KEYSTORE_B64, KEYSTORE_PASS, KEY_ALIAS (without them the workflow builds a debug APK artifact only, no release).
+
+## v1.26.0
+- «هشدارهای من» (`RULES`, `S.rules`, `myCard/myHits/myEdit`): user rules (temp below/above, daily rain, gusts, UV, any snow, AQI) checked over 48 h on the Now tab (card key `my`); sent to the app in `wxCfg.rules` and checked in `WxJob` in the background (one notification per rule per day).
+- Forecast tab: «مقایسه با شهر دیگر» (`cmpCard/cmpFill`, 7 days, cache 30 min `aw.cmp.*`) and «۳۰ روز گذشته» (`pastCard/pastFill`, forecast API past_days=31, cache 6 h `aw.past30.*`).
+- App: tomorrow's summary in the evening (`eve`, `etime`, alarm `aw.evening`), «بارش بند می‌آید» (`stop`), AQI>150 alert (`aqi`, air-quality API).

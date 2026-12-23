@@ -62,6 +62,18 @@ public class WxJob {
                 if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, k.getTimeInMillis(), mp);
                 else am.set(AlarmManager.RTC_WAKEUP, k.getTimeInMillis(), mp);
             }
+            PendingIntent ep = pi(c, "aw.evening", 33);
+            am.cancel(ep);
+            if (o.optBoolean("eve", false)) {
+                String[] hm = o.optString("etime", "21:00").split(":");
+                Calendar k = Calendar.getInstance();
+                k.set(Calendar.HOUR_OF_DAY, Integer.parseInt(hm[0]));
+                k.set(Calendar.MINUTE, Integer.parseInt(hm[1]));
+                k.set(Calendar.SECOND, 0);
+                if (k.getTimeInMillis() <= System.currentTimeMillis() + 30000L) k.add(Calendar.DAY_OF_MONTH, 1);
+                if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, k.getTimeInMillis(), ep);
+                else am.set(AlarmManager.RTC_WAKEUP, k.getTimeInMillis(), ep);
+            }
         } catch (Exception ignored) {
         }
     }
@@ -161,6 +173,12 @@ public class WxJob {
     }
 
     static synchronized void run(Context c, boolean morning) {
+        run(c, morning ? 1 : 0);
+    }
+
+    // mode: 0 = regular check, 1 = morning summary, 2 = tomorrow's summary in the evening
+    static synchronized void run(Context c, int mode) {
+        boolean morning = mode == 1;
         SharedPreferences sp = c.getSharedPreferences("mg", Context.MODE_PRIVATE);
         JSONObject o = cfg(c);
         if (!o.has("lat")) return;
@@ -171,7 +189,7 @@ public class WxJob {
                     + "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m"
                     + "&hourly=temperature_2m,weather_code,precipitation_probability,wind_gusts_10m,is_day"
                     + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code,sunrise,sunset,uv_index_max"
-                    + "&minutely_15=precipitation&forecast_days=2&forecast_hours=26&forecast_minutely_15=8&timezone=auto";
+                    + "&minutely_15=precipitation&forecast_days=3&forecast_hours=50&forecast_minutely_15=8&timezone=auto";
             String key = o.optString("key", "");
             if (!key.isEmpty()) u = u.replace("https://api.", "https://customer-api.") + "&apikey=" + key;
             JSONObject d = new JSONObject(get(u));
@@ -202,6 +220,14 @@ public class WxJob {
             sp.edit().putString("wx", w.toString()).apply();
             WxWidget.updateAll(c);
             String where = name.isEmpty() ? "" : " " + name;
+            if (mode == 2) {
+                JSONArray dc = dl.getJSONArray("weather_code");
+                notify(c, 708, "🌙 هوای فردا" + where,
+                        txt(dc.optInt(1)) + " · کمینه " + deg(dl.getJSONArray("temperature_2m_min").optDouble(1), F) + " · بیشینه " + deg(dl.getJSONArray("temperature_2m_max").optDouble(1), F)
+                                + " · احتمال بارش " + fa(String.valueOf(dl.getJSONArray("precipitation_probability_max").optInt(1, 0))) + "٪"
+                                + (dl.getJSONArray("precipitation_sum").optDouble(1, 0) >= 1 ? "\n☂️ فردا چتر همراهت باشه" : ""));
+                return;
+            }
             if (morning) {
                 notify(c, 701, "☀️ هوای امروز" + where,
                         txt(dl.getJSONArray("weather_code").optInt(0)) + " · کمینه " + w.getString("lo") + " · بیشینه " + w.getString("hi")
@@ -241,10 +267,66 @@ public class WxJob {
                 if (tmin <= 0 && t > 2 && once(sp, "frost" + today, 20)) notify(c, 706, "❄️ هشدار یخبندان" + where, "دما تا " + deg(tmin, F) + " پایین می‌آید. مراقب لوله‌ها، گیاهان و جاده‌ی لغزنده باش.");
                 if (snow && once(sp, "snow" + today, 20)) notify(c, 707, "🌨️ هشدار برف سنگین" + where, "در ۲۴ ساعت آینده بارش برف سنگین پیش‌بینی می‌شود. زنجیر چرخ و لباس گرم همراه داشته باش.");
             }
+            String today2 = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
+            // it is raining now and stops within ~1.5 hours
+            if (o.optBoolean("stop", true) && wet(code)) {
+                JSONObject m = d.optJSONObject("minutely_15");
+                JSONArray mp = m == null ? null : m.optJSONArray("precipitation");
+                if (mp != null) for (int i = 1; i < Math.min(mp.length(), 7); i++) {
+                    boolean dry = true;
+                    for (int j = i; j < mp.length(); j++) if (mp.optDouble(j, 0) >= 0.1) { dry = false; break; }
+                    if (dry) {
+                        if (once(sp, "stop", 3)) notify(c, 709, "🌤️ بارش بند می‌آید" + where, "طبق پیش‌بینی، حدود " + fa(String.valueOf(i * 15)) + " دقیقه‌ی دیگر بارش قطع می‌شود.");
+                        break;
+                    }
+                }
+            }
+            // air quality (US AQI) above 150
+            Double aqi = null;
+            if (o.optBoolean("aqi", true) || hasRule(o, "aqi")) {
+                try {
+                    JSONObject a = new JSONObject(get("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + o.getDouble("lat") + "&longitude=" + o.getDouble("lon") + "&current=us_aqi&timezone=auto"));
+                    aqi = a.getJSONObject("current").optDouble("us_aqi");
+                    if (o.optBoolean("aqi", true) && aqi > 150 && once(sp, "aqi" + today2, 20))
+                        notify(c, 710, "😷 هوای ناسالم" + where, "شاخص آلودگی (AQI) الان " + fa(String.valueOf(Math.round(aqi))) + " است. فعالیت بیرون را کم کن و برای بیرون رفتن ماسک بزن.");
+                } catch (Exception ignored) {
+                }
+            }
+            // the user's own rules («هشدارهای من»): one notification per rule per day
+            JSONArray rules = o.optJSONArray("rules");
+            if (rules != null) {
+                JSONArray hg2 = hr.optJSONArray("wind_gusts_10m");
+                JSONArray ps = dl.optJSONArray("precipitation_sum");
+                for (int r = 0; r < rules.length(); r++) {
+                    JSONObject ru = rules.optJSONObject(r);
+                    if (ru == null) continue;
+                    String k = ru.optString("k");
+                    double v = ru.optDouble("v", 0);
+                    String hit = null;
+                    for (int i = start; i < Math.min(ht.length(), start + 48) && hit == null; i++) {
+                        double T = htmp.optDouble(i, Double.NaN), Tu = F ? T * 9 / 5 + 32 : T;
+                        String when = "ساعت " + fa(ht.getString(i).substring(11, 13)) + (ht.getString(i).substring(0, 10).equals(ht.getString(start).substring(0, 10)) ? "" : " (روز بعد)");
+                        if (k.equals("tlo") && Tu < v) hit = "دما " + deg(T, F) + " · " + when;
+                        else if (k.equals("thi") && Tu > v) hit = "دما " + deg(T, F) + " · " + when;
+                        else if (k.equals("wind") && hg2 != null && hg2.optDouble(i, 0) > v) hit = "تندباد " + fa(String.valueOf(Math.round(hg2.optDouble(i)))) + " km/h · " + when;
+                        else if (k.equals("snow")) { int cc = hc.optInt(i); if ((cc >= 71 && cc <= 77) || cc == 85 || cc == 86) hit = "برف · " + when; }
+                    }
+                    if (k.equals("rain") && ps != null) for (int i = 0; i < Math.min(3, ps.length()) && hit == null; i++) if (ps.optDouble(i, 0) > v) hit = "بارش " + fa(String.valueOf(Math.round(ps.optDouble(i) * 10) / 10.0)) + " میلی‌متر " + (i == 0 ? "امروز" : i == 1 ? "فردا" : "پس‌فردا");
+                    if (k.equals("aqi") && aqi != null && aqi > v) hit = "AQI " + fa(String.valueOf(Math.round(aqi)));
+                    if (k.equals("uv")) { JSONArray uv = dl.optJSONArray("uv_index_max"); if (uv != null && uv.optDouble(0, 0) > v) hit = "UV امروز تا " + fa(String.valueOf(Math.round(uv.optDouble(0)))); }
+                    if (hit != null && once(sp, "rule" + k + v + today2, 20)) notify(c, 720 + r, "🎯 هشدار من" + where, hit);
+                }
+            }
             sp.edit().putString("wxlog", new Date().toString() + " ok").apply();
         } catch (Exception e) {
             sp.edit().putString("wxlog", new Date().toString() + " " + e).apply();
         }
+    }
+
+    static boolean hasRule(JSONObject o, String k) {
+        JSONArray r = o.optJSONArray("rules");
+        if (r != null) for (int i = 0; i < r.length(); i++) if (r.optJSONObject(i) != null && k.equals(r.optJSONObject(i).optString("k"))) return true;
+        return false;
     }
 
     // the app pushes its own fresher numbers (same format) when it has loaded a forecast
