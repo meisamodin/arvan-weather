@@ -129,3 +129,8 @@
 - `sy` (`x132.<id>`): 500 hPa trough/ridge, cold front, inversion (BLH<300 m, calm, warm 925), hail, 3 h flash flood, road ice (soil 0 cm), dust storm, snow depth & SLR, model sounding 1000–300 hPa, 15-min 24 h chart with slider, auto discussion.
 - `an`: per-day anomaly/percentile vs 10-year ±7 days, 90-day drought index; wind rose; exact elevation per city (`c.elev` → `&elevation=`).
 - WxJob: tomorrow-forecast-change alert (`fcm_<date>`, ≥4° or +40% rain), hail (96/99), night fog (RH≥97, wind<8), 8° drop in 6 h.
+
+## 1.34.0 — design tools, more models, everyday guide
+- Design: card fold by tapping h3 (`fold`), long-press = pin to top (`pins`), sticky quick-jump bar (`#jump`, ≥6 cards), `S.simple` hides `PRO` cards, `S.cpt` compact, pull-to-refresh, swipe tabs (`S.swipe`), back-to-top. `decorate()` runs after renderAll/go.
+- Models: +ARPEGE World/Europe, JMA GSM, KMA GDPS, GEM Global, NOAA AIGFS in MODELS (+srcSel); ICON-EU note (covers W/central Iran); ENS_M +MOGREPS-G, ACCESS-GE, AIFS ENS; `S.src='mega'` = 11-model consensus via BLEND (mutated on load); probabilities now GEFS+ENS+ICON EPS+GEM (`ens143.<id>`); local skill shown next to model chips.
+- `ev` everyday guide: 30 indices from `x130` cache + D + AQ + `py` archive cache; each can be hidden via `S.hide` key `e_<key>`.

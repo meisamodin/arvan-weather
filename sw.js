@@ -1,5 +1,5 @@
 // اروان ودر — service worker
-const V = 'aw-v1.32.0';
+const V = 'aw-v1.34.0';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'privacy.html', 'tools.html', 'en.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 
 self.addEventListener('install', e => {
