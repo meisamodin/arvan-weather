@@ -106,3 +106,8 @@
 - Now tab: «بهترین زمان برای…» (`ACTS`, `actScore`, `plCard`, card key `pl`; 10 activities scored hour by hour for 48 h, best 3 windows) and «زلزله‌های نزدیک» (`eqCard/eqFill`, key `eq`; USGS 7 days, ≤300 km, uses `loadEQ`/`hav`).
 - Forecast tab: «هوای یک روز در گذشته» (`hisCard/hisGo`, archive API from 1940).
 - App: nearby earthquake alert (`quake`; USGS 2.5_day, M4+, ≤250 km, last 3 h, once per quake).
+
+## v1.28.0
+- Source «🧠 ترکیب هوشمند» (`S.src='smart'`, `SMART` weights, `SM_URL`, `smartBlend`): weighted mean of 7 models (ECMWF IFS .27, AIFS .23, UKMO .14, ICON .13, GFS .09, GraphCast .08, ARPEGE .06); weights renormalised when a model has no value.
+- More single-model sources in settings: GraphCast, ECMWF HRES 9 km, UKMO Global 10 km (`ukmo_global_deterministic_10km` also added to `MODELS`).
+- Now tab «اتفاق‌نظر مدل‌ها» (`agCard/agFill`, card key `ag`, cache 30 min `aw.agree.*`): for 4 days, max-temp range across the 7 models, how many give rain/snow, and a confidence level.

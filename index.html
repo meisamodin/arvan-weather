@@ -393,7 +393,7 @@ body[data-fx=fog]{--bg1:#6b7480!important;--bg2:#a9b1ba!important}
   <div class="setl"><span>باد</span><div class="seg" data-k="w"><button data-v="kmh">km/h</button><button data-v="ms">m/s</button><button data-v="mph">mph</button><button data-v="kn">گره</button></div></div>
   <div class="setl"><span>فشار</span><div class="seg" data-k="p"><button data-v="hpa">هکتوپاسکال</button><button data-v="mmhg">mmHg</button></div></div>
   <div class="sec">منبع پیش‌بینی</div>
-  <select class="inp" id="srcSel"><option value="best">✨ بهترین ترکیب خودکار (پیشنهادی)</option><option value="blend">🤝 میانگین ۵ مدل جهانی (ECMWF، GFS، ICON، GEM، UKMO)</option><option value="ecmwf_ifs025">ECMWF IFS — اروپا</option><option value="gfs_seamless">GFS — آمریکا</option><option value="icon_seamless">ICON — آلمان</option><option value="gem_seamless">GEM — کانادا</option><option value="ukmo_seamless">UKMO — بریتانیا</option><option value="meteofrance_seamless">ARPEGE — فرانسه</option><option value="jma_seamless">JMA — ژاپن</option><option value="ecmwf_aifs025_single">ECMWF AIFS — هوش مصنوعی</option></select>
+  <select class="inp" id="srcSel"><option value="best">✨ بهترین ترکیب خودکار (پیشنهادی)</option><option value="smart">🧠 ترکیب هوشمند وزن‌دار ۷ مدل (ECMWF، AIFS، ICON، UKMO، GFS، GraphCast، ARPEGE)</option><option value="blend">🤝 میانگین ۵ مدل جهانی (ECMWF، GFS، ICON، GEM، UKMO)</option><option value="ecmwf_ifs025">ECMWF IFS — اروپا</option><option value="gfs_seamless">GFS — آمریکا</option><option value="icon_seamless">ICON — آلمان</option><option value="gem_seamless">GEM — کانادا</option><option value="ukmo_seamless">UKMO — بریتانیا</option><option value="meteofrance_seamless">ARPEGE — فرانسه</option><option value="jma_seamless">JMA — ژاپن</option><option value="ecmwf_aifs025_single">ECMWF AIFS — هوش مصنوعی</option><option value="gfs_graphcast025">GraphCast — هوش مصنوعی گوگل</option><option value="ecmwf_ifs">ECMWF HRES — ۹ کیلومتری</option><option value="ukmo_global_deterministic_10km">UKMO Global — ۱۰ کیلومتری</option></select>
   <small style="color:var(--dim);display:block;margin-top:4px">میانگین چند مدل معمولاً خطای کمتری از هر مدل تنها دارد. بعضی مدل‌ها فقط ۷ تا ۱۰ روز پیش‌بینی دارند.</small>
   <details class="hp" style="border:0;padding:4px 0"><summary style="font-size:13px;color:var(--sub)">🔑 کلید API اختصاصی Open-Meteo (اختیاری)</summary><div>با اشتراک پولی Open-Meteo محدودیت درخواست برداشته می‌شود و استفاده تجاری مجاز است. کلید فقط روی همین دستگاه ذخیره می‌شود.<input class="inp" id="omKey" placeholder="apikey" autocomplete="off" style="margin-top:6px;direction:ltr"></div></details>
   <details class="hp" style="border:0;padding:4px 0"><summary style="font-size:13px;color:var(--sub)">🗺️ کلید API نشان (برای مکان‌های دقیق‌تر)</summary><div>از platform.neshan.org یک «کلید سرویس» با دسترسی «جستجو» بسازید و اینجا وارد کنید تا بخش دیدنی‌ها، هتل‌ها و پمپ بنزین از نقشه نشان پر شود.<input class="inp" id="nsKey" placeholder="service.xxxxxxxx" autocomplete="off" style="margin-top:6px;direction:ltr"></div></details>
@@ -460,7 +460,7 @@ body[data-fx=fog]{--bg1:#6b7480!important;--bg2:#a9b1ba!important}
 
 <script>
 'use strict';
-const VERSION='1.27.0';
+const VERSION='1.28.0';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem('aw.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('aw.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('aw.'+k)}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -582,10 +582,14 @@ async function metForecast(c){
 const HV='temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation_probability,precipitation,weather_code,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day,pressure_msl,snowfall';
 const DV='weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,uv_index_max,precipitation_sum,precipitation_probability_max,precipitation_hours,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,snowfall_sum';
 const CV='temperature_2m,apparent_temperature,relative_humidity_2m,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,dew_point_2m,visibility,uv_index';
-const FC_URL=c=>`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=${CV}&hourly=${HV}&daily=${DV}&timezone=auto&forecast_days=16&past_days=1&minutely_15=precipitation&forecast_minutely_15=9${S.src&&S.src!=='best'&&S.src!=='blend'?'&models='+S.src:''}`;
+const FC_URL=c=>`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=${CV}&hourly=${HV}&daily=${DV}&timezone=auto&forecast_days=16&past_days=1&minutely_15=precipitation&forecast_minutely_15=9${S.src&&S.src!=='best'&&S.src!=='blend'&&S.src!=='smart'?'&models='+S.src:''}`;
 const BLEND=['ecmwf_ifs025','gfs_seamless','icon_seamless','gem_seamless','ukmo_seamless'];
 const BL_URL=c=>`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&hourly=${HV}&daily=${DV}&timezone=auto&forecast_days=16&past_days=1&models=${BLEND.join(',')}`;
 const NOAVG={time:1,weather_code:1,is_day:1,wind_direction_10m:1,sunrise:1,sunset:1,daylight_duration:1,wind_direction_10m_dominant:1};
+/* smart blend: models weighted by their known global skill (ECMWF IFS and AIFS lead verification scores); precipitation and probabilities blended the same way */
+const SMART=[['ecmwf_ifs025',.27],['ecmwf_aifs025_single',.23],['icon_seamless',.13],['ukmo_seamless',.14],['gfs_seamless',.09],['gfs_graphcast025',.08],['meteofrance_seamless',.06]];
+const SM_URL=c=>`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&hourly=${HV}&daily=${DV}&timezone=auto&forecast_days=16&past_days=1&models=${SMART.map(x=>x[0]).join(',')}`;
+function smartBlend(d,b){let n=0;for(const sec of ['hourly','daily']){if(!d[sec]||!b[sec])continue;for(const k in d[sec]){if(NOAVG[k])continue;const arrs=SMART.map(([m,w])=>[b[sec][k+'_'+m],w]).filter(x=>x[0]);if(!arrs.length)continue;n=Math.max(n,arrs.length);d[sec][k]=d[sec][k].map((v,i)=>{let sw=0,sv=0;arrs.forEach(([a,w])=>{const x=a[i];if(x!=null){sw+=w;sv+=x*w}});return sw>0?sv/sw:v})}}d.blend=n;return d}
 function blend(d,b){let n=0;for(const sec of ['hourly','daily']){if(!d[sec]||!b[sec])continue;for(const k in d[sec]){if(NOAVG[k])continue;const arrs=BLEND.map(m=>b[sec][k+'_'+m]).filter(Boolean);if(!arrs.length)continue;n=Math.max(n,arrs.length);d[sec][k]=d[sec][k].map((v,i)=>{const xs=arrs.map(a=>a[i]).filter(x=>x!=null);return xs.length?xs.reduce((p,q)=>p+q,0)/xs.length:v})}}d.blend=n;return d}
 const AQ_URL=c=>`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=us_aqi,european_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,dust,aerosol_optical_depth&hourly=us_aqi,european_aqi,pm2_5,pm10,dust&timezone=auto&forecast_days=4`;
 
@@ -596,9 +600,9 @@ async function load(force){
   if(!force&&cache&&Date.now()-cache.t<10*60e3)return;
   if(loading)return; loading=true; $('#refBtn').classList.add('spin');
   try{
-    let [d,a,bl]=await Promise.all([getJSON(FC_URL(c)).catch(e=>({_err:e})),getJSON(AQ_URL(c)).catch(()=>null),S.src==='blend'?getJSON(BL_URL(c),25000).catch(()=>null):null]);
+    let [d,a,bl]=await Promise.all([getJSON(FC_URL(c)).catch(e=>({_err:e})),getJSON(AQ_URL(c)).catch(()=>null),S.src==='blend'?getJSON(BL_URL(c),25000).catch(()=>null):S.src==='smart'?getJSON(SM_URL(c),25000).catch(()=>null):null]);
     if(d&&d._err){const err=d._err;try{d=await metForecast(c);toast('منبع پشتیبان (هواشناسی نروژ) استفاده شد')}catch(e2){throw err}}
-    else{if(bl&&d&&d.hourly)blend(d,bl);d&&(d.src=S.src||'best')}d._cid=c.id;
+    else{if(bl&&d&&d.hourly)(S.src==='smart'?smartBlend:blend)(d,bl);d&&(d.src=S.src||'best')}d._cid=c.id;
     if(c.id!==curId)return;
     if(!d||!d.current||!d.daily)throw new Error('پاسخ نامعتبر از سرور');
     norm(d);D=d;AQ=a||AQ;D._t=Date.now();LS.set('cache.'+c.id,{t:D._t,d,a:AQ});
@@ -678,7 +682,7 @@ function renderNow(){
   if(c._ov)html+=`<div class="card ovw"><span class="ovi">${c._ov.snow?'🌨️':'🌧️'}</span><div><b>هم‌اکنون ${c._ov.snow?'برف':'باران'} در محدوده شما ثبت شده</b><small>طبق ${c._ov.src} · ${c._ov.when}. مدل‌های پیش‌بینی این بارش را نشان نمی‌دادند؛ وضعیت «اکنون» بر اساس مشاهده اصلاح شد.</small></div></div>`;
   html+=`<section class="hero">${skyBand()}<canvas id="heroFx"></canvas><div class="ic">${icon(c.weather_code,c.is_day)}</div><div class="tmp">${tS(c.temperature_2m)}</div><div class="desc">${WC[c.weather_code]||''}</div>
    <div class="sub">احساس واقعی ${tS(c.apparent_temperature)} · بیشینه ${tS(d.temperature_2m_max[0])} · کمینه ${tS(d.temperature_2m_min[0])}</div><div class="obsh" id="obsHero"></div><div class="qk"><span>💧 ${fa(c.relative_humidity_2m)}٪</span><span>💨 ${fa(Math.round(wV(c.wind_speed_10m)))} ${WU[S.w][1]}</span><span>☔ ${fa(d.precipitation_probability_max[0]||0)}٪</span><span>☀️ UV ${fa(Math.round(d.uv_index_max[0]||0))}</span></div><div class="sum">${summary()}</div>
-   <div class="stale">به‌روزرسانی: ${ago(D._t)} · ${D.src==='met'?'🇳🇴 منبع پشتیبان: هواشناسی نروژ (MET Norway)':D.src==='blend'?'🤝 میانگین '+fa(D.blend||5)+' مدل':D.src&&D.src!=='best'&&MM[D.src]?'مدل '+MM[D.src][2]:'بهترین ترکیب مدل‌ها'}</div><div class="tools"><button class="chip" onclick="shareWeather()">📤 اشتراک</button><button class="chip" onclick="storyCard()">🖼️ کارت استوری</button><button class="chip" onclick="openGlance()">⛶ تمام‌صفحه</button><a class="chip" href="#" onclick="go('rd');return false" style="text-decoration:none;color:inherit">📡 رادار</a></div></section>`;
+   <div class="stale">به‌روزرسانی: ${ago(D._t)} · ${D.src==='met'?'🇳🇴 منبع پشتیبان: هواشناسی نروژ (MET Norway)':D.src==='smart'?'🧠 ترکیب هوشمند '+fa(D.blend||7)+' مدل':D.src==='blend'?'🤝 میانگین '+fa(D.blend||5)+' مدل':D.src&&D.src!=='best'&&MM[D.src]?'مدل '+MM[D.src][2]:'بهترین ترکیب مدل‌ها'}</div><div class="tools"><button class="chip" onclick="shareWeather()">📤 اشتراک</button><button class="chip" onclick="storyCard()">🖼️ کارت استوری</button><button class="chip" onclick="openGlance()">⛶ تمام‌صفحه</button><a class="chip" href="#" onclick="go('rd');return false" style="text-decoration:none;color:inherit">📡 رادار</a></div></section>`;
   html+='<div id="obsSlot"></div>';
   if(!hid('nc'))html+=nowcastCard();
   // hourly 24
@@ -894,6 +898,7 @@ const MODELS=[
  ['ai','ecmwf_aifs025_single','ECMWF AIFS','هوش مصنوعی · اروپا','#93c5fd'],
  ['ai','gfs_graphcast025','GraphCast','هوش مصنوعی · گوگل دیپ‌مایند / NOAA','#fca5a5'],
  ['g','ecmwf_ifs','ECMWF HRES','اروپا · وضوح بالا ۹ کیلومتری','#2563eb'],
+ ['g','ukmo_global_deterministic_10km','UKMO Global 10km','بریتانیا · جهانی ۱۰ کیلومتری','#a78bfa'],
  ['g','icon_global','ICON-Global','آلمان · جهانی ۱۳ کیلومتری','#f59e0b'],
  ['g','gfs_global','GFS 0.25','آمریکا · جهانی','#dc2626'],
  ['r','icon_eu','ICON-EU','آلمان · منطقه اروپا','#fde047'],
@@ -2331,6 +2336,20 @@ async function hisGo(){const v=($('#hisD')||{}).value,box=$('#hisBox');if(!v||!b
 
 {const _rn2=renderNow;renderNow=function(){_rn2();try{const t=$('#t-now');if(!t)return;const hid=k=>(S.hide||[]).includes(k);let html='';if(!hid('pl')&&!$('#plCard'))html+=plCard();if(!hid('eq')&&!$('#eqCard'))html+=eqCard();if(!html)return;const a=$('#myCard')||t.querySelector('.hero');if(a)a.insertAdjacentHTML('afterend',html);else t.insertAdjacentHTML('beforeend',html)}catch(e){}}}
 {const _rf2=renderFc;renderFc=function(){_rf2();try{const t=$('#t-fc');if(t)t.insertAdjacentHTML('beforeend',hisCard())}catch(e){}}}
+
+/* ---------- v1.28: what the models agree on (Now tab) ---------- */
+CARDS.push(['ag','🤝 اتفاق‌نظر مدل‌ها']);
+async function agLoad(c){const k='agree.'+c.id,hit=LS.get(k,null);if(hit&&Date.now()-hit.t<30*60e3)return hit.d;
+ const d=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=auto&forecast_days=5&models=${SMART.map(x=>x[0]).join(',')}`,20000);LS.set(k,{t:Date.now(),d});return d}
+function agCard(){setTimeout(agFill,0);return `<div class="card" id="agCard"><h3>🤝 اتفاق‌نظر مدل‌ها<span class="r">${fa(SMART.length)} مدل برتر جهان</span></h3><div id="agBox"><div class="sk" style="height:90px"></div></div></div>`}
+async function agFill(){const box=$('#agBox');if(!box)return;try{const o=await agLoad(city()),d=o.daily,rows=[];
+ for(let i=0;i<Math.min(4,d.time.length);i++){const mx=[],rn=[],sn=[];SMART.forEach(([m])=>{const a=d['temperature_2m_max_'+m],p=d['precipitation_sum_'+m],w=d['weather_code_'+m];if(a&&a[i]!=null)mx.push(a[i]);if(p&&p[i]!=null)rn.push(p[i]);if(w&&w[i]!=null&&isSnow(w[i]))sn.push(1)});
+  if(!mx.length)continue;const sp=Math.max(...mx)-Math.min(...mx),wet=rn.filter(x=>x>=1).length,n=rn.length,mean=mx.reduce((a,b)=>a+b,0)/mx.length;
+  const conf=sp<=2&&(wet===0||wet===n)?['بالا','#4ade80']:sp<=4&&(wet<=1||wet>=n-1)?['متوسط','#fbbf24']:['کم','#f87171'];
+  rows.push(`<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><span style="min-width:64px">${dayName(d.time[i],i)}</span><span style="flex:1;font-size:13px;line-height:1.8">🌡️ بیشینه ${tS(mean)} <small style="color:var(--dim)">(${tS(Math.min(...mx))} تا ${tS(Math.max(...mx))})</small><br>${wet?`${sn.length?'🌨️':'🌧️'} ${fa(wet)} از ${fa(n)} مدل ${sn.length?'بارش برف':'بارش'} می‌دهند`:'🌂 هیچ مدلی بارش نمی‌دهد'}</span><b style="color:${conf[1]};font-size:12px;text-align:center">اطمینان<br>${conf[0]}</b></div>`)}
+ if(!rows.length){box.innerHTML='<div class="note">داده‌ی مدل‌ها برای این مکان نرسید.</div>';return}
+ box.innerHTML=rows.join('')+`<div class="note" style="margin-top:6px">وقتی مدل‌ها با هم موافق‌اند پیش‌بینی قابل‌اعتمادتر است. منبع «🧠 ترکیب هوشمند» در تنظیمات همین ${fa(SMART.length)} مدل را با وزن دقتشان ترکیب می‌کند.</div>`}catch(e){box.innerHTML=`<div class="note">دریافت نشد: ${esc(e.message||e)}</div>`}}
+{const _rn3=renderNow;renderNow=function(){_rn3();try{if((S.hide||[]).includes('ag')||$('#agCard'))return;const t=$('#t-now');if(!t)return;const a=$('#plCard')||$('#myCard')||t.querySelector('.hero');if(a)a.insertAdjacentHTML(a.id==='plCard'?'beforebegin':'afterend',agCard())}catch(e){}}}
 
 /* ---------- Android app (MGNative bridge): widgets, background alerts, morning summary ---------- */
 const APP=window.MGNative||null;
