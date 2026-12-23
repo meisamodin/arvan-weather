@@ -92,7 +92,10 @@ public class WxJob {
         }
     }
 
+    static volatile boolean EN = false;
+
     static String fa(String s) {
+        if (EN) return s.replace('-', '−');
         StringBuilder b = new StringBuilder();
         for (char ch : s.toCharArray()) b.append(ch >= '0' && ch <= '9' ? (char) ('۰' + (ch - '0')) : ch == '-' ? '−' : ch);
         return b.toString();
@@ -113,6 +116,14 @@ public class WxJob {
     }
 
     static String txt(int c) {
+        if (EN) {
+            if (c == 0) return "Clear sky"; if (c == 1) return "Mostly clear"; if (c == 2) return "Partly cloudy"; if (c == 3) return "Cloudy";
+            if (c == 45 || c == 48) return "Fog"; if (c >= 51 && c <= 55) return "Drizzle"; if (c == 56 || c == 57) return "Freezing drizzle";
+            if (c == 61) return "Light rain"; if (c == 63) return "Rain"; if (c == 65) return "Heavy rain"; if (c == 66 || c == 67) return "Freezing rain";
+            if (c == 71) return "Light snow"; if (c == 73) return "Snow"; if (c == 75) return "Heavy snow"; if (c == 77) return "Snow grains";
+            if (c == 80) return "Light showers"; if (c == 81) return "Rain showers"; if (c == 82) return "Heavy showers"; if (c == 85 || c == 86) return "Snow showers";
+            if (c == 95) return "Thunderstorm"; return c >= 96 ? "Thunderstorm with hail" : "";
+        }
         switch (c) {
             case 0: return "آسمان صاف";
             case 1: return "عمدتاً صاف";
@@ -142,10 +153,50 @@ public class WxJob {
         return c >= 51 && c != 77 ? c <= 99 : false;
     }
 
+    static final String[][] TR = {
+            {"احتمال بارش حدود ساعت", "Rain chance around"}, {"در ۲۴ ساعت آینده احتمال رعد و برق هست.", "Thunderstorms possible in the next 24 hours."}, {"مسیر رفت", "Commute out"}, {"مسیر برگشت", "Commute home"}, {"چتر یادت نره", "take an umbrella"},
+            {"چتر همراهت باشه", "take an umbrella"}, {"ضدآفتاب فراموش نشه", "don't forget sunscreen"}, {"UV بالا؛", "High UV;"},
+            {"هوای فردا", "Tomorrow's weather"}, {"هوای امروز", "Today's weather"}, {"احتمال بارش", "rain chance"}, {"کمینه", "low"}, {"بیشینه", "high"},
+            {"فردا", "tomorrow"}, {"الان", "now"}, {"بارش نزدیک است", "Rain is coming"}, {"دقیقه‌ی دیگر بارش شروع می‌شود. چتر یادت نره ☂️", "minutes until rain starts. Take an umbrella ☂️"},
+            {"هشدار رعد و برق", "Thunderstorm warning"}, {"احتمال رعد و برق هست؛ در فضای باز و زیر درخت نمان.", "thunderstorms possible; avoid open areas and trees."},
+            {"از حدود ساعت", "From around"}, {"هشدار باد شدید", "Strong wind warning"}, {"تندباد تا", "Gusts up to"}, {"کیلومتر بر ساعت در ۲۴ ساعت آینده. اشیای روی بالکن را جمع کن.", "km/h in the next 24 hours. Secure balcony items."},
+            {"هشدار گرمای شدید", "Extreme heat warning"}, {"می‌رسد. آب زیاد بنوش و ساعت ۱۱ تا ۱۶ در آفتاب نمان.", "expected. Drink water and avoid the sun 11–16."},
+            {"هشدار یخبندان", "Frost warning"}, {"پایین می‌آید. مراقب لوله‌ها، گیاهان و جاده‌ی لغزنده باش.", "expected. Protect pipes, plants and watch for icy roads."}, {"دما تا", "Temperature to"},
+            {"هشدار برف سنگین", "Heavy snow warning"}, {"در ۲۴ ساعت آینده بارش برف سنگین پیش‌بینی می‌شود. زنجیر چرخ و لباس گرم همراه داشته باش.", "Heavy snow expected in the next 24 hours. Carry snow chains and warm clothes."},
+            {"بارش بند می‌آید", "Rain stopping"}, {"طبق پیش‌بینی، حدود", "Forecast: in about"}, {"دقیقه‌ی دیگر بارش قطع می‌شود.", "minutes the rain stops."},
+            {"هوای ناسالم", "Unhealthy air"}, {"شاخص آلودگی (AQI) الان", "Air quality index (AQI) is now"}, {"است. فعالیت بیرون را کم کن و برای بیرون رفتن ماسک بزن.", ". Reduce outdoor activity and wear a mask."},
+            {"هشدار من", "My alert"}, {"(روز بعد)", "(next day)"}, {"میلی‌متر", "mm"}, {"پس‌فردا", "the day after"}, {"امروز", "today"}, {"UV امروز تا", "UV today up to"},
+            {"ریشتری", "magnitude"}, {"زلزله‌ی", "Earthquake"}, {"کیلومتری", "km from"}, {"دقیقه پیش", "min ago"}, {"عمق", "depth"}, {"کیلومتر", "km"},
+            {"پس‌لرزه‌ها را جدی بگیر؛ کیف اضطراری را دم دست بگذار.", "Take aftershocks seriously; keep an emergency bag ready."},
+            {"احساس", "feels"}, {"دما", "Temp"}, {"تندباد", "Gust"}, {"بارش", "Rain"}, {"برف", "Snow"}, {"ساعت", "at"}, {"حدود", "About"}};
+
+    static String tr(String s) {
+        if (!EN || s == null) return s;
+        for (String[] p : TR) s = s.replace(p[0], p[1]);
+        StringBuilder b = new StringBuilder();
+        for (char ch : s.toCharArray()) b.append(ch >= '۰' && ch <= '۹' ? (char) ('0' + (ch - '۰')) : ch == '٪' ? '%' : ch == '،' ? ',' : ch == '؛' ? ';' : ch);
+        return b.toString();
+    }
+
+    static void log(Context c, String title, String body) {
+        try {
+            SharedPreferences sp = c.getSharedPreferences("mg", Context.MODE_PRIVATE);
+            JSONArray a = new JSONArray(sp.getString("nlog", "[]"));
+            a.put(new JSONObject().put("t", title).put("b", body).put("w", System.currentTimeMillis()));
+            JSONArray o = new JSONArray();
+            for (int i = Math.max(0, a.length() - 60); i < a.length(); i++) o.put(a.get(i));
+            sp.edit().putString("nlog", o.toString()).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
     static void notify(Context c, int id, String title, String body) {
+        title = tr(title);
+        body = tr(body);
+        log(c, title, body);
         try {
             if (Build.VERSION.SDK_INT >= 26) {
-                NotificationChannel ch = new NotificationChannel(CH, "هشدارهای هوا", NotificationManager.IMPORTANCE_HIGH);
+                NotificationChannel ch = new NotificationChannel(CH, EN ? "Weather alerts" : "هشدارهای هوا", NotificationManager.IMPORTANCE_HIGH);
                 ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).createNotificationChannel(ch);
             }
             Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -182,6 +233,7 @@ public class WxJob {
         SharedPreferences sp = c.getSharedPreferences("mg", Context.MODE_PRIVATE);
         JSONObject o = cfg(c);
         if (!o.has("lat")) return;
+        EN = "en".equals(o.optString("lang", "fa"));
         boolean F = "f".equals(o.optString("t", "c"));
         String name = o.optString("name", "");
         try {
@@ -189,7 +241,7 @@ public class WxJob {
                     + "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m"
                     + "&hourly=temperature_2m,weather_code,precipitation_probability,wind_gusts_10m,is_day"
                     + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code,sunrise,sunset,uv_index_max"
-                    + "&minutely_15=precipitation&forecast_days=3&forecast_hours=50&forecast_minutely_15=8&timezone=auto";
+                    + "&minutely_15=precipitation&forecast_days=5&forecast_hours=50&forecast_minutely_15=8&timezone=auto";
             String key = o.optString("key", "");
             if (!key.isEmpty()) u = u.replace("https://api.", "https://customer-api.") + "&apikey=" + key;
             JSONObject d = new JSONObject(get(u));
@@ -217,6 +269,19 @@ public class WxJob {
                 hs.put(x);
             }
             w.put("hours", hs);
+            JSONArray ds = new JSONArray(), dt = dl.getJSONArray("time"), dcd = dl.getJSONArray("weather_code");
+            String[] FW = {"یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"}, EW = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+            for (int i = 0; i < Math.min(5, dt.length()); i++) {
+                String lb;
+                if (i == 0) lb = EN ? "Today" : "امروز";
+                else {
+                    Calendar k = Calendar.getInstance();
+                    k.setTime(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(dt.getString(i)));
+                    lb = (EN ? EW : FW)[k.get(Calendar.DAY_OF_WEEK) - 1];
+                }
+                ds.put(new JSONArray().put(lb).put(emo(dcd.optInt(i), true)).put(deg(dl.getJSONArray("temperature_2m_max").optDouble(i), F)).put(deg(dl.getJSONArray("temperature_2m_min").optDouble(i), F)));
+            }
+            w.put("days", ds);
             sp.edit().putString("wx", w.toString()).apply();
             WxWidget.updateAll(c);
             statusBar(c, o, w);
@@ -337,6 +402,54 @@ public class WxJob {
                 } catch (Exception ignored) {
                 }
             }
+            // commute: an hour before leaving / returning, warn if rain is likely around that time
+            JSONArray cm = o.optJSONArray("cm");
+            if (mode == 0 && cm != null) {
+                JSONArray hp = hr.optJSONArray("precipitation_probability");
+                Calendar now = Calendar.getInstance();
+                for (int q = 0; q < cm.length() && hp != null; q++) {
+                    String[] hm = cm.optString(q, "").split(":");
+                    if (hm.length < 2) continue;
+                    Calendar k = Calendar.getInstance();
+                    k.set(Calendar.HOUR_OF_DAY, Integer.parseInt(hm[0]));
+                    k.set(Calendar.MINUTE, Integer.parseInt(hm[1]));
+                    long lead = k.getTimeInMillis() - now.getTimeInMillis();
+                    if (lead < 20 * 60000L || lead > 100 * 60000L) continue;
+                    String ck = new SimpleDateFormat("yyyy-MM-dd'T'HH", Locale.US).format(k.getTime());
+                    int pp = 0;
+                    for (int i = 0; i < ht.length(); i++) {
+                        String hs2 = ht.getString(i).substring(0, 13);
+                        if (hs2.compareTo(ck) >= 0 && pp == 0) { pp = Math.max(hp.optInt(i, 0), i + 1 < hp.length() ? hp.optInt(i + 1, 0) : 0); break; }
+                    }
+                    if (pp >= 50 && once(sp, "cm" + q + today2, 20))
+                        notify(c, 740 + q, (q == 0 ? "🚌 مسیر رفت" : "🏠 مسیر برگشت") + where, "احتمال بارش حدود ساعت " + fa(cm.optString(q)) + " · " + fa(String.valueOf(pp)) + "٪ · چتر یادت نره ☂️");
+                }
+            }
+            // severe weather for the user's other cities (one request each, once per kind per day)
+            JSONArray more = o.optJSONArray("more");
+            if (mode == 0 && more != null && o.optBoolean("sev", true)) for (int m = 0; m < Math.min(4, more.length()); m++) {
+                JSONObject mc = more.optJSONObject(m);
+                if (mc == null) continue;
+                try {
+                    String mu = "https://api.open-meteo.com/v1/forecast?latitude=" + mc.getDouble("lat") + "&longitude=" + mc.getDouble("lon") + "&hourly=temperature_2m,weather_code,wind_gusts_10m&forecast_hours=24&timezone=auto";
+                    if (!key.isEmpty()) mu = mu.replace("https://api.", "https://customer-api.") + "&apikey=" + key;
+                    JSONObject md = new JSONObject(get(mu)).getJSONObject("hourly");
+                    JSONArray mt = md.getJSONArray("temperature_2m"), mw = md.getJSONArray("weather_code"), mg = md.getJSONArray("wind_gusts_10m");
+                    double g = 0, tx = -99, tn = 99;
+                    boolean st = false, sn = false;
+                    for (int i = 0; i < mt.length(); i++) {
+                        g = Math.max(g, mg.optDouble(i, 0)); tx = Math.max(tx, mt.optDouble(i, 0)); tn = Math.min(tn, mt.optDouble(i, 0));
+                        int cc = mw.optInt(i); if (cc >= 95) st = true; if (cc == 75 || cc == 86) sn = true;
+                    }
+                    String nm = " " + mc.optString("n", ""), kk = "m" + m + mc.optString("n") + today2;
+                    if (st && once(sp, "st" + kk, 20)) notify(c, 750 + m * 5, "⛈️ هشدار رعد و برق" + nm, "در ۲۴ ساعت آینده احتمال رعد و برق هست.");
+                    if (g >= 60 && once(sp, "wi" + kk, 20)) notify(c, 751 + m * 5, "💨 هشدار باد شدید" + nm, "تندباد تا " + fa(String.valueOf(Math.round(g))) + " کیلومتر بر ساعت در ۲۴ ساعت آینده. اشیای روی بالکن را جمع کن.");
+                    if (tx >= 40 && once(sp, "he" + kk, 20)) notify(c, 752 + m * 5, "🌡️ هشدار گرمای شدید" + nm, "دما تا " + deg(tx, F) + " می‌رسد. آب زیاد بنوش و ساعت ۱۱ تا ۱۶ در آفتاب نمان.");
+                    if (tn <= 0 && once(sp, "fr" + kk, 20)) notify(c, 753 + m * 5, "❄️ هشدار یخبندان" + nm, "دما تا " + deg(tn, F) + " پایین می‌آید. مراقب لوله‌ها، گیاهان و جاده‌ی لغزنده باش.");
+                    if (sn && once(sp, "sn" + kk, 20)) notify(c, 754 + m * 5, "🌨️ هشدار برف سنگین" + nm, "در ۲۴ ساعت آینده بارش برف سنگین پیش‌بینی می‌شود. زنجیر چرخ و لباس گرم همراه داشته باش.");
+                } catch (Exception ignored) {
+                }
+            }
             sp.edit().putString("wxlog", new Date().toString() + " ok").apply();
         } catch (Exception e) {
             sp.edit().putString("wxlog", new Date().toString() + " " + e).apply();
@@ -349,7 +462,7 @@ public class WxJob {
             NotificationManagerCompat nm = NotificationManagerCompat.from(c);
             if (!o.optBoolean("bar", false)) { nm.cancel(799); return; }
             if (Build.VERSION.SDK_INT >= 26) {
-                NotificationChannel ch = new NotificationChannel("aw_bar", "دما در نوار وضعیت", NotificationManager.IMPORTANCE_LOW);
+                NotificationChannel ch = new NotificationChannel("aw_bar", EN ? "Temperature in status bar" : "دما در نوار وضعیت", NotificationManager.IMPORTANCE_LOW);
                 ch.setShowBadge(false);
                 ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).createNotificationChannel(ch);
             }
@@ -370,7 +483,7 @@ public class WxJob {
             NotificationCompat.Builder b = new NotificationCompat.Builder(c, "aw_bar")
                     .setSmallIcon(androidx.core.graphics.drawable.IconCompat.createWithBitmap(bm))
                     .setContentTitle(t + " · " + w.optString("txt", "") + (w.optString("name", "").isEmpty() ? "" : " · " + w.optString("name")))
-                    .setContentText("↑" + w.optString("hi") + "  ↓" + w.optString("lo") + "  · احساس " + w.optString("feels"))
+                    .setContentText("↑" + w.optString("hi") + "  ↓" + w.optString("lo") + (EN ? "  · feels " : "  · احساس ") + w.optString("feels"))
                     .setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setShowWhen(false)
                     .setPriority(NotificationCompat.PRIORITY_LOW)
                     .setContentIntent(p);
@@ -393,10 +506,22 @@ public class WxJob {
     }
 
     // the app pushes its own fresher numbers (same format) when it has loaded a forecast
+    static void saveDays(Context c, String json) {
+        try {
+            SharedPreferences sp = c.getSharedPreferences("mg", Context.MODE_PRIVATE);
+            JSONObject w = new JSONObject(sp.getString("wx", "{}"));
+            w.put("days", new JSONArray(json));
+            sp.edit().putString("wx", w.toString()).apply();
+            WxWidget.updateAll(c);
+        } catch (Exception ignored) {
+        }
+    }
+
     static void saveFromApp(Context c, String json) {
         try {
             JSONObject w = new JSONObject(json);
             w.put("upd", System.currentTimeMillis());
+            try { JSONObject old = new JSONObject(c.getSharedPreferences("mg", Context.MODE_PRIVATE).getString("wx", "{}")); if (!w.has("days") && old.has("days")) w.put("days", old.get("days")); } catch (Exception ignored) { }
             c.getSharedPreferences("mg", Context.MODE_PRIVATE).edit().putString("wx", w.toString()).apply();
             WxWidget.updateAll(c);
             statusBar(c, cfg(c), w);

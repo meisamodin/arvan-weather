@@ -111,3 +111,12 @@
 - Source «🧠 ترکیب هوشمند» (`S.src='smart'`, `SMART` weights, `SM_URL`, `smartBlend`): weighted mean of 7 models (ECMWF IFS .27, AIFS .23, UKMO .14, ICON .13, GFS .09, GraphCast .08, ARPEGE .06); weights renormalised when a model has no value.
 - More single-model sources in settings: GraphCast, ECMWF HRES 9 km, UKMO Global 10 km (`ukmo_global_deterministic_10km` also added to `MODELS`).
 - Now tab «اتفاق‌نظر مدل‌ها» (`agCard/agFill`, card key `ag`, cache 30 min `aw.agree.*`): for 4 days, max-temp range across the 7 models, how many give rain/snow, and a confidence level.
+
+## 1.30.0 — 50 big features
+- Language: `S.lang` ('fa'|'en', also `?lang=`). A head script (dev/i18n-head.js, inlined) patches Intl/toLocale* to en (Gregorian, Latin digits), sets dir=ltr and translates every Persian text run in the DOM with `en.json` (1480 UI strings + city/province names) via MutationObserver; `window.awT()` for strings sent to native. New code uses `T(fa,en)`.
+- Onboarding: language step (`obLang`) → city (old sheet) → alerts + tips (`obN`).
+- Updates: web banner compares `VERSION` of a fresh index.html; "What's new" sheet (`NEWS`, `seenVer`); settings: version, check update (APP.checkUpdate), transfer link `#cfg=` (no API keys), deep link `?city=lat,lon,name`, high contrast `S.hc`, reduce motion `S.rm`, settings search, keyboard shortcuts.
+- Now tab: `sx` advanced indices (CAPE/LI thunder, fog, heat index/WBGT, wet-bulb, wind chill, pressure swing, snow line, cloud base, precip type 48h) and `lx` life & energy (sleep, car frost, snow day, solar kWh/kWp, drone/kite, HDD/CDD, sunburn time) from one cached request `x130.<id>`.
+- Forecast tab: tools (read aloud TTS, 16-day CSV, city link), `py` this day in 10 years + possible record, `oc` occasions, `as` sky calendar + moon month, `fl` GloFAS flood, `td` tides (Gulf coast only), `eo` NASA EONET, `kp` NOAA Kp, `rg` rain gauge diary (`rgLog`). Travel tab: trip weather by date (forecast ≤16 d, else 10-year climate).
+- App: cfg gets `lang`, `cm` (commute times), `more` (up to 4 other cities). WxJob: English notifications (`EN`, `TR`), history `nlog` (bridge `nlog()`), commute alert 20–100 min before, severe alerts for other cities, `days` for the new 4×1 widget (WxWidgetDays) and 1×1 widget (WxWidgetMini); bridge `widgetDays()`.
+- Tests: smoke.py now answers the language step, mocks flood/EONET/SWPC/tides and runs an English pass (`EN_LEFT` = Persian text left untranslated).

@@ -717,6 +717,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void widgetDays(String json) {
+            try { WxJob.saveDays(getApplicationContext(), json); } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public String nlog() {
+            return getSharedPreferences("mg", MODE_PRIVATE).getString("nlog", "[]");
+        }
+
+        @JavascriptInterface
         public void wxCfg(String json) {
             getSharedPreferences("mg", MODE_PRIVATE).edit().putString("wxcfg", json).apply();
             WxJob.schedule(getApplicationContext());

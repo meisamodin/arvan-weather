@@ -43,6 +43,18 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/wx_widget_wide" />
         </receiver>
+        <receiver android:name=".WxWidgetMini" android:exported="true" android:label="@string/w_mini">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wx_widget_mini" />
+        </receiver>
+        <receiver android:name=".WxWidgetDays" android:exported="true" android:label="@string/w_days">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wx_widget_days" />
+        </receiver>
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

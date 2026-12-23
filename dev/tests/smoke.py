@@ -161,6 +161,12 @@ def handle(route):
             if m == 'kma_seamless':
                 return route.fulfill(status=400, content_type='application/json', body=json.dumps({'error': True, 'reason': 'Invalid model'}))
             return J(forecast(7, BIAS.get(m, 0), with_current=False))
+        if 'cape' in hv:
+            f = forecast(8, with_current=False); H = f['hourly']; n = len(H['time'])
+            for k, fn in {'cape': lambda i: 1400 if i % 24 in (15, 16) else 80, 'lifted_index': lambda i: -3.5 if i % 24 == 15 else 2, 'wind_speed_80m': lambda i: 22, 'wind_speed_120m': lambda i: 27, 'rain': lambda i: H['precipitation'][i], 'showers': lambda i: 0, 'snowfall': lambda i: .4 if i // 24 == 6 else 0, 'freezing_level_height': lambda i: 2600, 'cloud_cover_low': lambda i: 20, 'shortwave_radiation': lambda i: 300}.items():
+                H[k] = [fn(i) for i in range(n)]
+            f['daily'].update({'shortwave_radiation_sum': [14.2] * 8, 'snowfall_sum': [0, 3.2, 0, 0, 0, 0, 5, 0], 'sunshine_duration': [30000] * 8})
+            return J(f)
         f = forecast(); f['minutely_15'] = {'time': [(NOW + timedelta(minutes=15 * k)).strftime('%Y-%m-%dT%H:%M') for k in range(9)], 'precipitation': [0, 0, .1, .3, .5, .4, .2, 0, 0]}
         return J(f)
     if u.hostname == 'air-quality-api.open-meteo.com':
@@ -178,6 +184,17 @@ def handle(route):
         d0 = datetime.strptime(q['start_date'][0], '%Y-%m-%d'); n = (datetime.strptime(q['end_date'][0], '%Y-%m-%d') - d0).days + 1
         t = [(d0 + timedelta(days=k)) for k in range(n)]
         return J({'daily': {'time': [x.strftime('%Y-%m-%d') for x in t], 'temperature_2m_max': [round(22 + 13 * math.sin((x.timetuple().tm_yday - 105) / 365 * 2 * math.pi) + (k % 7) - 3 + (x.year - 1995) * .05, 1) for k, x in enumerate(t)], 'temperature_2m_min': [round(10 + 11 * math.sin((x.timetuple().tm_yday - 105) / 365 * 2 * math.pi) + (k % 5) - 2, 1) for k, x in enumerate(t)], 'precipitation_sum': [round(max(0, math.cos(x.timetuple().tm_yday / 365 * 2 * math.pi)) * (k % 4) * (0.5 + (x.year * 7 % 10) / 8), 1) for k, x in enumerate(t)]}})
+    if u.hostname == 'flood-api.open-meteo.com':
+        T = [(NOW + timedelta(days=k)).strftime('%Y-%m-%d') for k in range(30)]
+        return J({'daily': {'time': T, 'river_discharge': [20 + 40 * math.exp(-((k - 6) / 3) ** 2) for k in range(30)], 'river_discharge_median': [18] * 30, 'river_discharge_max': [90] * 30}})
+    if u.hostname == 'eonet.gsfc.nasa.gov':
+        return J({'events': [{'title': 'Wildfire - Khuzestan', 'categories': [{'id': 'wildfires', 'title': 'Wildfires'}], 'geometry': [{'date': '2026-10-29T00:00:00Z', 'type': 'Point', 'coordinates': [49.1, 31.4]}]}, {'title': 'Dust storm Iraq', 'categories': [{'id': 'dustHaze', 'title': 'Dust and Haze'}], 'geometry': [{'date': '2026-10-30T00:00:00Z', 'type': 'Point', 'coordinates': [44.3, 33.2]}]}]})
+    if u.hostname == 'services.swpc.noaa.gov':
+        st = datetime.now(timezone.utc).replace(tzinfo=None, minute=0, second=0, microsecond=0)
+        return J([['time_tag', 'kp', 'observed', 'noaa_scale']] + [[(st + timedelta(hours=3 * k)).strftime('%Y-%m-%d %H:%M:%S'), str(round(2 + 3 * math.sin(k / 4), 2)), 'predicted', None] for k in range(24)])
+    if u.hostname == 'marine-api.open-meteo.com' and 'sea_level_height_msl' in route.request.url:
+        st = datetime.now(timezone.utc).replace(tzinfo=None, minute=0, second=0, microsecond=0)
+        return J({'hourly': {'time': [(st + timedelta(hours=k)).strftime('%Y-%m-%dT%H:%M') for k in range(72)], 'sea_level_height_msl': [round(.9 * math.sin(k / 12.42 * 2 * math.pi), 2) for k in range(72)]}})
     if u.hostname == 'marine-api.open-meteo.com':
         lats = q['latitude'][0].split(','); st = datetime.now(timezone.utc).replace(tzinfo=None, minute=0, second=0, microsecond=0)
         T = [(st + timedelta(hours=k)).strftime('%Y-%m-%dT%H:%M') for k in range(48)]
@@ -228,7 +245,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: m.type == 'error' and errors.append(m.text))
     pg.route('**/*', lambda r: handle(r) if '127.0.0.1' not in r.request.url else r.continue_())
     pg.goto('http://127.0.0.1:8765/index.html'); pg.wait_for_timeout(1200)
-    pg.screenshot(path=f'{OUT}/0-onboard.png'); pg.click('#obSkip'); pg.wait_for_timeout(300)
+    pg.screenshot(path=f'{OUT}/0-lang.png'); pg.click('#obL [data-l=fa]'); pg.wait_for_timeout(500); pg.screenshot(path=f'{OUT}/0-onboard.png'); pg.click('#obSkip'); pg.wait_for_timeout(1500); pg.screenshot(path=f'{OUT}/0-alerts.png'); pg.evaluate("document.querySelectorAll('.sheet.on').forEach(x=>x.id==='obN2'&&x.remove())"); pg.wait_for_timeout(300)
     pg.screenshot(path=f'{OUT}/1-now.png', full_page=True); print('RADARAT', pg.evaluate('radarAt(35.69,51.39).then(r=>JSON.stringify(r)).catch(e=>String(e))'), pg.evaluate('JSON.stringify([D.current.precipitation,D.current.weather_code,OVK])'))
     for t, name in [('fc', '2-forecast'), ('aq', '3-aqi')]:
         pg.click(f'nav button[data-t={t}]'); pg.wait_for_timeout(500); pg.screenshot(path=f'{OUT}/{name}.png', full_page=True)
@@ -264,6 +281,16 @@ with sync_playwright() as p:
         pg.click('#setBtn'); pg.wait_for_timeout(200); pg.click(f'#setS .seg[data-k=theme] button[data-v={th}]'); pg.wait_for_timeout(200); pg.click('#setS [data-close]'); pg.wait_for_timeout(300); pg.screenshot(path=f'{OUT}/th-{th}.png', full_page=True)
     pg.click('nav button[data-t=fc]'); pg.wait_for_timeout(500); pg.screenshot(path=f'{OUT}/th-light-fc.png', full_page=True)
     pg.click('#setBtn'); pg.wait_for_timeout(200); pg.screenshot(path=f'{OUT}/8b-settings.png', full_page=True)
+    pg2 = b.new_page(viewport={'width': 400, 'height': 860}, device_scale_factor=1)
+    pg2.on('pageerror', lambda e: errors.append('EN ' + str(e)))
+    pg2.route('**/*', lambda r: handle(r) if '127.0.0.1' not in r.request.url else r.continue_())
+    pg2.goto('http://127.0.0.1:8765/index.html?lang=en'); pg2.wait_for_timeout(2500)
+    pg2.screenshot(path=f'{OUT}/en-0.png', full_page=True)
+    for t in ['fc', 'aq', 'tr', 'rd', 'md']:
+        pg2.evaluate(f"go('{t}')"); pg2.wait_for_timeout(2200); pg2.screenshot(path=f'{OUT}/en-{t}.png', full_page=True)
+    pg2.evaluate("go('now')"); pg2.wait_for_timeout(800); pg2.evaluate("openSheet('setS');renderSettings()"); pg2.wait_for_timeout(500); pg2.screenshot(path=f'{OUT}/en-set.png', full_page=True)
+    left = pg2.evaluate("(()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const o={};let n;while(n=w.nextNode()){if(/[\u0600-\u06FF]/.test(n.nodeValue)&&!n.parentElement.closest('[data-notr],script,style')){const t=n.nodeValue.trim().slice(0,60);o[t]=(o[t]||0)+1}}return Object.keys(o)})()")
+    print('EN_LEFT', len(left)); open(f'{OUT}/en-left.txt', 'w').write('\n'.join(left))
     b.close()
 srv.shutdown()
 print('ERRORS:', errors or 'none')

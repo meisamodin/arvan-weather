@@ -2,7 +2,7 @@ name: Android APK
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'sw.js', 'tools.html', 'android/**', '.github/workflows/android.yml']
+    paths: ['index.html', 'sw.js', 'tools.html', 'en.json', 'android/**', '.github/workflows/android.yml']
   workflow_dispatch:
     inputs:
       notes:
@@ -33,7 +33,7 @@ jobs:
         run: |
           W=android/app/src/main/assets/www
           rm -rf $W && mkdir -p $W
-          cp index.html sw.js manifest.webmanifest privacy.html tools.html $W/ 2>/dev/null || true
+          cp index.html sw.js manifest.webmanifest privacy.html tools.html en.json $W/ 2>/dev/null || true
           cp -r icons $W/
       - name: Keystore
         env: { KS_B64: '${{ secrets.KEYSTORE_B64 }}' }
