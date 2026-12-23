@@ -139,3 +139,7 @@
 - `dtLoad` (`x136.<id>[&models]`): 16-day hourly with 24 variables, respects a single-model source and `c.elev`.
 - Forecast tab: `mg` meteogram SVG (7 days, 6 px/hour: temp/dew/feels, precip bars + prob, cloud high/mid/low bands, wind arrows every 3 h + gust, pressure, night shading; tap = `hourInfo`), `pf` written period forecast (4 periods × 7 days), full hourly table sheet `fullSheet()` (17 columns, CSV of all variables), `xs` cross-section from `syLoad` (6 h × 6 levels), `mn` 10-year monthly normals from `py.<id>`, `ct` all-cities table (one multi-location request, ≤12 cities).
 - Air tab: `pol` 4-day pollutant chart with cleanest 3 h and worst hour.
+
+## 1.38.0 — all models + professional indices
+- MODELS: +ICON Global, GFS Global, ECMWF IFS 9 km and 13 regional models (ICON-D2, AROME, UKV, JMA MSM, KMA LDPS, HRDPS, HRRR, NBM, NAM, HARMONIE, KNMI, MET Nordic, ICON-CH1); ENS_M +ICON Global, ICON-EU, GEFS 0.5, ECMWF ENS 0.4. Unknown ids only fail their own fetch.
+- `px` card (`pxLoad` → `x138.<id>`, 49 hourly vars incl. pressure levels, soil layers, GTI with tilt=|lat|; falls back to a smaller set on 400): ~42 indices in 8 groups (thermal comfort/health, instability, fire, agriculture/soil, energy, aviation, astronomy, construction). Formulas: Humidex, Thom DI, Missenard, THI, K-index, Total Totals, SWEAT, 850–500 shear, ventilation index, Fosberg FFWI, Angström, Chandler BI, FAO-56 ET₀, VPD, De Martonne, density altitude, etc.
