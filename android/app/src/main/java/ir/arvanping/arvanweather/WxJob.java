@@ -219,6 +219,7 @@ public class WxJob {
             w.put("hours", hs);
             sp.edit().putString("wx", w.toString()).apply();
             WxWidget.updateAll(c);
+            statusBar(c, o, w);
             String where = name.isEmpty() ? "" : " " + name;
             if (mode == 2) {
                 JSONArray dc = dl.getJSONArray("weather_code");
@@ -323,6 +324,43 @@ public class WxJob {
         }
     }
 
+    // the temperature as an ongoing, silent notification: the number shows in the status bar
+    static void statusBar(Context c, JSONObject o, JSONObject w) {
+        try {
+            NotificationManagerCompat nm = NotificationManagerCompat.from(c);
+            if (!o.optBoolean("bar", false)) { nm.cancel(799); return; }
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel("aw_bar", "دما در نوار وضعیت", NotificationManager.IMPORTANCE_LOW);
+                ch.setShowBadge(false);
+                ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).createNotificationChannel(ch);
+            }
+            String t = w.optString("t", "");
+            String num = t.replace("°", "").replace("−", "-");
+            android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas cv = new android.graphics.Canvas(bm);
+            android.graphics.Paint pt = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            pt.setColor(0xFFFFFFFF);
+            pt.setTextAlign(android.graphics.Paint.Align.CENTER);
+            pt.setFakeBoldText(true);
+            pt.setTextSize(num.length() >= 3 ? 52f : 70f);
+            android.graphics.Rect r = new android.graphics.Rect();
+            pt.getTextBounds(num, 0, num.length(), r);
+            cv.drawText(num, 48f, 48f + r.height() / 2f, pt);
+            Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            PendingIntent p = PendingIntent.getActivity(c, 798, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            NotificationCompat.Builder b = new NotificationCompat.Builder(c, "aw_bar")
+                    .setSmallIcon(androidx.core.graphics.drawable.IconCompat.createWithBitmap(bm))
+                    .setContentTitle(t + " · " + w.optString("txt", "") + (w.optString("name", "").isEmpty() ? "" : " · " + w.optString("name")))
+                    .setContentText("↑" + w.optString("hi") + "  ↓" + w.optString("lo") + "  · احساس " + w.optString("feels"))
+                    .setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setShowWhen(false)
+                    .setPriority(NotificationCompat.PRIORITY_LOW)
+                    .setContentIntent(p);
+            nm.notify(799, b.build());
+        } catch (SecurityException ignored) {
+        } catch (Exception ignored) {
+        }
+    }
+
     static boolean hasRule(JSONObject o, String k) {
         JSONArray r = o.optJSONArray("rules");
         if (r != null) for (int i = 0; i < r.length(); i++) if (r.optJSONObject(i) != null && k.equals(r.optJSONObject(i).optString("k"))) return true;
@@ -336,6 +374,7 @@ public class WxJob {
             w.put("upd", System.currentTimeMillis());
             c.getSharedPreferences("mg", Context.MODE_PRIVATE).edit().putString("wx", w.toString()).apply();
             WxWidget.updateAll(c);
+            statusBar(c, cfg(c), w);
         } catch (Exception ignored) {
         }
     }

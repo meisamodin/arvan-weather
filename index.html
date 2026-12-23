@@ -412,6 +412,7 @@ body[data-fx=fog]{--bg1:#6b7480!important;--bg2:#a9b1ba!important}
   <div class="setl"><span>ساعت خلاصه صبحگاهی</span><input class="inp" type="time" id="mTime" value="07:30" style="width:auto;padding:7px 10px"></div>
   <div class="setl"><span>هشدار «بارش نزدیک است»<br><small style="color:var(--dim)">وقتی تا ۲ ساعت آینده در شهر انتخابی بارش شروع شود (حتی وقتی برنامه بسته است)</small></span><button class="sw" id="nRainSw" aria-label="بارش نزدیک"></button></div>
   <div class="setl"><span>هشدار هوای شدید در پس‌زمینه<br><small style="color:var(--dim)">رعد و برق، باد شدید، گرمای شدید، یخبندان و برف سنگین تا ۲۴ ساعت آینده</small></span><button class="sw" id="nSevSw" aria-label="هوای شدید"></button></div>
+  <div class="setl"><span>دما در نوار وضعیت<br><small style="color:var(--dim)">عدد دما همیشه بالای صفحه‌ی گوشی، کنار ساعت</small></span><button class="sw" id="barSw" aria-label="دما در نوار وضعیت"></button></div>
   <div class="setl"><span>خلاصه‌ی هوای فردا (شب‌ها)</span><div style="display:flex;gap:8px;align-items:center"><input class="inp" type="time" id="eTime" value="21:00" style="width:auto;padding:7px 10px"><button class="sw" id="eveSw" aria-label="خلاصه فردا"></button></div></div>
   <div class="setl"><span>خبر «بارش تا چند دقیقه دیگر بند می‌آید»</span><button class="sw" id="nStopSw" aria-label="قطع بارش"></button></div>
   <div class="setl"><span>هشدار آلودگی هوا (AQI بالای ۱۵۰)</span><button class="sw" id="nAqiSw" aria-label="آلودگی"></button></div>
@@ -2298,7 +2299,7 @@ async function pastFill(){const box=$('#pastBox');if(!box)return;try{const o=awa
 /* ---------- Android app (MGNative bridge): widgets, background alerts, morning summary ---------- */
 const APP=window.MGNative||null;
 const appEmo=(c,day)=>c===0?(day?'☀️':'🌙'):c<=2?(day?'⛅':'☁️'):c===3?'☁️':c<=48?'🌫️':(c<=67||(c>=80&&c<=82))?'🌧️':(c<=77||c===85||c===86)?'🌨️':'⛈️';
-function appCfg(){if(!APP||!APP.wxCfg)return;try{const c=city();APP.wxCfg(JSON.stringify({lat:c.lat,lon:c.lon,name:c.name,t:S.t,morning:!!S.morning,mtime:S.mtime||'07:30',rain:S.nRain!==false,sev:S.nSev!==false,key:S.omKey||'',eve:!!S.eve,etime:S.etime||'21:00',aqi:S.nAqi!==false,stop:S.nStop!==false,rules:myRules()}))}catch(e){}}
+function appCfg(){if(!APP||!APP.wxCfg)return;try{const c=city();APP.wxCfg(JSON.stringify({lat:c.lat,lon:c.lon,name:c.name,t:S.t,morning:!!S.morning,mtime:S.mtime||'07:30',rain:S.nRain!==false,sev:S.nSev!==false,key:S.omKey||'',eve:!!S.eve,bar:!!S.bar,etime:S.etime||'21:00',aqi:S.nAqi!==false,stop:S.nStop!==false,rules:myRules()}))}catch(e){}}
 function appWidget(){if(!APP||!APP.widget||!D||!D.current)return;try{const c=city(),cu=D.current,dy=D.daily||{},hr=D.hourly||{},k=cu.time.slice(0,13);let st=(hr.time||[]).findIndex(t=>t.slice(0,13)>k);if(st<0)st=0;const hours=[];for(let i=st;i<Math.min((hr.time||[]).length,st+5);i++)hours.push([fa(hr.time[i].slice(11,13)),appEmo(hr.weather_code[i],hr.is_day?hr.is_day[i]===1:1),tS(hr.temperature_2m[i])]);
  APP.widget(JSON.stringify({name:c.name,t:tS(cu.temperature_2m),code:cu.weather_code,day:cu.is_day===1,txt:WC[cu.weather_code]||'',hi:tS((dy.temperature_2m_max||[])[0]),lo:tS((dy.temperature_2m_min||[])[0]),pp:(dy.precipitation_probability_max||[])[0]||0,feels:tS(cu.apparent_temperature),hours}))}catch(e){}}
 if(APP){
@@ -2306,9 +2307,10 @@ if(APP){
  const as=$('#appSet');if(as)as.style.display='';
  if(S.nRain==null){S.nRain=true;S.nSev=true;saveS()}
  setMorning=async function(on){S.morning=on;saveS();try{APP.reqNotif&&APP.reqNotif()}catch(e){}appCfg();toast(on?'خلاصه صبحگاهی ساعت '+fa(S.mtime||'07:30')+' فعال شد':'خلاصه صبحگاهی خاموش شد');return true};
- const _rs=renderSettings;renderSettings=function(){_rs();const mt=$('#mTime');if(mt)mt.value=S.mtime||'07:30';const r=$('#nRainSw');if(r)r.classList.toggle('on',S.nRain!==false);const v=$('#nSevSw');if(v)v.classList.toggle('on',S.nSev!==false);const et=$('#eTime');if(et)et.value=S.etime||'21:00';const ev=$('#eveSw');if(ev)ev.classList.toggle('on',!!S.eve);const ns=$('#nStopSw');if(ns)ns.classList.toggle('on',S.nStop!==false);const na=$('#nAqiSw');if(na)na.classList.toggle('on',S.nAqi!==false)};
+ const _rs=renderSettings;renderSettings=function(){_rs();const mt=$('#mTime');if(mt)mt.value=S.mtime||'07:30';const r=$('#nRainSw');if(r)r.classList.toggle('on',S.nRain!==false);const v=$('#nSevSw');if(v)v.classList.toggle('on',S.nSev!==false);const et=$('#eTime');if(et)et.value=S.etime||'21:00';const ev=$('#eveSw');if(ev)ev.classList.toggle('on',!!S.eve);const ns=$('#nStopSw');if(ns)ns.classList.toggle('on',S.nStop!==false);const na=$('#nAqiSw');if(na)na.classList.toggle('on',S.nAqi!==false);const bs=$('#barSw');if(bs)bs.classList.toggle('on',!!S.bar)};
  $('#eTime').onchange=e=>{S.etime=e.target.value||'21:00';saveS();appCfg();toast('ذخیره شد')};
  $('#eveSw').onclick=()=>{S.eve=!S.eve;saveS();try{APP.reqNotif&&APP.reqNotif()}catch(e){}appCfg();renderSettings();toast(S.eve?'خلاصه‌ی فردا ساعت '+fa(S.etime||'21:00')+' فعال شد':'خاموش شد')};
+ $('#barSw').onclick=()=>{S.bar=!S.bar;saveS();try{APP.reqNotif&&APP.reqNotif()}catch(e){}appCfg();appWidget();renderSettings()};
  $('#nStopSw').onclick=()=>{S.nStop=S.nStop===false;saveS();appCfg();renderSettings()};
  $('#nAqiSw').onclick=()=>{S.nAqi=S.nAqi===false;saveS();appCfg();renderSettings()};
  $('#mTime').onchange=e=>{S.mtime=e.target.value||'07:30';saveS();appCfg();toast('ذخیره شد')};
