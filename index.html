@@ -414,6 +414,7 @@ body[data-fx=fog]{--bg1:#6b7480!important;--bg2:#a9b1ba!important}
   <div class="setl"><span>هشدار هوای شدید در پس‌زمینه<br><small style="color:var(--dim)">رعد و برق، باد شدید، گرمای شدید، یخبندان و برف سنگین تا ۲۴ ساعت آینده</small></span><button class="sw" id="nSevSw" aria-label="هوای شدید"></button></div>
   <div class="setl"><span>دما در نوار وضعیت<br><small style="color:var(--dim)">عدد دما همیشه بالای صفحه‌ی گوشی، کنار ساعت</small></span><button class="sw" id="barSw" aria-label="دما در نوار وضعیت"></button></div>
   <div class="setl"><span>خلاصه‌ی هوای فردا (شب‌ها)</span><div style="display:flex;gap:8px;align-items:center"><input class="inp" type="time" id="eTime" value="21:00" style="width:auto;padding:7px 10px"><button class="sw" id="eveSw" aria-label="خلاصه فردا"></button></div></div>
+  <div class="setl"><span>هشدار زلزله‌ی نزدیک<br><small style="color:var(--dim)">بزرگی ۴ به بالا تا ۲۵۰ کیلومتری شهر انتخابی (USGS)</small></span><button class="sw" id="nQuakeSw" aria-label="زلزله"></button></div>
   <div class="setl"><span>خبر «بارش تا چند دقیقه دیگر بند می‌آید»</span><button class="sw" id="nStopSw" aria-label="قطع بارش"></button></div>
   <div class="setl"><span>هشدار آلودگی هوا (AQI بالای ۱۵۰)</span><button class="sw" id="nAqiSw" aria-label="آلودگی"></button></div>
   <div class="setl" style="font-size:12px;color:var(--dim)"><span>«هشدارهای من» (قانون‌های خودت در صفحه‌ی اکنون) هم در پس‌زمینه بررسی می‌شوند.</span></div>
@@ -459,7 +460,7 @@ body[data-fx=fog]{--bg1:#6b7480!important;--bg2:#a9b1ba!important}
 
 <script>
 'use strict';
-const VERSION='1.26.0';
+const VERSION='1.27.0';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem('aw.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('aw.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('aw.'+k)}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2296,10 +2297,45 @@ async function pastFill(){const box=$('#pastBox');if(!box)return;try{const o=awa
 {const _rn=renderNow;renderNow=function(){_rn();try{if((S.hide||[]).includes('my'))return;const t=$('#t-now');if(!t||$('#myCard'))return;const h=t.querySelector('.hero');(h?h:t.firstElementChild||t).insertAdjacentHTML(h?'afterend':'beforebegin',myCard())}catch(e){}}}
 {const _rf=renderFc;renderFc=function(){_rf();try{const t=$('#t-fc');if(!t)return;t.insertAdjacentHTML('beforeend',cmpCard()+pastCard())}catch(e){}}}
 
+/* ---------- v1.27: best time for an activity, nearby earthquakes, weather on a past date ---------- */
+const ACTS=[['walk','🚶','پیاده‌روی',{t:[12,26],wind:30,rain:0,day:1}],['bike','🚴','دوچرخه',{t:[10,28],wind:22,rain:0,day:1}],['picnic','🧺','پیک‌نیک',{t:[16,30],wind:20,rain:0,day:1}],['car','🚗','شستن ماشین',{t:[5,40],wind:40,rain:0,dry:24}],['laundry','👕','پهن کردن لباس',{t:[8,45],wind:35,rain:0,day:1,dry:8,hum:70}],['hike','⛰️','کوهنوردی',{t:[5,25],wind:30,rain:0,day:1,uv:8}],['sunset','📸','عکاسی غروب',{sunset:1}],['stars','🔭','رصد ستاره‌ها',{night:1,cloud:25}],['bbq','🍢','کباب و منقل',{t:[12,32],wind:25,rain:0}],['kids','🛝','بازی بچه‌ها در پارک',{t:[14,30],wind:25,rain:0,day:1,uv:7}]];
+CARDS.push(['pl','🗓️ بهترین زمان برای…'],['eq','🌍 زلزله‌های نزدیک']);
+function actScore(a,k){const h=D.hourly,o=a[3],T=h.apparent_temperature[k]??h.temperature_2m[k],P=h.precipitation_probability[k]||0,mm=h.precipitation[k]||0,G=h.wind_gusts_10m[k]||0,day=h.is_day[k]===1,cl=h.cloud_cover[k]??0,uv=h.uv_index[k]||0,code=h.weather_code[k];
+ if(o.night){if(day)return 0;return Math.max(0,100-cl*1.6-(P>20?40:0))}
+ if(o.sunset){const ds=D.daily.sunset.map(x=>x.slice(0,13)),hit=ds.includes(h.time[k].slice(0,13));if(!hit)return 0;return Math.max(5,100-Math.abs(cl-35)*1.2-(P>30?50:0))}
+ if(o.day&&!day)return 0;let s=100;
+ if(T<o.t[0])s-=(o.t[0]-T)*6;if(T>o.t[1])s-=(T-o.t[1])*6;
+ if(G>o.wind)s-=(G-o.wind)*2;if(code>=95)s-=80;s-=mm>0.2?60:P>50?35:P>25?15:0;
+ if(o.uv&&uv>o.uv)s-=(uv-o.uv)*8;if(o.hum&&h.relative_humidity_2m[k]>o.hum)s-=(h.relative_humidity_2m[k]-o.hum)*1.5;
+ if(o.dry){let wet=0;for(let j=k;j<Math.min(h.time.length,k+o.dry);j++)if((h.precipitation[j]||0)>=.2)wet=1;if(wet)s-=50}
+ if(AQ&&AQ.hourly&&!['car','laundry','stars','sunset'].includes(a[0])){const i=AQ.hourly.time.indexOf(h.time[k]);const q=i>=0?AQ.hourly.us_aqi[i]:null;if(q>150)s-=50;else if(q>100)s-=20}
+ return Math.max(0,Math.min(100,Math.round(s)))}
+function plCard(){const a=ACTS.find(x=>x[0]===S.act)||ACTS[0],h=D.hourly,s=i0(),e=Math.min(h.time.length,s+48),L=[];for(let k=s;k<e;k++)L.push([k,actScore(a,k)]);
+ const win=[];let cur=null;L.forEach(([k,v])=>{if(v>=60){if(!cur)cur={a:k,b:k,m:v};else{cur.b=k;cur.m=Math.max(cur.m,v)}}else if(cur){win.push(cur);cur=null}});if(cur)win.push(cur);win.sort((x,y)=>y.m-x.m);
+ const lab=k=>dayName(h.time[k],D.daily.time.indexOf(h.time[k].slice(0,10)))+' '+fa(+h.time[k].slice(11,13))+':۰۰';
+ const bars=L.map(([k,v])=>`<i title="${lab(k)}" style="flex:1;height:${Math.max(3,v*.42)}px;background:${v>=75?'#4ade80':v>=60?'#a3e635':v>=40?'#fbbf24':'rgba(255,255,255,.18)'};border-radius:3px 3px 0 0"></i>`).join('');
+ return `<div class="card" id="plCard"><h3>🗓️ بهترین زمان برای…</h3><div class="chips" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">${ACTS.map(x=>`<button class="chip ${x[0]===a[0]?'on':''}" onclick="S.act='${x[0]}';saveS();const c=document.getElementById('plCard');if(c)c.outerHTML=plCard()">${x[1]} ${x[2]}</button>`).join('')}</div>
+ <div style="display:flex;align-items:flex-end;gap:1px;height:46px;margin-top:10px;direction:ltr">${bars}</div><div class="note" style="display:flex;justify-content:space-between;direction:ltr;font-size:11px"><span>${fa(+h.time[s].slice(11,13))}:۰۰</span><span>${fa(48)} ساعت آینده</span></div>
+ <div style="margin-top:8px;line-height:2">${win.length?win.slice(0,3).map((w,i)=>`${['🥇','🥈','🥉'][i]} <b>${lab(w.a)}</b>${w.b>w.a?' تا '+fa(+h.time[w.b].slice(11,13)+1)+':۰۰':''} <small style="color:var(--dim)">(${fa(w.m)} از ۱۰۰)</small>`).join('<br>'):`<span class="note">در ۴۸ ساعت آینده زمان مناسبی برای ${a[2]} پیدا نشد.</span>`}</div></div>`}
+
+let EQN=null;
+function eqCard(){setTimeout(eqFill,0);return `<div class="card" id="eqCard"><h3>🌍 زلزله‌های نزدیک<span class="r">۷ روز اخیر · تا ۳۰۰ کیلومتر</span></h3><div id="eqBox"><div class="sk" style="height:60px"></div></div></div>`}
+async function eqFill(){const box=$('#eqBox');if(!box)return;try{const E=await loadEQ(),c=city();const L=E.L.map(q=>Object.assign({},q,{km:hav(c.lat,c.lon,q.la,q.lo)})).filter(q=>q.km<=300).sort((a,b)=>b.t-a.t).slice(0,6);
+  box.innerHTML=L.length?L.map(q=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><b style="min-width:42px;text-align:center;border-radius:10px;padding:4px 0;background:${q.m>=5?'#dc2626':q.m>=4?'#f97316':'#eab308'};color:#fff">${fa(q.m,1)}</b><span style="flex:1;font-size:13px">${fa(Math.round(q.km))} کیلومتری ${esc(city().name)} · عمق ${fa(Math.round(q.dp))} km<br><small style="color:var(--dim)">${ago(q.t)}</small></span></div>`).join('')+'<div class="note" style="margin-top:6px">منبع: USGS (فقط بزرگی ۲٫۵ به بالا). عدد رسمی ایران را از مرکز لرزه‌نگاری کشوری ببین.</div>':'<div class="note">در ۷ روز اخیر زلزله‌ی ۲٫۵ به بالا تا ۳۰۰ کیلومتری ثبت نشده ✅</div>'}catch(e){box.innerHTML=`<div class="note">دریافت نشد: ${esc(e.message||e)}</div>`}}
+
+/* weather on a past date (forecast tab): archive since 1940 */
+function hisCard(){return `<div class="card"><h3>🕰️ هوای یک روز در گذشته<span class="r">${esc(city().name)}</span></h3><div class="note">مثلاً روز تولدت یا یک روز به‌یادماندنی (از ۱۹۴۰ تا هفته‌ی پیش)</div><div style="display:flex;gap:8px;margin-top:8px"><input class="inp" type="date" id="hisD" min="1940-01-01" max="${new Date(Date.now()-6*864e5).toISOString().slice(0,10)}" style="flex:1;padding:8px 10px"><button class="chip" onclick="hisGo()">ببین</button></div><div id="hisBox"></div></div>`}
+async function hisGo(){const v=($('#hisD')||{}).value,box=$('#hisBox');if(!v||!box)return;box.innerHTML='<div class="sk" style="height:60px;margin-top:8px"></div>';const c=city();
+ try{const j=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${c.lat}&longitude=${c.lon}&start_date=${v}&end_date=${v}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_gusts_10m_max,sunshine_duration&timezone=auto`),d=j.daily;
+  const code=d.weather_code[0];box.innerHTML=`<div style="display:flex;gap:12px;align-items:center;margin-top:10px"><div style="width:56px">${icon(code,1)}</div><div style="line-height:1.9"><b>${fmtJ(v,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><br>${WC[code]||''} · بیشینه ${tS(d.temperature_2m_max[0])} · کمینه ${tS(d.temperature_2m_min[0])}<br>${(d.precipitation_sum[0]||0)>=.1?'💧 بارش '+fa(d.precipitation_sum[0],1)+' mm ':''}${(d.snowfall_sum[0]||0)>0?'❄️ برف '+fa(d.snowfall_sum[0],1)+' cm ':''}💨 تندباد ${fa(Math.round(d.wind_gusts_10m_max[0]||0))} km/h${d.sunshine_duration[0]!=null?' · ☀️ '+fa(Math.round(d.sunshine_duration[0]/3600))+' ساعت آفتاب':''}</div></div><div class="note" style="margin-top:6px">بازسازی مدلی (ERA5)، نه ثبت ایستگاه؛ ممکن است با رکورد رسمی کمی فرق کند.</div>`}catch(e){box.innerHTML=`<div class="note">دریافت نشد: ${esc(e.message||e)}</div>`}}
+
+{const _rn2=renderNow;renderNow=function(){_rn2();try{const t=$('#t-now');if(!t)return;const hid=k=>(S.hide||[]).includes(k);let html='';if(!hid('pl')&&!$('#plCard'))html+=plCard();if(!hid('eq')&&!$('#eqCard'))html+=eqCard();if(!html)return;const a=$('#myCard')||t.querySelector('.hero');if(a)a.insertAdjacentHTML('afterend',html);else t.insertAdjacentHTML('beforeend',html)}catch(e){}}}
+{const _rf2=renderFc;renderFc=function(){_rf2();try{const t=$('#t-fc');if(t)t.insertAdjacentHTML('beforeend',hisCard())}catch(e){}}}
+
 /* ---------- Android app (MGNative bridge): widgets, background alerts, morning summary ---------- */
 const APP=window.MGNative||null;
 const appEmo=(c,day)=>c===0?(day?'☀️':'🌙'):c<=2?(day?'⛅':'☁️'):c===3?'☁️':c<=48?'🌫️':(c<=67||(c>=80&&c<=82))?'🌧️':(c<=77||c===85||c===86)?'🌨️':'⛈️';
-function appCfg(){if(!APP||!APP.wxCfg)return;try{const c=city();APP.wxCfg(JSON.stringify({lat:c.lat,lon:c.lon,name:c.name,t:S.t,morning:!!S.morning,mtime:S.mtime||'07:30',rain:S.nRain!==false,sev:S.nSev!==false,key:S.omKey||'',eve:!!S.eve,bar:!!S.bar,etime:S.etime||'21:00',aqi:S.nAqi!==false,stop:S.nStop!==false,rules:myRules()}))}catch(e){}}
+function appCfg(){if(!APP||!APP.wxCfg)return;try{const c=city();APP.wxCfg(JSON.stringify({lat:c.lat,lon:c.lon,name:c.name,t:S.t,morning:!!S.morning,mtime:S.mtime||'07:30',rain:S.nRain!==false,sev:S.nSev!==false,key:S.omKey||'',eve:!!S.eve,bar:!!S.bar,quake:S.nQuake!==false,etime:S.etime||'21:00',aqi:S.nAqi!==false,stop:S.nStop!==false,rules:myRules()}))}catch(e){}}
 function appWidget(){if(!APP||!APP.widget||!D||!D.current)return;try{const c=city(),cu=D.current,dy=D.daily||{},hr=D.hourly||{},k=cu.time.slice(0,13);let st=(hr.time||[]).findIndex(t=>t.slice(0,13)>k);if(st<0)st=0;const hours=[];for(let i=st;i<Math.min((hr.time||[]).length,st+5);i++)hours.push([fa(hr.time[i].slice(11,13)),appEmo(hr.weather_code[i],hr.is_day?hr.is_day[i]===1:1),tS(hr.temperature_2m[i])]);
  APP.widget(JSON.stringify({name:c.name,t:tS(cu.temperature_2m),code:cu.weather_code,day:cu.is_day===1,txt:WC[cu.weather_code]||'',hi:tS((dy.temperature_2m_max||[])[0]),lo:tS((dy.temperature_2m_min||[])[0]),pp:(dy.precipitation_probability_max||[])[0]||0,feels:tS(cu.apparent_temperature),hours}))}catch(e){}}
 if(APP){
@@ -2307,10 +2343,11 @@ if(APP){
  const as=$('#appSet');if(as)as.style.display='';
  if(S.nRain==null){S.nRain=true;S.nSev=true;saveS()}
  setMorning=async function(on){S.morning=on;saveS();try{APP.reqNotif&&APP.reqNotif()}catch(e){}appCfg();toast(on?'خلاصه صبحگاهی ساعت '+fa(S.mtime||'07:30')+' فعال شد':'خلاصه صبحگاهی خاموش شد');return true};
- const _rs=renderSettings;renderSettings=function(){_rs();const mt=$('#mTime');if(mt)mt.value=S.mtime||'07:30';const r=$('#nRainSw');if(r)r.classList.toggle('on',S.nRain!==false);const v=$('#nSevSw');if(v)v.classList.toggle('on',S.nSev!==false);const et=$('#eTime');if(et)et.value=S.etime||'21:00';const ev=$('#eveSw');if(ev)ev.classList.toggle('on',!!S.eve);const ns=$('#nStopSw');if(ns)ns.classList.toggle('on',S.nStop!==false);const na=$('#nAqiSw');if(na)na.classList.toggle('on',S.nAqi!==false);const bs=$('#barSw');if(bs)bs.classList.toggle('on',!!S.bar)};
+ const _rs=renderSettings;renderSettings=function(){_rs();const mt=$('#mTime');if(mt)mt.value=S.mtime||'07:30';const r=$('#nRainSw');if(r)r.classList.toggle('on',S.nRain!==false);const v=$('#nSevSw');if(v)v.classList.toggle('on',S.nSev!==false);const et=$('#eTime');if(et)et.value=S.etime||'21:00';const ev=$('#eveSw');if(ev)ev.classList.toggle('on',!!S.eve);const ns=$('#nStopSw');if(ns)ns.classList.toggle('on',S.nStop!==false);const na=$('#nAqiSw');if(na)na.classList.toggle('on',S.nAqi!==false);const bs=$('#barSw');if(bs)bs.classList.toggle('on',!!S.bar);const nq=$('#nQuakeSw');if(nq)nq.classList.toggle('on',S.nQuake!==false)};
  $('#eTime').onchange=e=>{S.etime=e.target.value||'21:00';saveS();appCfg();toast('ذخیره شد')};
  $('#eveSw').onclick=()=>{S.eve=!S.eve;saveS();try{APP.reqNotif&&APP.reqNotif()}catch(e){}appCfg();renderSettings();toast(S.eve?'خلاصه‌ی فردا ساعت '+fa(S.etime||'21:00')+' فعال شد':'خاموش شد')};
  $('#barSw').onclick=()=>{S.bar=!S.bar;saveS();try{APP.reqNotif&&APP.reqNotif()}catch(e){}appCfg();appWidget();renderSettings()};
+ $('#nQuakeSw').onclick=()=>{S.nQuake=S.nQuake===false;saveS();appCfg();renderSettings()};
  $('#nStopSw').onclick=()=>{S.nStop=S.nStop===false;saveS();appCfg();renderSettings()};
  $('#nAqiSw').onclick=()=>{S.nAqi=S.nAqi===false;saveS();appCfg();renderSettings()};
  $('#mTime').onchange=e=>{S.mtime=e.target.value||'07:30';saveS();appCfg();toast('ذخیره شد')};

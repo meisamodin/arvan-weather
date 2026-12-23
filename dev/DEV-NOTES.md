@@ -101,3 +101,8 @@
 - Forecast tab: «مقایسه با شهر دیگر» (`cmpCard/cmpFill`, 7 days, cache 30 min `aw.cmp.*`) and «۳۰ روز گذشته» (`pastCard/pastFill`, forecast API past_days=31, cache 6 h `aw.past30.*`).
 - App: tomorrow's summary in the evening (`eve`, `etime`, alarm `aw.evening`), «بارش بند می‌آید» (`stop`), AQI>150 alert (`aqi`, air-quality API).
 - App: optional temperature in the status bar (`bar`, ongoing silent notification 799 with a drawn number icon, channel aw_bar).
+
+## v1.27.0
+- Now tab: «بهترین زمان برای…» (`ACTS`, `actScore`, `plCard`, card key `pl`; 10 activities scored hour by hour for 48 h, best 3 windows) and «زلزله‌های نزدیک» (`eqCard/eqFill`, key `eq`; USGS 7 days, ≤300 km, uses `loadEQ`/`hav`).
+- Forecast tab: «هوای یک روز در گذشته» (`hisCard/hisGo`, archive API from 1940).
+- App: nearby earthquake alert (`quake`; USGS 2.5_day, M4+, ≤250 km, last 3 h, once per quake).

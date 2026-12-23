@@ -318,6 +318,25 @@ public class WxJob {
                     if (hit != null && once(sp, "rule" + k + v + today2, 20)) notify(c, 720 + r, "🎯 هشدار من" + where, hit);
                 }
             }
+            // a nearby earthquake (M4+, within 250 km, in the last 3 hours), once per quake
+            if (o.optBoolean("quake", true)) {
+                try {
+                    JSONArray fs = new JSONObject(get("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson")).getJSONArray("features");
+                    double la0 = o.getDouble("lat"), lo0 = o.getDouble("lon");
+                    for (int i = 0; i < fs.length(); i++) {
+                        JSONObject f = fs.getJSONObject(i), pr = f.getJSONObject("properties");
+                        JSONArray g = f.getJSONObject("geometry").getJSONArray("coordinates");
+                        double mag = pr.optDouble("mag", 0), km = hav(la0, lo0, g.getDouble(1), g.getDouble(0));
+                        long tm = pr.optLong("time", 0);
+                        if (mag >= 4 && km <= 250 && System.currentTimeMillis() - tm < 3 * 3600000L && once(sp, "eq" + f.optString("id"), 72)) {
+                            long min = Math.max(1, (System.currentTimeMillis() - tm) / 60000L);
+                            notify(c, 730 + (i % 10), "🌍 زلزله‌ی " + fa(String.valueOf(Math.round(mag * 10) / 10.0)) + " ریشتری",
+                                    "حدود " + fa(String.valueOf(Math.round(km))) + " کیلومتری" + where + " · " + fa(String.valueOf(min)) + " دقیقه پیش · عمق " + fa(String.valueOf(Math.round(g.optDouble(2, 0)))) + " کیلومتر\nپس‌لرزه‌ها را جدی بگیر؛ کیف اضطراری را دم دست بگذار.");
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            }
             sp.edit().putString("wxlog", new Date().toString() + " ok").apply();
         } catch (Exception e) {
             sp.edit().putString("wxlog", new Date().toString() + " " + e).apply();
@@ -359,6 +378,12 @@ public class WxJob {
         } catch (SecurityException ignored) {
         } catch (Exception ignored) {
         }
+    }
+
+    static double hav(double a, double b, double c, double d) {
+        double t = Math.PI / 180, dl = (c - a) * t, dn = (d - b) * t;
+        double q = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a * t) * Math.cos(c * t) * Math.sin(dn / 2) * Math.sin(dn / 2);
+        return 2 * 6371 * Math.asin(Math.sqrt(q));
     }
 
     static boolean hasRule(JSONObject o, String k) {
