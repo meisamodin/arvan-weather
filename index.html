@@ -2259,12 +2259,12 @@ if(APP){
  const _ra=renderAll;renderAll=function(){_ra();appWidget();appCfg()};
  window.awResume=()=>{try{if(D&&Date.now()-(D._t||0)>10*60e3)load(false)}catch(e){}};
  setTimeout(()=>{appCfg();appWidget()},1500);
-}else if(/android/i.test(navigator.userAgent)){const al=$('#apkLink');if(al)al.style.display='';
+}else if(/android/i.test(navigator.userAgent)){fetch('update.json',{cache:'no-store'}).then(r=>{if(!r.ok)return;const al=$('#apkLink');if(al)al.style.display='';
  // visitors of the website on Android: a one-tap prompt to install the app (again after 3 days if dismissed)
  const apkAsk=()=>{try{const last=+LS.get('apkAsk',0);if(Date.now()-last<3*864e5||document.getElementById('apkBar'))return;if(document.querySelector('.sheet.on')){setTimeout(apkAsk,15000);return}const b=document.createElement('div');b.id='apkBar';b.setAttribute('role','dialog');
   b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9999;background:linear-gradient(135deg,#1d4ed8,#2b7de9);color:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 12px 30px rgba(0,0,0,.35);direction:rtl;font-size:14px;line-height:1.7';
   b.innerHTML='<img src="icons/icon-192.png" alt="" style="width:44px;height:44px;border-radius:12px;flex:none"><div style="flex:1"><b>اپ اندروید اروان ودر</b><div style="font-size:12px;opacity:.9">ویجت صفحه‌ی اصلی و هشدار بارش نزدیک، حتی وقتی برنامه بسته است</div></div><a id="apkGo" href="https://github.com/meisamodin/arvan-weather/releases/latest/download/ArvanWeather.apk" style="background:#fff;color:#1d4ed8;font-weight:800;border-radius:12px;padding:8px 12px;text-decoration:none;flex:none">نصب</a><button id="apkNo" aria-label="بستن" style="background:none;border:0;color:#fff;font-size:20px;flex:none;cursor:pointer">✕</button>';
-  document.body.appendChild(b);const done=()=>{LS.set('apkAsk',Date.now());b.remove()};$('#apkNo').onclick=done;$('#apkGo').onclick=()=>{LS.set('apkAsk',Date.now());setTimeout(()=>b.remove(),300);toast('بعد از دانلود، فایل را باز کن و «نصب» را بزن')}}catch(e){}};setTimeout(apkAsk,2500)}
+  document.body.appendChild(b);const done=()=>{LS.set('apkAsk',Date.now());b.remove()};$('#apkNo').onclick=done;$('#apkGo').onclick=()=>{LS.set('apkAsk',Date.now());setTimeout(()=>b.remove(),300);toast('بعد از دانلود، فایل را باز کن و «نصب» را بزن')}}catch(e){}};setTimeout(apkAsk,2500)}).catch(()=>{})}
 </script>
 </body>
 </html>
