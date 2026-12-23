@@ -148,3 +148,8 @@
 - `S.d3` (default on, html.d3): glass-depth cards with layered shadows and a pointer-following light (`--mx/--my`), mouse tilt (rAF), extruded hero temperature (stacked drop-shadows), floating tab bar with raised active button, 3D chips/buttons/switches, rounded dark sheets (light-theme overrides), shimmer skeletons, `#d3bg` blurred depth blobs (gyro parallax on Android).
 - `icon3()` replaces `icon()` when d3: shared defs (sun/moon radial gradients, volumetric cloud gradients, glossy drops, bolt) + drop-shadow filter; keeps `.drop/.flake/.bolt` animations.
 - Reduce motion (`S.rm`/OS) disables tilt and animations.
+
+## 1.42.0 — look + use
+- Look: Vazirmatn (jsdelivr, `S.font`), accent palette `S.acc` (--acc/--acc2/--acc3), icon packs `S.ipack` (3d/flat/emoji; flat kept in `window.__flatIcon`), haptics `S.hap` (APP.vibrate or navigator.vibrate).
+- Now tab (`v142Now` after hero): weather stories (`stories()`, 5.2 s slides, tap halves), `gz` dashboard (compass needle, arc gauges, 3D moon with mask terminator), `hb3` 3D 24 h bars, `ask` offline question parser (`askAnswer`: day words/weekdays, rain/snow/when/wind/pollution/wear/temp/fog).
+- Settings: data saver `S.saver` (replaces heavy *Fill with a load link), offline pack for ≤15 cities into `cache.<id>` (`offAt`), `.ics` export of alert days.
