@@ -134,3 +134,8 @@
 - Design: card fold by tapping h3 (`fold`), long-press = pin to top (`pins`), sticky quick-jump bar (`#jump`, ≥6 cards), `S.simple` hides `PRO` cards, `S.cpt` compact, pull-to-refresh, swipe tabs (`S.swipe`), back-to-top. `decorate()` runs after renderAll/go.
 - Models: +ARPEGE World/Europe, JMA GSM, KMA GDPS, GEM Global, NOAA AIGFS in MODELS (+srcSel); ICON-EU note (covers W/central Iran); ENS_M +MOGREPS-G, ACCESS-GE, AIFS ENS; `S.src='mega'` = 11-model consensus via BLEND (mutated on load); probabilities now GEFS+ENS+ICON EPS+GEM (`ens143.<id>`); local skill shown next to model chips.
 - `ev` everyday guide: 30 indices from `x130` cache + D + AQ + `py` archive cache; each can be hidden via `S.hide` key `e_<key>`.
+
+## 1.36.0 — detail pack
+- `dtLoad` (`x136.<id>[&models]`): 16-day hourly with 24 variables, respects a single-model source and `c.elev`.
+- Forecast tab: `mg` meteogram SVG (7 days, 6 px/hour: temp/dew/feels, precip bars + prob, cloud high/mid/low bands, wind arrows every 3 h + gust, pressure, night shading; tap = `hourInfo`), `pf` written period forecast (4 periods × 7 days), full hourly table sheet `fullSheet()` (17 columns, CSV of all variables), `xs` cross-section from `syLoad` (6 h × 6 levels), `mn` 10-year monthly normals from `py.<id>`, `ct` all-cities table (one multi-location request, ≤12 cities).
+- Air tab: `pol` 4-day pollutant chart with cleanest 3 h and worst hour.
