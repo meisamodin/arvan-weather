@@ -143,3 +143,8 @@
 ## 1.38.0 — all models + professional indices
 - MODELS: +ICON Global, GFS Global, ECMWF IFS 9 km and 13 regional models (ICON-D2, AROME, UKV, JMA MSM, KMA LDPS, HRDPS, HRRR, NBM, NAM, HARMONIE, KNMI, MET Nordic, ICON-CH1); ENS_M +ICON Global, ICON-EU, GEFS 0.5, ECMWF ENS 0.4. Unknown ids only fail their own fetch.
 - `px` card (`pxLoad` → `x138.<id>`, 49 hourly vars incl. pressure levels, soil layers, GTI with tilt=|lat|; falls back to a smaller set on 400): ~42 indices in 8 groups (thermal comfort/health, instability, fire, agriculture/soil, energy, aviation, astronomy, construction). Formulas: Humidex, Thom DI, Missenard, THI, K-index, Total Totals, SWEAT, 850–500 shear, ventilation index, Fosberg FFWI, Angström, Chandler BI, FAO-56 ET₀, VPD, De Martonne, density altitude, etc.
+
+## 1.40.0 — 3D design
+- `S.d3` (default on, html.d3): glass-depth cards with layered shadows and a pointer-following light (`--mx/--my`), mouse tilt (rAF), extruded hero temperature (stacked drop-shadows), floating tab bar with raised active button, 3D chips/buttons/switches, rounded dark sheets (light-theme overrides), shimmer skeletons, `#d3bg` blurred depth blobs (gyro parallax on Android).
+- `icon3()` replaces `icon()` when d3: shared defs (sun/moon radial gradients, volumetric cloud gradients, glossy drops, bolt) + drop-shadow filter; keeps `.drop/.flake/.bolt` animations.
+- Reduce motion (`S.rm`/OS) disables tilt and animations.
