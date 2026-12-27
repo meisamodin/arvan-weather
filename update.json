@@ -1,12 +1,12 @@
 {
- "versionCode": 1022,
- "versionName": "1.46.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1022/ArvanWeather.apk",
+ "versionCode": 1026,
+ "versionName": "1.47.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1026/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "fix WxJob variable names",
+ "notes": "fix duplicate onBackPressed (use awBack in the existing one)",
  "force": false,
- "size": 2518429
+ "size": 2522209
 }
