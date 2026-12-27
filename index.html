@@ -4853,6 +4853,15 @@ try{build()}catch(e){}
 <style id="x32css">
 /* 1.59 (tester): long help text under cards and settings moved behind a small ⓘ, so the pages read cleanly */
 .nhid{display:none!important}
+.hpop{position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(var(--sab,0px) + 14px);background:rgba(2,6,23,.3)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:0;transition:opacity .2s}
+.hpop.on{opacity:1}
+.hpop .hpc{width:100%;max-width:520px;border-radius:24px;padding:14px 18px 10px;background:var(--nm-bg,var(--card));color:var(--txt);box-shadow:0 18px 40px -12px rgba(0,0,0,.5);transform:translateY(20px);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.hpop.on .hpc{transform:none}
+.hpop .hph{display:flex;align-items:center;gap:8px;margin-bottom:6px}.hpop .hph b{flex:1;font-size:15px}
+.hpop .hph button{border:0;background:none;color:var(--dim);width:32px;height:32px;display:grid;place-items:center}
+.hpop .hph svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.hpop p{margin:0 0 8px;line-height:1.9;font-size:13.5px;color:var(--sub,var(--txt))}
+
 .hbi{border:0;flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;padding:0;color:var(--dim);background:var(--nm-bg,rgba(255,255,255,.06));box-shadow:var(--nm-up-s,none);vertical-align:middle;margin-inline-start:6px}
 .hbi svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .setl.iopen small.nhid{display:block!important;margin-top:4px}
@@ -4862,12 +4871,15 @@ try{build()}catch(e){}
 (function(){
 const IC='<svg><use href="#lu-info"/></svg>',LONG=50;
 const plain=n=>n.textContent.replace(/\s+/g,' ').trim();
+// a small card over the page (28 Dec: the full sheet blacked out the whole screen for two lines of help)
+function helpPop(title,L){const o=document.createElement('div');o.className='hpop xo';o.innerHTML=`<div class="hpc" role="dialog"><div class="hph"><b>${esc(title)}</b><button aria-label="${T('بستن','Close')}"><svg><use href="#lu-x"/></svg></button></div>${L.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
+ const close=()=>{o.classList.remove('on');setTimeout(()=>o.remove(),220)};o.close=close;o.onclick=e=>{if(e.target===o||e.target.closest('.hph button'))close()};document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('on'))}
 function cards(){document.querySelectorAll('.card .note:not(.nhid):not([data-nk])').forEach(n=>{n.dataset.nk=1;
   if(plain(n).length<LONG||n.querySelector('button,input,select,textarea,a.btn,.chip'))return;
   const c=n.closest('.card'),h=c&&c.querySelector(':scope>h3');if(!h)return;n.classList.add('nhid');
   if(h.querySelector('.hbi'))return;const b=document.createElement('button');b.className='hbi';b.type='button';b.setAttribute('aria-label',T('توضیح','About'));b.innerHTML=IC;
   b.onclick=e=>{e.stopPropagation();const t=h.cloneNode(true);t.querySelectorAll('button,.bdg,small,.r').forEach(x=>x.remove());
-   const L=[...c.querySelectorAll('.note.nhid')].map(plain).filter(Boolean);awSheet(t.textContent.trim(),`<div class="ihelp">${L.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`,'ihelpS')};
+   const L=[...c.querySelectorAll('.note.nhid')].map(plain).filter(Boolean);helpPop(t.textContent.trim(),L)};
   const pin=h.querySelector('.pin,[data-pin]');pin?pin.before(b):h.appendChild(b)})}
 const REN=[[/^خلاصه‌ی هوای صبح را با صدای گوشی بلند بخوان/,'اعلان صوتی صبح','خلاصه‌ی هوای صبح را با صدای گوشی بلند می‌خواند. اعلان صبح باید روشن باشد.']];
 function names(){document.querySelectorAll('#setS .setl>span:first-child:not([data-nr])').forEach(sp=>{sp.dataset.nr=1;if(sp.querySelector('small,button,input'))return;const t=plain(sp);
