@@ -1,12 +1,12 @@
 {
- "versionCode": 1033,
- "versionName": "1.49.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1033/ArvanWeather.apk",
+ "versionCode": 1034,
+ "versionName": "1.50.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1034/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.49: day-by-day model comparison (5 variables, agreement badges, outlier), 48 h band chart, 10-year bar chart",
+ "notes": "1.50: live landscape hero (sun/moon on its real arc, clouds/rain/snow/fog/dust, 5 grounds + classic)",
  "force": false,
- "size": 2535761
+ "size": 2540193
 }
