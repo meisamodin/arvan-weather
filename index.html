@@ -2269,11 +2269,16 @@ $('#clearBtn').onclick=()=>{if(!confirm('همه شهرها، تنظیمات و �
 $('#refBtn').onclick=()=>{load(true);if(curTab==='md'){Object.keys(MDATA).forEach(k=>delete MDATA[k]);renderModels()}};
 
 /* ---------- pull to refresh ---------- */
-{let y0=null,pull=0;const ind=document.createElement('div');ind.className='ptr';ind.textContent='⟳';document.body.appendChild(ind);
- addEventListener('touchstart',e=>{y0=(scrollY<=0&&!document.querySelector('.sheet.on')&&!e.target.closest('.map,.wbcv,.scroll-x'))?e.touches[0].clientY:null;pull=0},{passive:true});
- addEventListener('touchmove',e=>{if(y0==null)return;pull=Math.max(0,e.touches[0].clientY-y0);ind.style.transform=`translate(-50%,${Math.min(90,pull*.5)-40}px) rotate(${pull*2}deg)`;ind.style.opacity=Math.min(1,pull/120)},{passive:true});
- addEventListener('touchend',()=>{if(y0!=null&&pull>140){ind.classList.add('go');load(true);if(curTab==='md'){Object.keys(WB.cache).forEach(k=>delete WB.cache[k]);renderModels()}setTimeout(()=>ind.classList.remove('go'),1200)}ind.style.transform='';ind.style.opacity=0;y0=null})}
-
+{let y0=null,pull=0,busy=false;const ind=document.createElement('div');ind.className='ptr';ind.innerHTML='<svg><use href="#lu-refresh-cw"/></svg>';document.body.appendChild(ind);
+ const reset=()=>{ind.style.transform='';ind.style.opacity=0;y0=null;pull=0};
+ addEventListener('touchstart',e=>{y0=(!busy&&scrollY<=0&&!document.querySelector('.sheet.on,.xo')&&!e.target.closest('.map,.wbcv,.scroll-x,#map,canvas,input,select,textarea'))?e.touches[0].clientY:null;pull=0},{passive:true});
+ addEventListener('touchmove',e=>{if(y0==null)return;if(scrollY>0){reset();return}pull=Math.max(0,e.touches[0].clientY-y0);ind.style.transform=`translate(-50%,${Math.min(70,pull*.45)}px) rotate(${pull*2}deg)`;ind.style.opacity=Math.min(1,pull/110);ind.classList.toggle('ready',pull>140)},{passive:true});
+ addEventListener('touchcancel',reset,{passive:true});
+ addEventListener('touchend',()=>{if(y0!=null&&pull>140&&!busy){busy=true;ind.classList.add('go');ind.style.transform='';ind.style.opacity='';
+   let done=false;const end=()=>{if(done)return;done=true;busy=false;ind.classList.remove('go','ready');reset()};
+   try{const r=load(true);if(curTab==='md'){Object.keys(WB.cache).forEach(k=>delete WB.cache[k]);renderModels()}if(r&&r.then)r.then(()=>setTimeout(end,250),()=>end())}catch(e){}
+   setTimeout(end,r_max())}else{ind.classList.remove('ready');reset()}})
+ function r_max(){return 6000}}
 /* ---------- boot ---------- */
 $('#verTxt').textContent='نسخه '+VERSION;$('#ver2').textContent=VERSION;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(HFX){HFX.stop();HFX=null}if(PFX){PFX.stop();PFX=null;PFXK=''}}else{if(curTab==='now'){if(D)renderNow();else heroFX()}if(D&&Date.now()-D._t>2*60e3)load(true)}});
@@ -2803,9 +2808,9 @@ function decorate(tab){const t=$('#'+tab);if(!t)return;const cards=[...t.querySe
 (function(){let y0=null,x0=null,pull=0;const tip=document.createElement('div');tip.id='ptr';document.body.appendChild(tip);
  const hscroll=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+4){const o=getComputedStyle(n).overflowX;if(o==='auto'||o==='scroll')return true}}return false};let sx=true,t0=0;
  addEventListener('touchstart',e=>{if(document.querySelector('.sheet.on,.xo')||e.target.closest('#map,canvas,svg,input,select,textarea,.tl,.leaflet-container,[style*="overflow-x"]'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=Date.now();sx=!hscroll(e.target)},{passive:true});
- addEventListener('touchmove',e=>{if(y0==null)return;pull=e.touches[0].clientY-y0;if(scrollY<=0&&pull>40){tip.textContent=pull>110?T('رها کن برای به‌روزرسانی','Release to refresh'):T('بکش برای به‌روزرسانی','Pull to refresh');tip.style.transform=`translate(-50%,${Math.min(20,pull/5)}px)`}},{passive:true});
+ addEventListener('touchmove',e=>{if(y0==null)return;pull=e.touches[0].clientY-y0;},{passive:true});
  addEventListener('touchend',e=>{if(y0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;tip.style.transform='translate(-50%,-60px)';
-  if(scrollY<=0&&dy>110&&Math.abs(dx)<60)load(true);else if(S.swipe===true&&sx&&Date.now()-t0<450&&Math.abs(dx)>130&&Math.abs(dy)<Math.abs(dx)*.3){const L=['now','fc','rd','tr','aq','map','md'].filter(t=>t!=='map'),i=L.indexOf(curTab);if(i>=0){const n=L[i+((dx>0)!==EN?1:-1)];if(n)go(n)}}y0=null},{passive:true})})();
+  if(false){}else if(S.swipe===true&&sx&&Date.now()-t0<450&&Math.abs(dx)>130&&Math.abs(dy)<Math.abs(dx)*.3){const L=['now','fc','rd','tr','aq','map','md'].filter(t=>t!=='map'),i=L.indexOf(curTab);if(i>=0){const n=L[i+((dx>0)!==EN?1:-1)];if(n)go(n)}}y0=null},{passive:true})})();
 (function(){const b=$('#v130Set');if(!b)return;b.insertAdjacentHTML('afterbegin',`<div class="sec">🎨 ${T('ظاهر صفحه','Layout')}</div>
  <div class="setl"><span>${T('حالت ساده (فقط کارت‌های اصلی)','Simple mode (core cards only)')}</span><button class="sw" id="simSw"></button></div>
  <div class="setl"><span>${T('فشرده (کارت‌های کوچک‌تر)','Compact cards')}</span><button class="sw" id="cptSw"></button></div>
@@ -4855,6 +4860,13 @@ try{build()}catch(e){}
 <style id="x32css">
 /* 1.59 (tester): long help text under cards and settings moved behind a small ⓘ, so the pages read cleanly */
 .nhid{display:none!important}
+.ptr{top:calc(var(--sat,0px) + 8px)!important;transform:translate(-50%,-70px);width:40px!important;height:40px!important;background:var(--nm-bg,#1e293b)!important;color:var(--acc)!important;box-shadow:0 6px 18px -6px rgba(0,0,0,.45)!important;transition:opacity .15s,transform .05s linear;z-index:200!important}
+.ptr svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ptr.ready{color:#fff!important;background:var(--acc)!important}
+.ptr.go{opacity:1!important;transform:translate(-50%,58px)!important;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.ptr.go svg{animation:ptrSpin .8s linear infinite}@keyframes ptrSpin{to{transform:rotate(360deg)}}
+#ptr{display:none!important}
+
 /* alerts: one tidy line each (28 Dec) */
 .alert{padding:10px 13px!important;margin:8px 14px!important;align-items:center!important;box-shadow:none!important}
 .alert>div,.alert .am{min-width:0}
