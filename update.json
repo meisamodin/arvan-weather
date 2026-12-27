@@ -1,12 +1,12 @@
 {
- "versionCode": 1036,
- "versionName": "1.51.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1036/ArvanWeather.apk",
+ "versionCode": 1037,
+ "versionName": "1.52.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1037/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.51: lighter map grid (fixed lattice, only the layer's variable) and a backup road to Open-Meteo through the edge",
+ "notes": "1.52: 7 more models (NOAA AIGFS, RRFS, HRDPS West, AROME/C-LAEF Austria, ALADIN CE/CZ) and Google WeatherNext 2 ensemble",
  "force": false,
- "size": 2542289
+ "size": 2543101
 }
