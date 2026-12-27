@@ -1,12 +1,12 @@
 {
- "versionCode": 1069,
+ "versionCode": 1070,
  "versionName": "1.59.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1069/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1070/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.59: compact dashboard by default (four dials a row, about half the height) with a Large/Compact switch on the card itself",
+ "notes": "1.59: long help text under cards and settings moves behind a small info button (card help opens in a sheet, settings help unfolds in place); long setting names shortened",
  "force": false,
- "size": 2715503
+ "size": 2716543
 }
