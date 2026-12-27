@@ -1,12 +1,12 @@
 {
- "versionCode": 1089,
- "versionName": "1.69.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1089/ArvanWeather.apk",
+ "versionCode": 1090,
+ "versionName": "1.70.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1090/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.69: scene/look button beside «share & tools» (menu opens above it), tools row slides open and the sky keeps its size, phone stat tiles stack icon/value/label so text never touches the edge, small raised degree sign",
+ "notes": "• 🔍 صفحه‌ی جستجو زیر نوار وضعیت گوشی نمی‌رود و با محو و مات‌شدن نرم باز می‌شود؛ نتیجه‌ها یکی‌یکی ظاهر می‌شوند. توضیح به‌روزرسانی هم از این به بعد فارسی است",
  "force": false,
- "size": 2728123
+ "size": 2728579
 }
