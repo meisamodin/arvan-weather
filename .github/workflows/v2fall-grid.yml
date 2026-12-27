@@ -17,7 +17,7 @@ jobs:
       - uses: actions/cache@v4
         with: { path: ~/.local/share/cartopy, key: cartopy-ne-v1 }
       - name: Tools
-        run: pip install -q --break-system-packages ecmwf-opendata cfgrib eccodes xarray numpy matplotlib cartopy arabic-reshaper python-bidi pillow 2>&1 | tail -2
+        run: pip install -q --break-system-packages ecmwf-opendata cfgrib eccodes xarray numpy matplotlib cartopy arabic-reshaper python-bidi pillow scipy 2>&1 | tail -2
       - name: Maps
         run: python3 v2fall/grid.py ~/maps
       - name: Publish
