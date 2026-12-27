@@ -1,0 +1,27 @@
+name: V2Fall model training
+# Every night: learns from Iran's weather stations how to mix the world's models into the V2Fall forecast
+# (v2fall/train.py) and publishes weights.json on the orphan branch «v2fall-model» (replaced each night).
+on:
+  schedule:
+    - cron: '10 2 * * *'
+  workflow_dispatch:
+    inputs:
+      days: { description: 'training window (days)', default: '30' }
+permissions:
+  contents: write
+concurrency: { group: v2fall-train, cancel-in-progress: false }
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q --break-system-packages numpy
+      - name: Train
+        env: { DAYS: '${{ inputs.days || 30 }}' }
+        run: python3 v2fall/train.py ~/out
+      - name: Publish
+        run: |
+          cd ~/out && git init -q -b v2fall-model && git add -A && git -c user.name=odin -c user.email=odin@users.noreply.github.com commit -qm "V2Fall weights $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" v2fall-model
+          ls -la
