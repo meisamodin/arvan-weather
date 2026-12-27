@@ -1,12 +1,12 @@
 {
- "versionCode": 1079,
+ "versionCode": 1080,
  "versionName": "1.64.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1079/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1080/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.64: the sky scenes are back on the home hero (hills, sea, city…, the sun and moon on their arc by the hour) with the 🎨 scene button, inside the calmer layout",
+ "notes": "1.64: the V2Fall forecast card back in «Overview» (it had gone to «Smart & accuracy» in 1.57)",
  "force": false,
- "size": 2723519
+ "size": 2723587
 }
