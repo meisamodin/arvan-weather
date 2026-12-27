@@ -1,12 +1,12 @@
 {
- "versionCode": 1077,
+ "versionCode": 1078,
  "versionName": "1.63.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1077/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1078/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.63: settings home as a soft two-column grid (pastel icon tiles, short descriptions, round arrow, version at the bottom); inside each page the options sit in neumorphic groups under headers with icons",
+ "notes": "1.63: stat tiles after the tester's reference — white line icons (rain cloud, wind, droplet, sun) in glass squares, order rain · wind · humidity · UV, even padding, UV shown as «UV n»",
  "force": false,
- "size": 2723099
+ "size": 2723367
 }
