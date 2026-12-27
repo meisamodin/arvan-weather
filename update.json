@@ -1,12 +1,12 @@
 {
- "versionCode": 1068,
+ "versionCode": 1069,
  "versionName": "1.59.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1068/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1069/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.59: the alerts page in tidy groups (daily summary, urgent weather alerts, nature, commute, my cities, status bar, widget), each with its own header; the commute and my-cities switches moved here from the bottom of another page",
+ "notes": "1.59: compact dashboard by default (four dials a row, about half the height) with a Large/Compact switch on the card itself",
  "force": false,
- "size": 2714867
+ "size": 2715503
 }
