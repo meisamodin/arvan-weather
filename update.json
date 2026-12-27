@@ -1,12 +1,12 @@
 {
- "versionCode": 1037,
- "versionName": "1.52.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1037/ArvanWeather.apk",
+ "versionCode": 1038,
+ "versionName": "1.53.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1038/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.52: 7 more models (NOAA AIGFS, RRFS, HRDPS West, AROME/C-LAEF Austria, ALADIN CE/CZ) and Google WeatherNext 2 ensemble",
+ "notes": "1.53: speed — cached formatters, 30 fps effects, no FX rebuild on scroll-resize, off-screen cards skipped, auto light mode on weak phones, lighter wind particles",
  "force": false,
- "size": 2543101
+ "size": 2544097
 }
