@@ -117,6 +117,13 @@ except Exception as e:
     print('bias failed:', e)
 
 # ---- drawing ----
+from scipy.ndimage import zoom as _zoom
+UP = 4
+def up(a):
+    # 0.25° cells drawn 4× finer with bilinear smoothing: no blocky squares, the look of the usual model charts
+    return _zoom(np.nan_to_num(np.asarray(a, dtype=float)), UP, order=1)
+def grid_up():
+    return np.linspace(lon.min(), lon.max(), len(lon) * UP), np.linspace(lat.min(), lat.max(), len(lat) * UP)
 def cmap(levels, colors):
     return ListedColormap(colors), BoundaryNorm(levels, len(colors))
 RAIN_L = [0.2, 1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500]
@@ -148,8 +155,9 @@ def frame(kind, i, data, extra=None):
     elif kind == 'rain6': cm, nm = cmap(RAIN_L[:16], RAIN_C[:15]); title, unit = '6-hour Precipitation', 'mm'
     elif kind == 'cloud': cm, nm = ListedColormap(plt.get_cmap('Greys')(np.linspace(0.05, 0.85, 10))), BoundaryNorm(list(range(0, 101, 10)), 10); title, unit = 'Total Cloud Cover', '%'
     else: cm, nm = cmap(STORM_L, STORM_C); title, unit = 'Thunderstorm Potential (MUCAPE where it rains)', 'J/kg'
-    d = np.ma.masked_less(data, RAIN_L[0] if kind in ('rain', 'snow', 'rain6') else 1 if kind == 'storm' else -999)
-    ax.pcolormesh(lon, lat, d, cmap=cm, norm=nm, shading='auto', transform=ccrs.PlateCarree(), alpha=.92)
+    LU, AU = grid_up()
+    d = np.ma.masked_less(up(data), RAIN_L[0] if kind in ('rain', 'snow', 'rain6') else 1 if kind == 'storm' else -999)
+    ax.pcolormesh(LU, AU, d, cmap=cm, norm=nm, shading='auto', transform=ccrs.PlateCarree(), alpha=.92)
     if extra is not None:
         cs = ax.contour(lon, lat, extra, levels=range(960, 1060, 4), colors='#111', linewidths=.7, transform=ccrs.PlateCarree())
         ax.clabel(cs, fmt='%d', fontsize=7)
@@ -188,14 +196,15 @@ def radar_frame(h, rate, cloud, t2, cape):
         ax.imshow(np.dstack([np.ones_like(cloud), np.ones_like(cloud), np.ones_like(cloud), np.clip(cloud / 100, 0, 1) * 0.55]), origin='lower', extent=[lon.min(), lon.max(), lat.min(), lat.max()], transform=ccrs.PlateCarree(), interpolation='bilinear')
     snow = t2 < 1
     nm = BoundaryNorm(RADAR_L, len(RADAR_C))
-    ax.pcolormesh(lon, lat, np.ma.masked_where((rate < RADAR_L[0]) | snow, rate), cmap=ListedColormap(RADAR_C), norm=nm, shading='auto', transform=ccrs.PlateCarree())
-    ax.pcolormesh(lon, lat, np.ma.masked_where((rate < RADAR_L[0]) | ~snow, rate), cmap=ListedColormap(SNOWR_C), norm=nm, shading='auto', transform=ccrs.PlateCarree())
+    LU, AU = grid_up(); rate = up(rate); snow = up(snow.astype(float)) > 0.5
+    ax.pcolormesh(LU, AU, np.ma.masked_where((rate < RADAR_L[0]) | snow, rate), cmap=ListedColormap(RADAR_C), norm=nm, shading='auto', transform=ccrs.PlateCarree())
+    ax.pcolormesh(LU, AU, np.ma.masked_where((rate < RADAR_L[0]) | ~snow, rate), cmap=ListedColormap(SNOWR_C), norm=nm, shading='auto', transform=ccrs.PlateCarree())
     if cape is not None:
-        m = (cape > 400) & (rate > 0.8)
+        m = (up(cape) > 400) & (rate > 0.8)
         yy, xx = np.where(m)
         if len(yy):
             sel = np.arange(len(yy))[:: max(1, len(yy) // 60)]
-            ax.scatter(lon[xx[sel]], lat[yy[sel]], marker='*', s=55, color='#fde047', edgecolors='#713f12', linewidths=.5, transform=ccrs.PlateCarree(), zorder=5)
+            ax.scatter(LU[xx[sel]], AU[yy[sel]], marker='*', s=55, color='#fde047', edgecolors='#713f12', linewidths=.5, transform=ccrs.PlateCarree(), zorder=5)
     ax.add_feature(cf.COASTLINE.with_scale('50m'), linewidth=.7, edgecolor='#94a3b8')
     ax.add_feature(cf.BORDERS.with_scale('50m'), linewidth=.9, edgecolor='#cbd5e1')
     ax.add_feature(cf.NaturalEarthFeature('cultural', 'admin_1_states_provinces_lines', '10m', facecolor='none'), linewidth=.35, edgecolor='#64748b')
@@ -205,7 +214,7 @@ def radar_frame(h, rate, cloud, t2, cape):
     valid = RUN + dt.timedelta(hours=h)
     fig.patch.set_facecolor('#0b1220')
     fig.text(0.985, 0.955, 'V2Fall · Forecast Radar (clouds, rain, snow, lightning)', ha='right', fontsize=13, weight='bold', color='#f1f5f9')
-    fig.text(0.985, 0.925, '3-hour precipitation rate (mm/h) · blue→red rain, purple/white snow · * thunderstorm risk', ha='right', fontsize=8.5, color='#94a3b8')
+    fig.text(0.985, 0.925, '3-hour precipitation rate (mm/h) · blue to red rain, purple/white snow · * thunderstorm risk', ha='right', fontsize=8.5, color='#94a3b8')
     fig.text(0.015, 0.955, f'Init {RUN:%HZ %d %b %Y}  ·  Hour {h}', ha='left', fontsize=10, color='#e2e8f0')
     fig.text(0.015, 0.925, f'Valid {valid:%HZ %a %d %b}  ·  Tehran {valid + dt.timedelta(hours=3.5):%H:%M}', ha='left', fontsize=9, color='#94a3b8')
     cax = fig.add_axes([0.06, 0.045, 0.88, 0.02]); cb = fig.colorbar(plt.cm.ScalarMappable(norm=nm, cmap=ListedColormap(RADAR_C)), cax=cax, orientation='horizontal'); cb.ax.tick_params(labelsize=7, colors='#cbd5e1')
