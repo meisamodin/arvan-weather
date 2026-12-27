@@ -15,6 +15,12 @@ android {
         buildConfigField "String", "UPDATE_URL2", "\"https://meisamodin.github.io/arvan-weather/update.json\""
     }
     buildFeatures { buildConfig true }
+    // direct = the site/GitHub build with its own updater; market = Bazaar/Myket, updates only through the store
+    flavorDimensions "dist"
+    productFlavors {
+        direct { dimension "dist"; buildConfigField "boolean", "MARKET", "false" }
+        market { dimension "dist"; buildConfigField "boolean", "MARKET", "true" }
+    }
     signingConfigs {
         release {
             storeFile file(System.getenv("KS_FILE") ?: "release.jks")

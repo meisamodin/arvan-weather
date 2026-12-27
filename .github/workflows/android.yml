@@ -47,17 +47,18 @@ jobs:
           KS_PASS: ${{ secrets.KEYSTORE_PASS }}
           KS_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          if [ "$HAS_KS" = "1" ]; then gradle -p android assembleRelease --no-daemon; else gradle -p android assembleDebug --no-daemon; fi
+          if [ "$HAS_KS" = "1" ]; then gradle -p android assembleDirectRelease assembleMarketRelease --no-daemon; else gradle -p android assembleDirectDebug --no-daemon; fi
       - name: Debug artifact
         if: env.HAS_KS != '1'
         uses: actions/upload-artifact@v4
-        with: { name: ArvanWeather-debug, path: android/app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: ArvanWeather-debug, path: android/app/build/outputs/apk/direct/debug/app-direct-debug.apk }
       - name: Prepare release
         if: env.HAS_KS == '1'
         env: { IN_NOTES: '${{ github.event.inputs.notes }}' }
         run: |
           mkdir out
-          cp android/app/build/outputs/apk/release/app-release.apk out/ArvanWeather.apk
+          cp android/app/build/outputs/apk/direct/release/app-direct-release.apk out/ArvanWeather.apk
+          cp android/app/build/outputs/apk/market/release/app-market-release.apk out/ArvanWeather-market.apk
           NOTES="$IN_NOTES"
           [ -z "$NOTES" ] && [ -f release-notes.txt ] && NOTES="$(cat release-notes.txt)"
           [ -z "$NOTES" ] && NOTES="$(git log -1 --pretty=%s)"
@@ -78,6 +79,7 @@ jobs:
           name: Arvan Weather ${{ env.VERSION_NAME }} (${{ env.VERSION_CODE }})
           files: |
             out/ArvanWeather.apk
+            out/ArvanWeather-market.apk
             out/update.json
           make_latest: true
       - name: Publish update.json

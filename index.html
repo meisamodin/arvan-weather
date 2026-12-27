@@ -3873,7 +3873,8 @@ function build(){const p=document.querySelector('.scp[data-c="about"] .scg');if(
   <div class="abl">${rows.map(r=>`<button class="abr" data-k="${r[0]}" style="--c:${r[2]}"><span class="ai">${r[1]}</span><span><b>${r[3]}</b><small>${r[4]}</small></span>${CH}</button>`).join('')}</div>
   <div class="abcr">${T('ساخته شده توسط تیم <b>اروان پینگ</b> · تمامی حقوق محفوظ است','Made by the <b>Arvan Ping</b> team · All rights reserved')}<br>${T('داده‌ها','Data')}: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · RainViewer · NASA · EUMETSAT<br><a href="mailto:meisam.rostami2010@gmail.com">meisam.rostami2010@gmail.com</a></div>`;
  p.prepend(box);
- box.querySelector('#abUpd').onclick=()=>{const u=document.getElementById('updChk');const st=box.querySelector('#abSt');st.textContent='⏳ '+T('در حال بررسی…','Checking…');if(u)u.click();setTimeout(()=>{st.textContent=document.getElementById('updBar')?'⬆️ '+T('نسخه‌ی تازه آماده است','An update is ready'):'✓ '+T('نسخه‌ی تازه را داری','You are up to date')},2500)};
+ try{if(APP&&APP.isMarket&&APP.isMarket()){box.querySelector('#abUpd').remove();box.querySelector('#abSt').textContent=T('به‌روزرسانی از طریق مارکت','Updates come from the store')}}catch(e){}
+ if(box.querySelector('#abUpd'))box.querySelector('#abUpd').onclick=()=>{const u=document.getElementById('updChk');const st=box.querySelector('#abSt');st.textContent='⏳ '+T('در حال بررسی…','Checking…');if(u)u.click();setTimeout(()=>{st.textContent=document.getElementById('updBar')?'⬆️ '+T('نسخه‌ی تازه آماده است','An update is ready'):'✓ '+T('نسخه‌ی تازه را داری','You are up to date')},2500)};
  box.querySelectorAll('.abr').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='privacy'){location.href='privacy.html';return}const el=document.getElementById(k);if(el)el.click()});
  // the old pieces this list replaces
  const hide=el=>{if(el)el.classList.add('ab-old')};
