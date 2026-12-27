@@ -261,7 +261,37 @@ for h in steps:
             frame('storm', i, np.where(rain6 > 0.5, cp, 0))
         except Exception as e: print('storm frame', e)
     print('hour', h, 'done', flush=True)
-json.dump({'model': 'V2Fall', 'ext': 'jpg', 'run': RUN.strftime('%Y-%m-%dT%HZ'), 'steps': [h for h in STEPS if h in steps], 'radar_steps': RADAR, 'kinds': ['radar', 'rain', 'snow', 'rain6', 'temp', 'cloud', 'storm', 'wind'],
+# ---- the daily field for the app's map (every 0.25° cell, not only the cities): high, low, rain, snow, wind gusts
+# per Tehran day, one byte each — v2f_daily.bin, described in index.json «daily»
+DAILY = None
+try:
+    la_ok = (lat >= 24) & (lat <= 40.5); lo_ok = (lon >= 43.5) & (lon <= 64)
+    la_s = lat[la_ok]; ordr = np.argsort(la_s); lo_s = lon[lo_ok]
+    cut = lambda a: np.asarray(a)[np.ix_(la_ok, lo_ok)][ordr]
+    acc = {}; last_tp = None
+    for k, h in enumerate(steps):
+        valid = RUN + dt.timedelta(hours=h); day = (valid + dt.timedelta(hours=3.5)).strftime('%Y-%m-%d')
+        t2 = cut(T2.isel(step=k).values - 273.15 - BIAS * math.exp(-h / 240))
+        ws = cut(np.hypot(U.isel(step=k).values, V.isel(step=k).values) * 3.6)
+        tp = cut(TP.isel(step=k).values * 1000)
+        inc = np.zeros_like(tp) if last_tp is None else np.clip(tp - last_tp, 0, None); last_tp = tp
+        frac = np.clip((2 - t2) / 1.5, 0, 1)
+        a = acc.setdefault(day, {'hi': t2.copy(), 'lo': t2.copy(), 'p': np.zeros_like(tp), 's': np.zeros_like(tp), 'w': ws.copy(), 'h': []})
+        a['hi'] = np.maximum(a['hi'], t2); a['lo'] = np.minimum(a['lo'], t2); a['p'] += inc; a['s'] += inc * frac; a['w'] = np.maximum(a['w'], ws); a['h'].append(h)
+    keep = [d for d, a in acc.items() if a['h'][-1] - a['h'][0] >= 12]
+    enc = {'hi': lambda x: np.round((x + 40) * 2), 'lo': lambda x: np.round((x + 40) * 2), 'p': lambda x: np.round(40 * np.log1p(x)), 's': lambda x: np.round(40 * np.log1p(x)), 'w': lambda x: np.round(x)}
+    buf = bytearray()
+    for d in keep:
+        for v in ['hi', 'lo', 'p', 's', 'w']:
+            buf += np.clip(np.nan_to_num(enc[v](acc[d][v]), nan=255), 0, 254).astype(np.uint8).tobytes()
+    open(os.path.join(OUT, 'v2f_daily.bin'), 'wb').write(bytes(buf))
+    DAILY = {'file': 'v2f_daily.bin', 'lat0': float(la_s[ordr][0]), 'lon0': float(lo_s[0]), 'dlat': float(abs(lat[1] - lat[0])), 'dlon': float(abs(lon[1] - lon[0])),
+             'ny': int(la_ok.sum()), 'nx': int(lo_ok.sum()), 'days': keep, 'vars': ['hi', 'lo', 'p', 's', 'w'],
+             'enc': {'hi': 'b/2-40', 'lo': 'b/2-40', 'p': 'expm1(b/40)', 's': 'expm1(b/40)', 'w': 'b'}}
+    print('daily field:', len(keep), 'days', DAILY['ny'], 'x', DAILY['nx'], len(buf), 'bytes')
+except Exception as e:
+    print('daily field failed:', e)
+json.dump({'model': 'V2Fall', 'ext': 'jpg', 'daily': DAILY, 'run': RUN.strftime('%Y-%m-%dT%HZ'), 'steps': [h for h in STEPS if h in steps], 'radar_steps': RADAR, 'kinds': ['radar', 'rain', 'snow', 'rain6', 'temp', 'cloud', 'storm', 'wind'],
            'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'inputs': ['ECMWF IFS 0.25°', 'ECMWF AIFS'] if AI else ['ECMWF IFS 0.25°']},
           open(os.path.join(OUT, 'index.json'), 'w'))
 print('maps:', len(glob.glob(os.path.join(OUT, '*.jpg'))))
