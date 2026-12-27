@@ -1,12 +1,12 @@
 {
- "versionCode": 1051,
+ "versionCode": 1052,
  "versionName": "1.55.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1051/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1052/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "V2Fall card: the 360-hour maps viewer (rain, snow, temperature + pressure, wind; slider, play, download)",
+ "notes": "V2Fall map: pinch/wheel zoom and drag, more cities when zoomed, full day names with the Persian date; 360-hour maps as JPEG",
  "force": false,
- "size": 2574817
+ "size": 2575493
 }
