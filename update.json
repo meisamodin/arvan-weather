@@ -1,12 +1,12 @@
 {
- "versionCode": 1053,
+ "versionCode": 1054,
  "versionName": "1.55.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1053/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1054/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "V2Fall 360-hour maps: 6-hour rain, clouds, thunderstorms (CAPE with rain); viewer: live Tehran clock, jump to now, 3D tilt, all map kinds",
+ "notes": "V2Fall forecast radar: every 3 h to 72 h — clouds, rain, snow (own colours), thunderstorm marks — playable in the app",
  "force": false,
- "size": 2576121
+ "size": 2576217
 }
