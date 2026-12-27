@@ -416,7 +416,7 @@ public class MainActivity extends Activity {
             hideCustom();
             return;
         }
-        web.evaluateJavascript("(function(){try{var o=document.querySelector('.sheet.on');if(o){closeSheets();return 's'}var m=document.getElementById('map');if(m&&m.classList.contains('fs')){var b=document.getElementById('mFs');if(b)b.click();return 'f'}if(typeof curTab!=='undefined'&&curTab!=='now'){go('now');return 't'}}catch(e){}return ''})()", r -> {
+        web.evaluateJavascript("(function(){try{if(window.awBack)return awBack()?'b':'';var o=document.querySelector('.sheet.on');if(o){closeSheets();return 's'}var m=document.getElementById('map');if(m&&m.classList.contains('fs')){var b=document.getElementById('mFs');if(b)b.click();return 'f'}if(typeof curTab!=='undefined'&&curTab!=='now'){go('now');return 't'}}catch(e){}return ''})()", r -> {
             if (r == null || r.equals("\"\"") || r.equals("null")) MainActivity.super.onBackPressed();
         });
     }
@@ -457,15 +457,6 @@ public class MainActivity extends Activity {
         } finally {
             c.disconnect();
         }
-    }
-
-    // the back button goes through the web page first (closes a sheet, returns to the previous page); only when
-    // there is nothing left to go back to does the app leave
-    @Override
-    public void onBackPressed() {
-        if (customView != null && customCb != null) { customCb.onCustomViewHidden(); return; }
-        if (web == null) { super.onBackPressed(); return; }
-        web.evaluateJavascript("(window.awBack&&awBack())?'y':'n'", r -> { if (r == null || !r.contains("y")) MainActivity.super.onBackPressed(); });
     }
 
     void checkUpdate(final boolean manual) {
