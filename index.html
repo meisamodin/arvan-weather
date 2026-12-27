@@ -1315,7 +1315,7 @@ async function fillAgri(){
 function fxKind(c,day){const k=kind(c);return k==='rain'||k==='drizzle'?'rain':k==='thunder'?'storm':k==='snow'?'snow':k==='fog'?'fog':k==='cloudy'||k==='partly'?(day?'clouds':'stars'):(day?'sun':'stars')}
 function startFX(cv,kd,dense=1,opt={}){
   let raf=0,W=0,H=0,P=[],fl=0,G=[],SP=[];const ctx=cv.getContext('2d'),dpr=document.documentElement.classList.contains('lowend')?1:Math.min(1.5,devicePixelRatio||1);
-  const size=()=>{W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};size();
+  const size=()=>{W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};requestAnimationFrame(size); /* measured after the page is laid out once, not in the middle of building it */
   const N={rain:220,storm:260,snow:140,stars:120,clouds:7,fog:6,sun:1}[kd]*dense|0;
   const mk=()=>kd==='rain'||kd==='storm'?{x:Math.random()*W*1.2,y:Math.random()*H,v:10+Math.random()*8,l:10+Math.random()*14}:kd==='snow'?{x:Math.random()*W,y:Math.random()*H,v:.6+Math.random()*1.4,r:1+Math.random()*2.6,p:Math.random()*6}:kd==='stars'?{x:Math.random()*W,y:Math.random()*H*.75,r:Math.random()*1.4+.3,p:Math.random()*6}:{x:Math.random()*W,y:Math.random()*H*.6,v:.15+Math.random()*.35,r:60+Math.random()*90};
   for(let i=0;i<N;i++)P.push(mk());let t=0;
@@ -4371,6 +4371,7 @@ if(typeof curTab!=='undefined'&&curTab==='now'&&typeof D!=='undefined'&&D)try{re
 nav button[data-t="map"],nav button[data-t="tr"]{display:none!important}
 .subsw{display:flex;gap:6px;margin:4px 0 10px;padding:4px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
 .subsw button{flex:1;border:0;font:inherit;font-size:13.5px;font-weight:700;padding:9px 8px;border-radius:12px;background:none;color:var(--sub);cursor:pointer}
+.tab.on#t-rd,.tab.on#t-map,.tab.on#t-aq,.tab.on#t-tr{display:flex;flex-direction:column}.tab>.subsw{order:-2}.tab>.xcbar{order:-1}
 .subsw button.on{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 90%,#fff),var(--acc));color:#04121f}
 </style>
 <script id="x26">
@@ -4396,6 +4397,13 @@ nav button[data-t="map"],nav button[data-t="tr"]{display:none!important}
 .card.hl{box-shadow:0 0 0 2px var(--acc),0 0 30px -6px var(--acc)!important;transition:box-shadow .3s}
 #setJump{position:sticky;top:0;z-index:3;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:-4px 0 6px;background:linear-gradient(180deg,var(--bg2,#0b1220) 70%,transparent);scrollbar-width:none}
 #setJump button{flex:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#dbe4f0;font:inherit;font-size:12px;padding:6px 11px;border-radius:99px}
+
+/* 1.55: one look for every card — the same corners, padding, title size and spacing everywhere */
+.tab .card{border-radius:22px!important;padding:16px!important;margin-bottom:12px!important}
+.tab .card>h3{display:flex!important;align-items:center!important;gap:10px!important;font-size:15px!important;font-weight:800!important;line-height:1.35!important;margin:0 0 12px!important;letter-spacing:0!important}
+.tab .card>h3 .r{margin-inline-start:auto;font-size:11.5px!important;font-weight:500!important;color:var(--sub)}
+.tab .card>h3 .bdg{width:32px!important;height:32px!important;border-radius:10px!important;font-size:17px!important}
+.tab .card .note{font-size:12.5px;line-height:1.8}
 </style>
 <script id="x27">
 /* 1.55 (owner: «همه رو بساز»): heavy cards fetch only when seen, search, settings sections, a visible pin, and V2Fall as
@@ -4429,7 +4437,7 @@ document.getElementById('setBtn')&&document.getElementById('setBtn').addEventLis
 /* 4) a visible pin on every card title (the long-press pin, now one tap) */
 function pins(){const P=LS.get('pins',[]);document.querySelectorAll('.tab .card>h3').forEach(h=>{const c=h.parentElement;let b=h.querySelector(':scope>.pinb');if(!b){b=document.createElement('span');b.className='pinb';b.textContent='📌';b.title=T('سنجاق به بالای صفحه','Pin to top');b.onclick=e=>{e.stopPropagation();h.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))};h.appendChild(b)}
  try{b.classList.toggle('on',P.includes(cardKey(c)))}catch(e){}})}
-{const _ra=renderAll;renderAll=function(){const r=_ra.apply(this,arguments);setTimeout(pins,1200);return r}}setTimeout(pins,2500);
+{const _ra=renderAll;renderAll=function(){const r=_ra.apply(this,arguments);try{window.catsRun&&catsRun()}catch(e){}setTimeout(pins,1200);return r}}setTimeout(pins,2500);
 /* 5) V2Fall as the main forecast: the best blend loads first (instant), then V2Fall's own numbers replace temperature,
    rain, snow and wind for the next 7 days everywhere in the app */
 const ss=document.getElementById('srcSel');
