@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/x_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp" android:background="@drawable/wx_day" android:layoutDirection="rtl">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/x_emo" android:text="⛅" style="@style/WxT" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="34sp" />
+        <TextView android:id="@+id/x_t" android:text="۲۴°" style="@style/WxT" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="38sp" android:fontFamily="sans-serif-light" android:layout_marginStart="6dp" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
+            <TextView android:id="@+id/x_name" android:text="تهران" style="@style/WxT" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:gravity="start" />
+            <TextView android:id="@+id/x_txt" android:text="نیمه‌ابری" style="@style/WxS" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="start" />
+            <TextView android:id="@+id/x_hl" android:text="↑۲۷°  ↓۱۵°  💧۱۰٪" style="@style/WxS" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start" />
+        </LinearLayout>
+        <TextView android:id="@+id/x_ref" style="@style/WxT" android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/wx_btn" android:gravity="center" android:textSize="16sp" android:text="⟳" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:layout_marginTop="8dp" android:layout_marginBottom="6dp">
+        <TextView android:id="@+id/h1" android:text="۱۵\n☀️\n۲۴°" style="@style/WxT" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="@drawable/wx_chip" android:gravity="center" android:textSize="12sp" android:lineSpacingExtra="2dp" />
+        <TextView android:id="@+id/h2" android:text="۱۶\n⛅\n۲۴°" style="@style/WxT" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="@drawable/wx_chip" android:gravity="center" android:textSize="12sp" android:lineSpacingExtra="2dp" />
+        <TextView android:id="@+id/h3" android:text="۱۷\n⛅\n۲۲°" style="@style/WxT" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="@drawable/wx_chip" android:gravity="center" android:textSize="12sp" android:lineSpacingExtra="2dp" />
+        <TextView android:id="@+id/h4" android:text="۱۸\n🌙\n۱۹°" style="@style/WxT" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="@drawable/wx_chip" android:gravity="center" android:textSize="12sp" android:lineSpacingExtra="2dp" />
+        <TextView android:id="@+id/h5" android:text="۱۹\n🌙\n۱۸°" style="@style/WxT" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="@drawable/wx_chip" android:gravity="center" android:textSize="12sp" android:lineSpacingExtra="2dp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:id="@+id/x_more" android:text="محسوس ۲۳°  ·  رطوبت ۳۲٪  ·  باد ۱۲ کیلومتر" style="@style/WxS" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" android:gravity="start" />
+        <TextView android:id="@+id/x_age" android:text="همین الان" style="@style/WxS" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" />
+    </LinearLayout>
+</LinearLayout>

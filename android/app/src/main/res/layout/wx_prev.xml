@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/x_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="14dp" android:background="@drawable/wx_day" android:layoutDirection="rtl">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/x_name" android:text="تهران" style="@style/WxT" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:gravity="start" />
+        <TextView android:id="@+id/x_age" android:text="همین الان" style="@style/WxS" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical|start">
+        <TextView android:id="@+id/x_t" android:text="۲۴°" style="@style/WxT" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="42sp" android:fontFamily="sans-serif-light" />
+        <TextView android:id="@+id/x_emo" android:text="⛅" style="@style/WxT" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="32sp" android:layout_marginStart="8dp" />
+    </LinearLayout>
+    <TextView android:id="@+id/x_txt" android:text="نیمه‌ابری" style="@style/WxS" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" android:gravity="start" />
+    <TextView android:id="@+id/x_hl" android:text="↑۲۷°  ↓۱۵°  💧۱۰٪" style="@style/WxS" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="start" />
+</LinearLayout>

@@ -108,6 +108,10 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setTextZoom(100);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        // smoother scrolling: the page is drawn ahead of the finger, and the renderer is kept at full priority
+        try { s.setOffscreenPreRaster(true); } catch (Throwable ignored) { }
+        try { if (android.os.Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true); } catch (Throwable ignored) { }
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "MGNative");
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()

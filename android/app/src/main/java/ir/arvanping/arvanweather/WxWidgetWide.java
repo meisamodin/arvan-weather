@@ -8,8 +8,6 @@ public class WxWidgetWide extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         WxWidget.render(c, m, ids, true);
-        final Context app = c.getApplicationContext();
-        final PendingResult pr = goAsync();
-        new Thread(() -> { try { WxJob.run(app, false); } finally { pr.finish(); } }).start();
+        WxWidget.fetch(c, goAsync());
     }
 }

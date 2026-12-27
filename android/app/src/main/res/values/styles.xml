@@ -4,4 +4,15 @@
         <item name="android:navigationBarColor">#0B1E3A</item>
         <item name="android:windowBackground">@android:color/black</item>
     </style>
+    <style name="WxT">
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:shadowColor">#55000000</item>
+        <item name="android:shadowRadius">3</item>
+        <item name="android:shadowDy">1</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="WxS" parent="WxT">
+        <item name="android:textColor">#E6FFFFFF</item>
+        <item name="android:textSize">12sp</item>
+    </style>
 </resources>

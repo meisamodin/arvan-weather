@@ -273,6 +273,7 @@ public class WxJob {
                     .put("lo", deg(dl.getJSONArray("temperature_2m_min").optDouble(0), F))
                     .put("pp", dl.getJSONArray("precipitation_probability_max").optInt(0, 0))
                     .put("feels", deg(cur.optDouble("apparent_temperature", t), F))
+                    .put("hum", cur.optInt("relative_humidity_2m", -1)).put("wind", (int) Math.round(cur.optDouble("wind_speed_10m", -1)))
                     .put("upd", System.currentTimeMillis());
             JSONArray hs = new JSONArray();
             JSONArray ht = hr.getJSONArray("time"), htmp = hr.getJSONArray("temperature_2m"), hc = hr.getJSONArray("weather_code"), hd = hr.optJSONArray("is_day");
