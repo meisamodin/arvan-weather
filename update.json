@@ -1,12 +1,12 @@
 {
- "versionCode": 1064,
+ "versionCode": 1066,
  "versionName": "1.57.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1064/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1066/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "Update check asks every mirror and takes the newest (a CDN kept the old update.json for a while after 1.57)",
+ "notes": "1.57: settings open as a whole page (not a sheet), without the jump capsules and their blue band; the language choice moves into «Look & home screen»",
  "force": false,
- "size": 2708055
+ "size": 2708643
 }
