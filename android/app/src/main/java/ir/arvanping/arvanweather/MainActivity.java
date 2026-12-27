@@ -421,7 +421,9 @@ public class MainActivity extends Activity {
             return;
         }
         web.evaluateJavascript("(function(){try{if(window.awBack)return awBack()?'b':'';var o=document.querySelector('.sheet.on');if(o){closeSheets();return 's'}var m=document.getElementById('map');if(m&&m.classList.contains('fs')){var b=document.getElementById('mFs');if(b)b.click();return 'f'}if(typeof curTab!=='undefined'&&curTab!=='now'){go('now');return 't'}}catch(e){}return ''})()", r -> {
-            if (r == null || r.equals("\"\"") || r.equals("null")) MainActivity.super.onBackPressed();
+            // nothing left to close on this page: a page opened from inside the app (the tools page…) goes back to the
+            // app, not out of it (1.57, tester: «back after entering a page closes the app»)
+            if (r == null || r.equals("\"\"") || r.equals("null")) { String u = web.getUrl(); if (web.canGoBack() && u != null && !u.contains("/index.html")) web.goBack(); else MainActivity.super.onBackPressed(); }
         });
     }
 

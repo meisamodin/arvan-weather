@@ -3140,7 +3140,7 @@ html.rm.d3 .card,html.rm.d3 .hero .ic,html.rm.d3 .hero .tmp{transform:none!impor
 (function(){const b=document.createElement('div');b.id='d3bg';b.innerHTML='<i></i><i></i><i></i>';document.body.prepend(b)})();
 
 /* ---- tilt + moving light: mouse over a card; phone tilt moves hero and background ---- */
-(function(){const ok=()=>D3()&&!S.rm&&!matchMedia('(prefers-reduced-motion:reduce)').matches;let cur=null,raf=0,ev=null;
+(function(){const ok=()=>D3()&&!S.rm&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!matchMedia('(pointer:coarse)').matches;let cur=null,raf=0,ev=null; /* 1.57: light and tilt only with a mouse */
  const apply=()=>{raf=0;if(!ev)return;const c=ev.target.closest&&ev.target.closest('.card,.hero');if(cur&&cur!==c){cur.style.transform='';cur.classList.remove('tilt');cur=null}if(!c||!ok())return;const r=c.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;
   c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%');const big=r.height>420?.35:1;c.style.transform=`perspective(1000px) rotateX(${((.5-y)*5*big).toFixed(2)}deg) rotateY(${((x-.5)*6*big).toFixed(2)}deg) translateZ(6px)`;c.classList.add('tilt');cur=c};
  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ev=e;if(!raf)raf=requestAnimationFrame(apply)},{passive:true});
@@ -3480,9 +3480,9 @@ body.cats-on #t-now>#jump,body.cats-on #t-fc>#jump{display:none!important}
 /* v1.45: cards grouped into categories (like V2Fall's tool groups), so each tab is a short page instead of one endless scroll */
 (function(){
 const C={
- now:[['main','🌤️',T('خلاصه','Overview'),/V2Fall|داشبورد|۲۴ ساعت آینده|پیش‌بینی ساعتی|پیش‌بینی ۱۶|بارش ۲ ساعت|برف و باران امروز|Dashboard|24 h|Hourly|16-day|Rain in the next|today/i],
-  ['det','🌡️',T('جزئیات الان','Right now'),/^.{0,3}(باد|رطوبت|شاخص UV|احساس واقعی|فشار هوا|دید افقی|ابرناکی|خورشید و ماه|کیفیت هوا)|^.{0,3}(Wind|Humidity|UV|Feels|Pressure|Visibility|Cloud|Sun and moon|Air quality)/i],
-  ['ai','🧠',T('هوش و دقت','Smart & accuracy'),/از هوا بپرس|اصلاح با مشاهده|احتمال|اتفاق‌نظر|Ask the weather|observation|Probabilit|agree/i],
+ now:[['main','🌤️',T('خلاصه','Overview'),/۲۴ ساعت آینده|پیش‌بینی ۱۶|بارش ۲ ساعت|برف و باران امروز|24 h|16-day|Rain in the next|today/i], // 1.57 (tester: «the home page is too heavy»): only the next hours, the days and rain soon
+  ['det','🌡️',T('جزئیات الان','Right now'),/داشبورد|Dashboard|پیش‌بینی ساعتی|Hourly|^.{0,3}(باد|رطوبت|شاخص UV|احساس واقعی|فشار هوا|دید افقی|ابرناکی|خورشید و ماه|کیفیت هوا)|^.{0,3}(Wind|Humidity|UV|Feels|Pressure|Visibility|Cloud|Sun and moon|Air quality)/i],
+  ['ai','🧠',T('هوش و دقت','Smart & accuracy'),/V2Fall|از هوا بپرس|اصلاح با مشاهده|احتمال|اتفاق‌نظر|Ask the weather|observation|Probabilit|agree/i],
   ['plan','🗓️',T('برنامه‌ریزی','Plan your day'),/هشدارهای من|بهترین زمان|سلامت هوا برای ورزش|شاخص‌های روزانه|راهنمای روزمره|زندگی و انرژی|My alerts|Best time|exercise|Daily indices|Everyday|Life/i],
   ['pro','🔬',T('حرفه‌ای','Pro'),/.*/]],
  fc:[['chart','📈',T('نمودار و جدول','Charts & tables'),/متئوگرام|صبح، ظهر|خلاصه ۷ روز|جزئیات روزانه|نمودار ساعتی|همه‌ی شهرهای من|مقایسه با شهر|ابزارهای پیش‌بینی|Meteogram|Morning|7-day summary|Daily details|Hourly chart|All my cities|Compare|Forecast tools/i],
@@ -4531,6 +4531,9 @@ html[data-nm] header{background:transparent!important;box-shadow:none!important;
 html[data-nm] header .ibtn,html[data-nm] header .city-btn{background:color-mix(in srgb,var(--nm-bg) 58%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.7)!important;backdrop-filter:blur(16px) saturate(1.7)!important;border:1px solid rgba(255,255,255,.45)!important;box-shadow:0 8px 24px -10px rgba(15,23,42,.35),inset 0 1px 0 rgba(255,255,255,.55)!important}
 html[data-nm=d] header .ibtn,html[data-nm=d] header .city-btn,html[data-nm=o] header .ibtn,html[data-nm=o] header .city-btn{border-color:rgba(255,255,255,.12)!important;box-shadow:0 8px 24px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)!important}
 html[data-nm] header .ibtn{border-radius:50%!important}
+html[data-nm] header{isolation:isolate}
+html[data-nm] body:not(.over-hero) header::before{content:'';position:absolute;inset:0 0 -22px;background:linear-gradient(to bottom,var(--nm-bg) 52%,color-mix(in srgb,var(--nm-bg) 70%,transparent) 78%,transparent);z-index:-1;pointer-events:none}
+html[data-nm] body:not(.over-hero) header .ibtn,html[data-nm] body:not(.over-hero) header .city-btn{background:color-mix(in srgb,var(--nm-bg) 86%,transparent)!important}
 html[data-nm] header .city-btn{border-radius:999px!important;padding-inline:18px!important}
 html[data-nm] body.over-hero header .ibtn,html[data-nm] body.over-hero header .city-btn{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.28)!important}
 img.ei.wx{width:1.7em;height:1.7em;vertical-align:-.5em}
@@ -4545,6 +4548,9 @@ html[data-nm] .alert{box-shadow:var(--nm-up)!important;backdrop-filter:none!impo
 html[data-nm] #setJump{background:var(--nm-bg)!important;box-shadow:0 10px 12px -12px var(--nm-lo);padding:8px 2px 10px}
 #setJump{background:var(--sheet,#0f1a33)!important}
 html[data-nm] #setJump button{background:var(--nm-bg)!important;border:0!important;color:var(--txt)!important;box-shadow:var(--nm-up-s)!important}
+/* 1.57 (tester): no light following the finger, no floating blobs on phones — the soft design carries the depth */
+@media (pointer:coarse){html.d3 .card::after{display:none!important}#d3bg{display:none!important}html.d3 .card,html.d3 .hero .ic,html.d3 .hero .tmp{transform:none!important;transition:none!important}}
+html[data-nm] #d3bg{display:none!important}
 /* the icons */
 .ei{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 img.ei.wx{width:1.5em;height:1.5em;vertical-align:-.42em;margin:-.15em 0;stroke:none}
