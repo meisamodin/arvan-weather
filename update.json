@@ -1,12 +1,12 @@
 {
- "versionCode": 1066,
- "versionName": "1.57.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1066/ArvanWeather.apk",
+ "versionCode": 1067,
+ "versionName": "1.58.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1067/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.57: settings open as a whole page (not a sheet), without the jump capsules and their blue band; the language choice moves into «Look & home screen»",
+ "notes": "1.58: home cards get three layouts (default, minimal, pro) and their own editor page with groups, search and on/hidden tabs; the sun and moon arc rises from behind the hills instead of under the header; a much starrier night with the Milky Way and a shooting star; the back-to-top button shows its arrow",
  "force": false,
- "size": 2708643
+ "size": 2712995
 }
