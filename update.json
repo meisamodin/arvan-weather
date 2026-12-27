@@ -1,12 +1,12 @@
 {
- "versionCode": 1047,
+ "versionCode": 1049,
  "versionName": "1.55.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1047/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1049/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.55: Open-Meteo through our own server's shared cache (maps first, and whenever the phone's limit is full)",
+ "notes": "V2Fall card: fair yardstick",
  "force": false,
- "size": 2571181
+ "size": 2572005
 }
