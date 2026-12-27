@@ -4271,8 +4271,8 @@ async function openMap(){const W=await weights();if(!W)return;let el=document.ge
   if(res.length)lss(k,res)}
  if(!document.getElementById('v2fMap'))return;
  const note=document.getElementById('v2fNote');note.textContent=`${fa(res.length)} ${T('شهر · پیش‌بینی V2Fall · آموزش','cities · V2Fall forecast · trained')} ${(W.trained||'').slice(0,10)}`;
- let v='hi',di=0;const dd=document.getElementById('v2fDay');const ds=(res[0]&&res[0].d)||[];dd.style.cssText+=';overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none';dd.innerHTML=ds.map((o,i)=>`<button data-i="${i}" class="${i?'':'on'}" style="flex:none;padding:6px 12px">${o.d==='sum'?'Σ '+T('کل ۱۶ روز','All 16 days'):i>6?fa(+o.d.slice(8))+' '+dayLbl(o.d).slice(0,3):dayLbl(o.d)}</button>`).join('');
- const cv=document.getElementById('v2fCv'),x=cv.getContext('2d'),TILES={};let TQ=0;
+ let v='hi',di=0;const dd=document.getElementById('v2fDay');const ds=(res[0]&&res[0].d)||[];dd.style.cssText+=';overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none';dd.innerHTML=ds.map((o,i)=>`<button data-i="${i}" class="${i?'':'on'}" style="flex:none;padding:6px 12px">${o.d==='sum'?'Σ '+T('کل ۱۶ روز','All 16 days'):i===0?T('امروز','Today'):new Intl.DateTimeFormat(S.lang==='en'?'en':'fa-IR',{weekday:'long',day:'numeric',month:i>6?'short':undefined}).format(new Date(o.d+'T12:00:00'))}</button>`).join('');
+ const cv=document.getElementById('v2fCv'),x=cv.getContext('2d'),TILES={};let TQ=0;const VW={z:1,x:0,y:0,moving:false};
  const PAL={t:[[-15,[91,33,182]],[-5,[59,130,246]],[0,[34,211,238]],[8,[74,222,128]],[16,[250,204,21]],[26,[249,115,22]],[36,[220,38,38]],[46,[127,29,29]]],
   p:[[0,[30,41,59]],[0.5,[56,189,248]],[3,[37,99,235]],[10,[124,58,237]],[25,[236,72,153]]],s:[[0,[30,41,59]],[0.5,[186,230,253]],[3,[147,197,253]],[10,[255,255,255]]],w:[[0,[30,41,59]],[15,[134,239,172]],[30,[250,204,21]],[50,[249,115,22]],[75,[220,38,38]]]};
  const pal=()=>v==='hi'||v==='lo'?PAL.t:PAL[v];
@@ -4282,26 +4282,36 @@ async function openMap(){const W=await weights();if(!W)return;let el=document.ge
  function legend(){const st=pal();document.getElementById("v2fLeg").innerHTML=`<div style="direction:ltr"><div style="height:10px;border-radius:5px;background:linear-gradient(90deg,${st.map(q=>`rgb(${q[1].join(',')})`).join(',')})"></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:4px">${st.map(q=>`<span>${v==='hi'||v==='lo'?fa(Math.round(dT(q[0])))+'°':fa(q[0])}</span>`).join('')}</div><div style="font-size:11px;color:var(--dim);text-align:center">${{hi:T('بیشینه‌ی دما','High temperature'),lo:T('کمینه‌ی دما','Low temperature'),p:T('بارش (میلی‌متر)'+(ds[di]&&ds[di].d==='sum'?' — مجموع ۳۸۴ ساعت':''),'Rain (mm)'),s:T('برف (سانتی‌متر)'+(ds[di]&&ds[di].d==='sum'?' — مجموع ۳۸۴ ساعت':''),'Snow (cm)'),w:T('بیشترین باد (کیلومتر بر ساعت)','Strongest wind (km/h)')}[v]}</div></div>`}
  function draw(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,r.width,r.height);
   const mx=lo=>(lo+180)/360,my=la=>{const t=Math.tan(Math.PI/4+la*Math.PI/360);return (1-Math.log(t)/Math.PI)/2};
-  const la0=24.6,la1=40.0,lo0=43.8,lo1=63.6,bw=mx(lo1)-mx(lo0),bh=my(la0)-my(la1),sc=Math.min(r.width/bw,r.height/bh),ox=(r.width-bw*sc)/2-mx(lo0)*sc,oy=(r.height-bh*sc)/2-my(la1)*sc;
-  const P2=(la,lo)=>[ox+mx(lo)*sc,oy+my(la)*sc],inv=(px,py)=>{const lo=(px-ox)/sc*360-180,yy=(py-oy)/sc,la=(2*Math.atan(Math.exp((1-2*yy)*Math.PI))-Math.PI/2)*180/Math.PI;return [la,lo]};
+  const la0=24.6,la1=40.0,lo0=43.8,lo1=63.6,bw=mx(lo1)-mx(lo0),bh=my(la0)-my(la1),sc0=Math.min(r.width/bw,r.height/bh),sc=sc0*VW.z,ox=(r.width-bw*sc0)/2-mx(lo0)*sc0,oy=(r.height-bh*sc0)/2-my(la1)*sc0;const OX=VW.x+(ox-r.width/2)*VW.z+r.width/2,OY=VW.y+(oy-r.height/2)*VW.z+r.height/2;
+  const P2=(la,lo)=>[OX+mx(lo)*sc,OY+my(la)*sc],inv=(px,py)=>{const lo=(px-OX)/sc*360-180,yy=(py-OY)/sc,la=(2*Math.atan(Math.exp((1-2*yy)*Math.PI))-Math.PI/2)*180/Math.PI;return [la,lo]};
   const z=Math.max(3,Math.min(8,Math.round(Math.log2(sc/256)))),n=2**z,ts=sc/n;
-  const tiles=(layer)=>{for(let tx=Math.floor(-ox/ts);tx<=Math.floor((r.width-ox)/ts);tx++)for(let ty=Math.floor(-oy/ts);ty<=Math.floor((r.height-oy)/ts);ty++){if(ty<0||ty>=n)continue;const key=layer+z+'/'+ty+'/'+tx;let im=TILES[key];
+  const tiles=(layer)=>{for(let tx=Math.floor(-OX/ts);tx<=Math.floor((r.width-OX)/ts);tx++)for(let ty=Math.floor(-OY/ts);ty<=Math.floor((r.height-OY)/ts);ty++){if(ty<0||ty>=n)continue;const key=layer+z+'/'+ty+'/'+tx;let im=TILES[key];
    if(!im){im=TILES[key]=new Image();im.onload=()=>{if(!TQ){TQ=1;requestAnimationFrame(()=>{TQ=0;draw()})}};im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_${layer}/MapServer/tile/${z}/${ty}/${((tx%n)+n)%n}`}
-   if(im.complete&&im.naturalWidth)x.drawImage(im,ox+tx*ts,oy+ty*ts,ts+.5,ts+.5)}};
+   if(im.complete&&im.naturalWidth)x.drawImage(im,OX+tx*ts,OY+ty*ts,ts+.5,ts+.5)}};
   tiles('Base');
   /* the field: inverse-distance mix of the cities, on a coarse grid, smoothed, only near land the cities cover */
   const pts=res.map(s=>({la:s.lat,lo:s.lon,val:(s.d[di]||{})[v]})).filter(p=>p.val!=null&&isFinite(p.val));
-  if(pts.length){const cs=7,gw=Math.ceil(r.width/cs),gh=Math.ceil(r.height/cs),off=document.createElement('canvas');off.width=gw;off.height=gh;const ox2=off.getContext('2d'),img=ox2.createImageData(gw,gh);
+  if(pts.length){const cs=VW.moving?12:6,gw=Math.ceil(r.width/cs),gh=Math.ceil(r.height/cs),off=document.createElement('canvas');off.width=gw;off.height=gh;const ox2=off.getContext('2d'),img=ox2.createImageData(gw,gh);
    for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const [la,lo]=inv(gx*cs+cs/2,gy*cs+cs/2);let s=0,ws=0,dmin=9;for(const p of pts){const d2=(p.la-la)**2+((p.lo-lo)*Math.cos(la*Math.PI/180))**2;if(d2<dmin)dmin=d2;if(d2>9)continue;const w=1/Math.max(d2,.01)**1.2;s+=p.val*w;ws+=w}
     if(!ws||dmin>1.6)continue;const c=cl(s/ws),o=(gy*gw+gx)*4;img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=Math.round(150*Math.min(1,(1.6-dmin)/.6))}
    ox2.putImageData(img,0,0);x.save();x.imageSmoothingEnabled=true;x.filter='blur(6px)';x.drawImage(off,0,0,gw*cs,gh*cs);x.restore()}
   tiles('Reference');
   /* values on the main cities, names under them */
-  x.textAlign='center';const used=[];res.forEach(s=>{if(!s.big)return;const o=s.d[di];if(!o||o[v]==null)return;const [px,py]=P2(s.lat,s.lon);if(used.some(q=>Math.abs(q[0]-px)<52&&Math.abs(q[1]-py)<40))return;used.push([px,py]);const c=cl(o[v]);
+  x.textAlign='center';const used=[];res.forEach(s=>{if(!s.big&&VW.z<1.8)return;const o=s.d[di];if(!o||o[v]==null)return;const [px,py]=P2(s.lat,s.lon);if(used.some(q=>Math.abs(q[0]-px)<52&&Math.abs(q[1]-py)<40))return;used.push([px,py]);const c=cl(o[v]);
    x.fillStyle='rgba(6,11,26,.78)';x.beginPath();x.roundRect?x.roundRect(px-19,py-12,38,22,11):x.rect(px-19,py-12,38,22);x.fill();x.strokeStyle=`rgb(${c.join(',')})`;x.lineWidth=1.5;x.stroke();
    x.fillStyle='#fff';x.font='700 12px Vazirmatn,Tahoma';x.fillText(fmt(o[v]),px,py+4);x.font='500 10px Vazirmatn,Tahoma';x.fillStyle='rgba(255,255,255,.8)';x.fillText(s.n,px,py+22)});
   const c0=city();if(c0){const [px,py]=P2(c0.lat,c0.lon);x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(px,py,7,0,7);x.stroke();x.fillStyle='#38bdf8';x.beginPath();x.arc(px,py,3.5,0,7);x.fill()}
   legend()}
+ /* pinch or wheel to zoom (1×–6×), drag to move, double tap to zoom in */
+ {cv.style.touchAction='none';const pts=new Map();let last=null,raf=0,idle=0;const redraw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})},settle=()=>{clearTimeout(idle);idle=setTimeout(()=>{VW.moving=false;draw()},180)};
+  const zoomAt=(f,cx,cy)=>{const r=cv.getBoundingClientRect(),nz=Math.max(1,Math.min(6,VW.z*f)),k=nz/VW.z,px=cx-r.left-r.width/2,py=cy-r.top-r.height/2;VW.x=px-(px-VW.x)*k;VW.y=py-(py-VW.y)*k;VW.z=nz;if(VW.z===1){VW.x=0;VW.y=0}VW.moving=true;redraw();settle()};
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
+  cv.addEventListener('dblclick',e=>zoomAt(1.8,e.clientX,e.clientY));
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);last=null});
+  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+   if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(last)zoomAt(d/last,c[0],c[1]);last=d}
+   else if(VW.z>1){VW.x+=e.clientX-prev[0];VW.y+=e.clientY-prev[1];VW.moving=true;redraw();settle()}});
+  const up=e=>{pts.delete(e.pointerId);last=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
  document.getElementById('v2fSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;v=b.dataset.v;[...e.currentTarget.children].forEach(q=>q.classList.toggle('on',q===b));draw()};
  dd.onclick=e=>{const b=e.target.closest('button');if(!b)return;di=+b.dataset.i;[...dd.children].forEach(q=>q.classList.toggle('on',q===b));draw()};
  requestAnimationFrame(draw);addEventListener('resize',draw)}
@@ -4318,15 +4328,15 @@ async function openGrid(){let el=document.getElementById('v2fGridX');if(el)el.re
  let I=null;try{const r=await fetch(GURL+'index.json',{cache:'no-cache'});if(r.ok)I=await r.json()}catch(e){}
  if(!I){document.getElementById('gN').textContent=T('نقشه‌ها هنوز ساخته نشده‌اند؛ هر روز دو بار ساخته می‌شوند.','The maps are not made yet; they are made twice a day.');return}
  let k='rain',i=0;const R=document.getElementById('gR'),img=document.getElementById('gImg');R.max=I.steps.length-1;
- const url=()=>GURL+`${k}_${String(I.steps[i]).padStart(3,'0')}.webp?r=${encodeURIComponent(I.run)}`;
+ const EXT=I.ext||'webp',url=()=>GURL+`${k}_${String(I.steps[i]).padStart(3,'0')}.${EXT}?r=${encodeURIComponent(I.run)}`;
  const show=()=>{img.src=url();const h=I.steps[i];const v=new Date(Date.parse(I.run.replace('Z',':00Z').replace(/T(\d\d):00:00Z$/,'T$1:00:00Z'))+h*36e5);document.getElementById('gH').textContent=`+${fa(h)}h`;
   document.getElementById('gN').textContent=`${T('اجرای','Run')} ${I.run} · ${isNaN(v)?'':new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}).format(v)} · ${(I.inputs||[]).join(' + ')}`;
-  /* the next picture loads ahead, so playing is smooth */const n=new Image();n.src=GURL+`${k}_${String(I.steps[Math.min(I.steps.length-1,i+1)]).padStart(3,'0')}.webp?r=${encodeURIComponent(I.run)}`};
+  /* the next picture loads ahead, so playing is smooth */const n=new Image();n.src=GURL+`${k}_${String(I.steps[Math.min(I.steps.length-1,i+1)]).padStart(3,'0')}.${EXT}?r=${encodeURIComponent(I.run)}`};
  R.oninput=()=>{i=+R.value;show()};
  document.getElementById('gK').onclick=e=>{const b=e.target.closest('button');if(!b)return;k=b.dataset.k;[...e.currentTarget.children].forEach(q=>q.classList.toggle('on',q===b));show()};
  document.getElementById('gPlay').onclick=e=>{if(el._t){clearInterval(el._t);el._t=0;e.target.textContent='▶️';return}e.target.textContent='⏸';el._t=setInterval(()=>{i=(i+1)%I.steps.length;R.value=i;show()},650)};
- document.getElementById('gDl').onclick=async()=>{try{const b=await (await fetch(url())).blob();const f=new File([b],`v2fall-${k}-${I.steps[i]}h.webp`,{type:'image/webp'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'V2Fall'});return}
-   if(typeof APP!=='undefined'&&APP&&APP.saveFile){const r=new FileReader();r.onload=()=>{try{APP.saveFile(f.name,'image/webp',String(r.result).split(',')[1])}catch(e){}};r.readAsDataURL(b);return}
+ document.getElementById('gDl').onclick=async()=>{try{const b=await (await fetch(url())).blob();const f=new File([b],`v2fall-${k}-${I.steps[i]}h.${EXT}`,{type:b.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'V2Fall'});return}
+   if(typeof APP!=='undefined'&&APP&&APP.saveFile){const r=new FileReader();r.onload=()=>{try{APP.saveFile(f.name,f.type,String(r.result).split(',')[1])}catch(e){}};r.readAsDataURL(b);return}
    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}catch(e){toast(T('دانلود نشد','Download failed'))}};
  show()}
 window.v2fOpenGrid=openGrid;

@@ -157,10 +157,10 @@ def frame(kind, i, data, extra=None):
     cb = fig.colorbar(plt.cm.ScalarMappable(norm=nm, cmap=cm), cax=cax, orientation='horizontal')
     cb.ax.tick_params(labelsize=7)
     fig.text(0.5, 0.008, fa('Arvan Weather · مدل اختصاصی V2Fall'), ha='center', fontsize=8, color='#666')
-    p = os.path.join(OUT, f'{kind}_{STEPS[i]:03d}.webp')
+    p = os.path.join(OUT, f'{kind}_{STEPS[i]:03d}.jpg')
     fig.savefig('/tmp/f.png', dpi=100)
     from PIL import Image
-    Image.open('/tmp/f.png').convert('RGB').save(p, 'WEBP', quality=72, method=4)
+    Image.open('/tmp/f.png').convert('RGB').save(p, 'JPEG', quality=80, optimize=True, progressive=True)  # JPEG: Telegram and every phone take it
 
 steps = [int(s / np.timedelta64(1, 'h')) for s in TP.step.values]
 tp0 = None
@@ -180,7 +180,7 @@ for i, h in enumerate(STEPS):
     ws = np.hypot(U.isel(step=k).values, V.isel(step=k).values) * 3.6
     frame('wind', i, ws)
     print('hour', h, 'done', flush=True)
-json.dump({'model': 'V2Fall', 'run': RUN.strftime('%Y-%m-%dT%HZ'), 'steps': [h for h in STEPS if h in steps], 'kinds': ['rain', 'snow', 'temp', 'wind'],
+json.dump({'model': 'V2Fall', 'ext': 'jpg', 'run': RUN.strftime('%Y-%m-%dT%HZ'), 'steps': [h for h in STEPS if h in steps], 'kinds': ['rain', 'snow', 'temp', 'wind'],
            'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'inputs': ['ECMWF IFS 0.25°', 'ECMWF AIFS'] if AI else ['ECMWF IFS 0.25°']},
           open(os.path.join(OUT, 'index.json'), 'w'))
-print('maps:', len(glob.glob(os.path.join(OUT, '*.webp'))))
+print('maps:', len(glob.glob(os.path.join(OUT, '*.jpg'))))
