@@ -4063,7 +4063,7 @@ let ly=scrollY,tm=0;addEventListener('scroll',()=>{if(locked)return;const y=scro
    up (the map's rain/humidity layers stayed empty). When the direct road is limited, slow or blocked, the same request
    goes through our edge (cached 20 min, shared by everyone asking the same thing). */
 (()=>{
-const PX=['https://dl.v2fall.com/aw/om?u=','https://dl.multiapvps.org/aw/om?u='];
+const PX=['https://bot.v2fall.com/om?u=','https://dl.v2fall.com/aw/om?u=','https://dl.multiapvps.org/aw/om?u=']; /* 1.55: our own server first — a shared disk cache, not limited like the edge */
 async function viaProxy(url,ms){let last;for(const b of PX){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),Math.max(ms||15000,20000));
   try{const r=await fetch(b+encodeURIComponent(url),{signal:ac.signal});if(r.ok)return await r.json();let m='';try{m=(await r.json()).reason}catch(e){}last=new Error(m||('HTTP '+r.status));if(r.status===429){const e=new Error(T('سقف رایگان Open-Meteo پر شده؛ کمی بعد دوباره امتحان کنید','Open-Meteo\'s free limit is full; try again a bit later'));e.limit=1;last=e}}
   catch(e){last=e.name==='AbortError'?new Error('زمان پاسخ‌گویی سرور تمام شد'):e}finally{clearTimeout(t)}}throw last}
@@ -4071,6 +4071,8 @@ const direct=getJSON;
 getJSON=async function(url,ms=15000,chk){
  if(S.omKey||!/^https:\/\/[a-z-]*\.?open-meteo\.com\//.test(String(url)))return direct(url,ms,chk);
  if(Date.now()<OM.cool)return viaProxy(url,ms);
+ /* maps ask for big grids that are the same for every user: from the shared cache first, so they don't eat this phone's daily limit */
+ try{const la=new URL(url).searchParams.get('latitude')||'';if(la.split(',').length>8)return await viaProxy(url,ms).catch(()=>direct(url,ms,chk))}catch(e){if(e.cancel)throw e}
  try{return await direct(url,ms,chk)}catch(e){if(e.cancel||(chk&&!chk()))throw e;try{return await viaProxy(url,ms)}catch(e2){throw e.limit?e:e2}}
 };
 })();
