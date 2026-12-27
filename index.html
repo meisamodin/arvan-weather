@@ -4921,6 +4921,13 @@ html[data-nm] .hero>.stale{display:none!important}
 html[data-nm] .hero .tools{display:flex!important;flex-wrap:nowrap!important;justify-content:center;gap:6px;margin:0 10px 14px!important;overflow-x:auto;scrollbar-width:none}
 html[data-nm] .hero .tools>*{flex:0 1 auto;white-space:nowrap;padding:7px 9px!important;font-size:12.5px!important;gap:4px!important}
 html[data-nm] .hero .tools>* svg{width:15px!important;height:15px!important}
+html[data-nm] .hero .tmore{display:flex;align-items:center;gap:7px;margin:0 auto 14px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;color:inherit;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html[data-nm] .hero .tmore svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-nm] .hero .tmore .cv{transform:rotate(-90deg);transition:transform .2s}
+html[data-nm] .hero.topen .tmore .cv{transform:rotate(90deg)}
+html[data-nm] .hero:not(.topen) .tools{display:none!important}
+html[data-nm] .hero.topen .tools{animation:awTin .25s ease both}
+@keyframes awTin{from{opacity:0;transform:translateY(-6px)}}
 html[data-nm] .xcbar{background:rgba(127,140,160,.12);border:1px solid rgba(255,255,255,.1);border-radius:24px!important;padding:4px!important;margin:6px 12px 10px!important;gap:0!important}
 html[data-nm] .xcbar>button{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:20px!important}
 html[data-nm] .xcbar>button.on{background:var(--acc)!important;color:#06243a!important;box-shadow:0 6px 16px -8px var(--acc)!important}
@@ -4932,6 +4939,7 @@ function hdr(){const h=document.querySelector('header');if(!h||h.querySelector('
 function hero(){if(!document.documentElement.dataset.nm)return;const H=document.querySelector('#t-now .hero');if(!H)return;
  const d=H.querySelector('.desc');if(d&&!d.querySelector('.dico')){const src=H.querySelector('.scnt b img')||H.querySelector('.ic img,.ic svg');if(src){const i=document.createElement('span');i.className='dico';i.appendChild(src.cloneNode(true));d.prepend(i)}}
  H.querySelectorAll('.qk>span').forEach((sp,k)=>{if(sp.querySelector('.ql')||!LBL[k])return;const v=[...sp.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();[...sp.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});const u=(v.match(/\s*(km\/h|mph|m\/s|kn)\s*/)||[])[0]||'';const b=document.createElement('b');b.textContent=u?v.replace(u,' ').trim():v;const l=document.createElement('small');l.className='ql';l.textContent=LBL[k]+(u?' · '+u.trim():'');sp.append(b,l)});
+ const tl=H.querySelector('.tools');if(tl&&!H.querySelector('.tmore')){const b=document.createElement('button');b.className='tmore';b.type='button';b.innerHTML=`<svg><use href="#lu-sliders-horizontal"/></svg><span>${T('اشتراک و ابزارها','Share & tools')}</span><svg class="cv"><use href="#lu-chevron-left"/></svg>`;b.onclick=()=>{H.classList.toggle('topen')};tl.before(b)}
  const sm=H.querySelector('.sum'),st=H.querySelector(':scope>.stale');if(sm&&st&&!sm.querySelector('.stale')){sm.appendChild(st.cloneNode(true))}}
 let tm=0;const run=()=>{if(tm)return;tm=setTimeout(()=>{tm=0;try{hdr();hero()}catch(e){}},200)};
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
