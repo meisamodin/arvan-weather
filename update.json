@@ -1,12 +1,12 @@
 {
- "versionCode": 1086,
- "versionName": "1.66.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1086/ArvanWeather.apk",
+ "versionCode": 1087,
+ "versionName": "1.67.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1087/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.66: one real-phase crescent moon in the home scene (no stacked discs), misty landscape and soft scrim behind hero text for readability, sunrise/sunset marks at the ends of the sun path",
+ "notes": "1.67: drop the repeated «it is night/day now» phrase under the hero greeting; keep only the time to sunrise/sunset",
  "force": false,
- "size": 2726027
+ "size": 2726111
 }
