@@ -1,0 +1,16 @@
+{
+  "name": "arvan-weather",
+  "productName": "Arvan Weather",
+  "version": "0.0.0",
+  "description": "Arvan Weather",
+  "author": "Arvan Weather",
+  "main": "main.js",
+  "build": {
+    "appId": "ir.arvan.weather",
+    "files": ["main.js", "www/**"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }], "icon": "www/icons/icon-512.png" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "artifactName": "ArvanWeather-Setup.exe", "shortcutName": "هواشناسی آروان" },
+    "portable": { "artifactName": "ArvanWeather-Portable.exe" }
+  },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" }
+}

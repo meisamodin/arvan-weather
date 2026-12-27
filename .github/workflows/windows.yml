@@ -1,0 +1,40 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'sw.js', 'tools.html', 'en.json', 'windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: win
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Version and files
+        shell: bash
+        run: |
+          VN=$(grep -oE "const VERSION='[0-9.]+'" index.html | head -1 | grep -oE '[0-9.]+[0-9]')
+          echo "VN=$VN" >> $GITHUB_ENV
+          mkdir -p windows/www && cp index.html sw.js manifest.webmanifest privacy.html tools.html en.json windows/www/ 2>/dev/null || true
+          cp -r icons windows/www/
+          cd windows && npm pkg set version="$VN"
+      - name: Build
+        working-directory: windows
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win --publish never
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: win-${{ env.VN }}-${{ github.run_number }}
+          name: Arvan Weather ${{ env.VN }} for Windows
+          body: "نصب: ArvanWeather-Setup.exe · بدون نصب: ArvanWeather-Portable.exe"
+          files: |
+            windows/dist/ArvanWeather-Setup.exe
+            windows/dist/ArvanWeather-Portable.exe
