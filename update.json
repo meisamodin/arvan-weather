@@ -1,12 +1,12 @@
 {
- "versionCode": 1094,
- "versionName": "1.74.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1094/ArvanWeather.apk",
+ "versionCode": 1095,
+ "versionName": "1.75.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1095/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• ◀️ فلش منوهای انتخابی حالا رو به چپ است و فاصله‌ی بیشتری از لبه دارد",
+ "notes": "• ✨ همه‌ی دکمه‌ها حالا با فشار کمی فرو می‌روند و لرزش کوتاه دارند؛ در گزینه‌های چندتایی (مثل اندازه متن) نشانگر انتخاب نرم به گزینه‌ی تازه می‌لغزد",
  "force": false,
- "size": 2731883
+ "size": 2732847
 }
