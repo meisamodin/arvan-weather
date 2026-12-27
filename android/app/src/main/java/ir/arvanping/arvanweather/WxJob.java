@@ -345,12 +345,12 @@ public class WxJob {
                 // colour levels like the official warnings: yellow = be aware, orange = be prepared, red = take action.
                 // one notice per hazard and level a day; a higher level later the same day is sent again
                 String today = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
-                JSONArray hs = hr.optJSONArray("snowfall"), hp = hr.optJSONArray("precipitation");
+                JSONArray hsn = hr.optJSONArray("snowfall"), hpr = hr.optJSONArray("precipitation");
                 double snowSum = 0, rainMax = 0, rainSum = 0;
                 boolean hail = false;
                 for (int i = start; i < Math.min(ht.length(), start + 24); i++) {
-                    if (hs != null) snowSum += hs.optDouble(i, 0);
-                    if (hp != null) { rainMax = Math.max(rainMax, hp.optDouble(i, 0)); rainSum += hp.optDouble(i, 0); }
+                    if (hsn != null) snowSum += hsn.optDouble(i, 0);
+                    if (hpr != null) { rainMax = Math.max(rainMax, hpr.optDouble(i, 0)); rainSum += hpr.optDouble(i, 0); }
                     int cc = hc.optInt(i); if (cc == 96 || cc == 99) hail = true;
                 }
                 int lw = gust >= 90 ? 3 : gust >= 70 ? 2 : gust >= 50 ? 1 : 0;
@@ -376,10 +376,10 @@ public class WxJob {
             if (o.optBoolean("sev", true)) {
                 try {
                     JSONObject dq = new JSONObject(get("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + o.getDouble("lat") + "&longitude=" + o.getDouble("lon") + "&hourly=dust&forecast_days=2&timezone=auto"));
-                    JSONArray du = dq.getJSONObject("hourly").getJSONArray("dust"), dt = dq.getJSONObject("hourly").getJSONArray("time");
-                    String nowH = new SimpleDateFormat("yyyy-MM-dd'T'HH", Locale.US).format(new Date());
+                    JSONArray du = dq.getJSONObject("hourly").getJSONArray("dust"), dtt = dq.getJSONObject("hourly").getJSONArray("time");
+                    String nowD = new SimpleDateFormat("yyyy-MM-dd'T'HH", Locale.US).format(new Date());
                     double dmax = 0; String dAt = "";
-                    for (int i = 0, n = 0; i < du.length() && n < 24; i++) { if (dt.getString(i).compareTo(nowH) < 0) continue; n++; double v = du.optDouble(i, 0); if (v > dmax) { dmax = v; dAt = dt.getString(i).substring(11, 13); } }
+                    for (int i = 0, n = 0; i < du.length() && n < 24; i++) { if (dtt.getString(i).compareTo(nowD) < 0) continue; n++; double v = du.optDouble(i, 0); if (v > dmax) { dmax = v; dAt = dtt.getString(i).substring(11, 13); } }
                     int ld = dmax >= 1000 ? 3 : dmax >= 500 ? 2 : dmax >= 200 ? 1 : 0;
                     String td = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
                     if (ld > 0) lvl(c, sp, td, "dust", ld, 711, "🌪️", "گرد و خاک", "Dust storm", where,
