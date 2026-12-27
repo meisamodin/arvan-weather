@@ -4251,38 +4251,60 @@ async function picture(){if(!LAST)return;const {V,DS,c}=LAST;toast(T('در حا�
  cv.toBlob(async b=>{const f=new File([b],'v2fall.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'V2Fall'});return}}catch(e){return}
   if(typeof APP!=='undefined'&&APP&&APP.saveFile){const r=new FileReader();r.onload=()=>{try{APP.saveFile('v2fall.png','image/png',String(r.result).split(',')[1])}catch(e){}};r.readAsDataURL(b);return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='v2fall.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast(T('تصویر ذخیره شد','Saved'))},'image/png')}
-/* the map: V2Fall at every trained station of Iran, one variable at a time (temperature, rain, snow, wind) */
+/* the map: V2Fall over all of Iran — about 120 cities (the app's list), a smooth coloured field between them over a dark
+   base map with borders and place names, values and names on the main cities, a legend; days and variables to switch */
 async function openMap(){const W=await weights();if(!W)return;let el=document.getElementById('v2fMap');if(el)el.remove();
  el=document.createElement('div');el.id='v2fMap';el.className='xo';el.close=()=>el.remove();
- el.innerHTML=`<div class="top"><b>🗺️ V2Fall · ${T('ایران','Iran')}</b><div class="seg" id="v2fSeg"><button data-v="hi" class="on">${T('بیشینه','High')}</button><button data-v="lo">${T('کمینه','Low')}</button><button data-v="p">${T('بارش','Rain')}</button><button data-v="s">${T('برف','Snow')}</button><button data-v="w">${T('باد','Wind')}</button></div><button class="chip" id="v2fX">✕</button></div>
- <div class="seg" id="v2fDay" style="margin:0 12px"></div><canvas id="v2fCv"></canvas><div class="note" id="v2fNote" style="padding:8px 12px">${T('در حال گرفتن پیش‌بینی برای همه‌ی ایستگاه‌ها…','Getting the forecast for all stations…')}</div>`;
+ el.innerHTML=`<div class="top"><b>🗺️ V2Fall · ${T('ایران','Iran')}</b><button class="chip" id="v2fX">✕</button></div>
+ <div class="seg" id="v2fSeg" style="margin:0 12px 6px"><button data-v="hi" class="on">🌡️ ${T('بیشینه','High')}</button><button data-v="lo">❄️ ${T('کمینه','Low')}</button><button data-v="p">🌧️ ${T('بارش','Rain')}</button><button data-v="s">🌨️ ${T('برف','Snow')}</button><button data-v="w">💨 ${T('باد','Wind')}</button></div>
+ <div class="seg" id="v2fDay" style="margin:0 12px"></div><div style="position:relative;flex:1;min-height:0"><canvas id="v2fCv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+ <div id="v2fLeg" style="padding:8px 14px 4px"></div><div class="note" id="v2fNote" style="padding:2px 14px 12px">${T('در حال محاسبه برای شهرهای ایران…','Working out Iran\'s cities…')}</div>`;
  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));document.getElementById('v2fX').onclick=()=>el.remove();
- const st=(W.stations||[]).filter(s=>s.t);const k='v2f.map';let res=lsg(k,60*60e3);
- if(!res){res=[];const groups=[];for(let i=0;i<st.length;i+=40)groups.push(st.slice(i,i+40));
-  for(const gp of groups){try{const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${gp.map(s=>s.lat).join(',')}&longitude=${gp.map(s=>s.lon).join(',')}&hourly=${Object.values(VK).join(',')}&models=${W.models.join(',')}&forecast_days=4&timezone=GMT&wind_speed_unit=kmh`,30000);
-   (Array.isArray(j)?j:[j]).forEach((r,ix)=>{const s=gp[ix];const V=v2fall(r.hourly,W,s.lat,s.lon);res.push({n:s.name,lat:s.lat,lon:s.lon,d:days(V,'Asia/Tehran').slice(0,4).map(o=>({d:o.d,hi:o.hi,lo:o.lo,p:o.p,s:o.s,w:o.w}))})})}catch(e){}}
-  lss(k,res)}
- const note=document.getElementById('v2fNote');note.textContent=`${fa(res.length)} ${T('ایستگاه · رنگ‌ها از V2Fall','stations · colours from V2Fall')}`;
- let v='hi',di=0;const dd=document.getElementById('v2fDay');const ds=(res[0]&&res[0].d)||[];dd.innerHTML=ds.map((o,i)=>`<button data-i="${i}" class="${i?'':'on'}">${dayLbl(o.d)}</button>`).join('');
+ /* the places: one city per ~1° from the app's list (names, provinces), plus the stations */
+ let P=[];try{const seen=new Set();for(const r of IC_RAW.split(';')){const [n,en,pr,la,lo]=r.split('|');const k=Math.round(+la)+','+Math.round(+lo);if(seen.has(k))continue;seen.add(k);P.push({n,lat:+la,lon:+lo,big:false})}}catch(e){}
+ if(!P.length)P=(W.stations||[]).map(s=>({n:s.name,lat:s.lat,lon:s.lon}));
+ {const seen=new Set();P.forEach(p=>{const k=Math.round(p.lat/2.2)+','+Math.round(p.lon/2.2);if(!seen.has(k)){seen.add(k);p.big=true}})}
+ const k='v2f.map3';let res=lsg(k,90*60e3);
+ if(!res){res=[];for(let i=0;i<P.length;i+=40){const gp=P.slice(i,i+40);try{const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${gp.map(s=>s.lat).join(',')}&longitude=${gp.map(s=>s.lon).join(',')}&hourly=${Object.values(VK).join(',')}&models=${W.models.join(',')}&forecast_days=16&timezone=GMT&wind_speed_unit=kmh`,40000);
+   (Array.isArray(j)?j:[j]).forEach((r,ix)=>{const s=gp[ix];if(!r||!r.hourly)return;const V=v2fall(r.hourly,W,s.lat,s.lon);{const dd2=days(V,'Asia/Tehran').slice(0,16).map(o=>({d:o.d,hi:o.hi,lo:o.lo,p:o.p,s:o.s,w:o.w}));dd2.push({d:'sum',hi:Math.max(...dd2.map(o=>o.hi)),lo:Math.min(...dd2.map(o=>o.lo)),p:dd2.reduce((a,o)=>a+o.p,0),s:dd2.reduce((a,o)=>a+o.s,0),w:Math.max(...dd2.map(o=>o.w))});res.push({n:s.n,big:s.big,lat:s.lat,lon:s.lon,d:dd2})}})}catch(e){}
+   const nt=document.getElementById('v2fNote');if(nt)nt.textContent=`${T('محاسبه…','Working…')} ${fa(Math.min(P.length,i+40))}/${fa(P.length)}`}
+  if(res.length)lss(k,res)}
+ if(!document.getElementById('v2fMap'))return;
+ const note=document.getElementById('v2fNote');note.textContent=`${fa(res.length)} ${T('شهر · پیش‌بینی V2Fall · آموزش','cities · V2Fall forecast · trained')} ${(W.trained||'').slice(0,10)}`;
+ let v='hi',di=0;const dd=document.getElementById('v2fDay');const ds=(res[0]&&res[0].d)||[];dd.style.cssText+=';overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none';dd.innerHTML=ds.map((o,i)=>`<button data-i="${i}" class="${i?'':'on'}" style="flex:none;padding:6px 12px">${o.d==='sum'?'Σ '+T('کل ۱۶ روز','All 16 days'):i>6?fa(+o.d.slice(8))+' '+dayLbl(o.d).slice(0,3):dayLbl(o.d)}</button>`).join('');
  const cv=document.getElementById('v2fCv'),x=cv.getContext('2d'),TILES={};let TQ=0;
- function col(val){if(v==='hi'||v==='lo'){const c=tempColor(val);return `rgb(${c.join(',')})`}if(v==='p')return val<0.2?'rgba(255,255,255,.15)':`rgba(56,189,248,${Math.min(1,.35+val/20)})`;if(v==='s')return val<0.2?'rgba(255,255,255,.15)':`rgba(224,242,254,${Math.min(1,.4+val/10)})`;return `rgba(250,204,21,${Math.min(1,.2+val/60)})`}
- function draw(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,r.width,r.height);
-  /* web-mercator over a dark base map (the same tiles as the map tab), fitted to Iran */
+ const PAL={t:[[-15,[91,33,182]],[-5,[59,130,246]],[0,[34,211,238]],[8,[74,222,128]],[16,[250,204,21]],[26,[249,115,22]],[36,[220,38,38]],[46,[127,29,29]]],
+  p:[[0,[30,41,59]],[0.5,[56,189,248]],[3,[37,99,235]],[10,[124,58,237]],[25,[236,72,153]]],s:[[0,[30,41,59]],[0.5,[186,230,253]],[3,[147,197,253]],[10,[255,255,255]]],w:[[0,[30,41,59]],[15,[134,239,172]],[30,[250,204,21]],[50,[249,115,22]],[75,[220,38,38]]]};
+ const pal=()=>v==='hi'||v==='lo'?PAL.t:PAL[v];
+ function cl(val){const st=pal();if(val<=st[0][0])return st[0][1];for(let i=1;i<st.length;i++)if(val<=st[i][0]){const f=(val-st[i-1][0])/(st[i][0]-st[i-1][0]);return st[i-1][1].map((q,j)=>Math.round(q+(st[i][1][j]-q)*f))}return st[st.length-1][1]}
+ const unit=()=>v==='hi'||v==='lo'?'°':v==='p'?' mm':v==='s'?' cm':' km/h';
+ const fmt=val=>v==='hi'||v==='lo'?fa(Math.round(dT(val)))+'°':v==='w'?fa(Math.round(val)):fa(val,val<10?1:0);
+ function legend(){const st=pal();document.getElementById("v2fLeg").innerHTML=`<div style="direction:ltr"><div style="height:10px;border-radius:5px;background:linear-gradient(90deg,${st.map(q=>`rgb(${q[1].join(',')})`).join(',')})"></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:4px">${st.map(q=>`<span>${v==='hi'||v==='lo'?fa(Math.round(dT(q[0])))+'°':fa(q[0])}</span>`).join('')}</div><div style="font-size:11px;color:var(--dim);text-align:center">${{hi:T('بیشینه‌ی دما','High temperature'),lo:T('کمینه‌ی دما','Low temperature'),p:T('بارش (میلی‌متر)'+(ds[di]&&ds[di].d==='sum'?' — مجموع ۳۸۴ ساعت':''),'Rain (mm)'),s:T('برف (سانتی‌متر)'+(ds[di]&&ds[di].d==='sum'?' — مجموع ۳۸۴ ساعت':''),'Snow (cm)'),w:T('بیشترین باد (کیلومتر بر ساعت)','Strongest wind (km/h)')}[v]}</div></div>`}
+ function draw(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,r.width,r.height);
   const mx=lo=>(lo+180)/360,my=la=>{const t=Math.tan(Math.PI/4+la*Math.PI/360);return (1-Math.log(t)/Math.PI)/2};
-  const la0=24.5,la1=40.2,lo0=43.5,lo1=63.8,bw=mx(lo1)-mx(lo0),bh=my(la0)-my(la1),sc=Math.min(r.width/bw,r.height/bh),ox=(r.width-bw*sc)/2-mx(lo0)*sc,oy=(r.height-bh*sc)/2-my(la1)*sc;
-  const P=(la,lo)=>[ox+mx(lo)*sc,oy+my(la)*sc];
+  const la0=24.6,la1=40.0,lo0=43.8,lo1=63.6,bw=mx(lo1)-mx(lo0),bh=my(la0)-my(la1),sc=Math.min(r.width/bw,r.height/bh),ox=(r.width-bw*sc)/2-mx(lo0)*sc,oy=(r.height-bh*sc)/2-my(la1)*sc;
+  const P2=(la,lo)=>[ox+mx(lo)*sc,oy+my(la)*sc],inv=(px,py)=>{const lo=(px-ox)/sc*360-180,yy=(py-oy)/sc,la=(2*Math.atan(Math.exp((1-2*yy)*Math.PI))-Math.PI/2)*180/Math.PI;return [la,lo]};
   const z=Math.max(3,Math.min(8,Math.round(Math.log2(sc/256)))),n=2**z,ts=sc/n;
-  for(let tx=Math.floor(-ox/ts);tx<=Math.floor((r.width-ox)/ts);tx++)for(let ty=Math.floor(-oy/ts);ty<=Math.floor((r.height-oy)/ts);ty++){if(ty<0||ty>=n)continue;const key=z+'/'+ty+'/'+tx;let im=TILES[key];
-   if(!im){im=TILES[key]=new Image();im.onload=()=>{if(!TQ){TQ=1;requestAnimationFrame(()=>{TQ=0;draw()})}};im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${ty}/${((tx%n)+n)%n}`}
-   if(im.complete&&im.naturalWidth)x.drawImage(im,ox+tx*ts,oy+ty*ts,ts+.5,ts+.5)}
-  const sc0=sc;
-  /* soft field: each station paints a blurred disc, then the numbers on top */
-  x.save();x.filter='blur(14px)';res.forEach(s=>{const o=s.d[di];if(!o)return;const [px,py]=P(s.lat,s.lon);x.fillStyle=col(o[v]);x.globalAlpha=.55;x.beginPath();x.arc(px,py,Math.max(14,sc0*0.7/360),0,7);x.fill()});x.restore();x.globalAlpha=1;
-  x.font='600 11px Vazirmatn,Tahoma';x.textAlign='center';res.forEach(s=>{const o=s.d[di];if(!o)return;const [px,py]=P(s.lat,s.lon);const val=o[v];x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.arc(px,py,11,0,7);x.fill();x.fillStyle='#fff';x.fillText(v==='hi'||v==='lo'?fa(Math.round(dT(val))):fa(val,v==='w'?0:1),px,py+4)});
-  const c=city();if(c){const [px,py]=P(c.lat,c.lon);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(px,py,15,0,7);x.stroke()}}
- document.getElementById('v2fSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;v=b.dataset.v;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));draw()};
- dd.onclick=e=>{const b=e.target.closest('button');if(!b)return;di=+b.dataset.i;[...dd.children].forEach(x=>x.classList.toggle('on',x===b));draw()};
- requestAnimationFrame(draw);addEventListener('resize',draw,{once:true})}
+  const tiles=(layer)=>{for(let tx=Math.floor(-ox/ts);tx<=Math.floor((r.width-ox)/ts);tx++)for(let ty=Math.floor(-oy/ts);ty<=Math.floor((r.height-oy)/ts);ty++){if(ty<0||ty>=n)continue;const key=layer+z+'/'+ty+'/'+tx;let im=TILES[key];
+   if(!im){im=TILES[key]=new Image();im.onload=()=>{if(!TQ){TQ=1;requestAnimationFrame(()=>{TQ=0;draw()})}};im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_${layer}/MapServer/tile/${z}/${ty}/${((tx%n)+n)%n}`}
+   if(im.complete&&im.naturalWidth)x.drawImage(im,ox+tx*ts,oy+ty*ts,ts+.5,ts+.5)}};
+  tiles('Base');
+  /* the field: inverse-distance mix of the cities, on a coarse grid, smoothed, only near land the cities cover */
+  const pts=res.map(s=>({la:s.lat,lo:s.lon,val:(s.d[di]||{})[v]})).filter(p=>p.val!=null&&isFinite(p.val));
+  if(pts.length){const cs=7,gw=Math.ceil(r.width/cs),gh=Math.ceil(r.height/cs),off=document.createElement('canvas');off.width=gw;off.height=gh;const ox2=off.getContext('2d'),img=ox2.createImageData(gw,gh);
+   for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const [la,lo]=inv(gx*cs+cs/2,gy*cs+cs/2);let s=0,ws=0,dmin=9;for(const p of pts){const d2=(p.la-la)**2+((p.lo-lo)*Math.cos(la*Math.PI/180))**2;if(d2<dmin)dmin=d2;if(d2>9)continue;const w=1/Math.max(d2,.01)**1.2;s+=p.val*w;ws+=w}
+    if(!ws||dmin>1.6)continue;const c=cl(s/ws),o=(gy*gw+gx)*4;img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=Math.round(150*Math.min(1,(1.6-dmin)/.6))}
+   ox2.putImageData(img,0,0);x.save();x.imageSmoothingEnabled=true;x.filter='blur(6px)';x.drawImage(off,0,0,gw*cs,gh*cs);x.restore()}
+  tiles('Reference');
+  /* values on the main cities, names under them */
+  x.textAlign='center';const used=[];res.forEach(s=>{if(!s.big)return;const o=s.d[di];if(!o||o[v]==null)return;const [px,py]=P2(s.lat,s.lon);if(used.some(q=>Math.abs(q[0]-px)<52&&Math.abs(q[1]-py)<40))return;used.push([px,py]);const c=cl(o[v]);
+   x.fillStyle='rgba(6,11,26,.78)';x.beginPath();x.roundRect?x.roundRect(px-19,py-12,38,22,11):x.rect(px-19,py-12,38,22);x.fill();x.strokeStyle=`rgb(${c.join(',')})`;x.lineWidth=1.5;x.stroke();
+   x.fillStyle='#fff';x.font='700 12px Vazirmatn,Tahoma';x.fillText(fmt(o[v]),px,py+4);x.font='500 10px Vazirmatn,Tahoma';x.fillStyle='rgba(255,255,255,.8)';x.fillText(s.n,px,py+22)});
+  const c0=city();if(c0){const [px,py]=P2(c0.lat,c0.lon);x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(px,py,7,0,7);x.stroke();x.fillStyle='#38bdf8';x.beginPath();x.arc(px,py,3.5,0,7);x.fill()}
+  legend()}
+ document.getElementById('v2fSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;v=b.dataset.v;[...e.currentTarget.children].forEach(q=>q.classList.toggle('on',q===b));draw()};
+ dd.onclick=e=>{const b=e.target.closest('button');if(!b)return;di=+b.dataset.i;[...dd.children].forEach(q=>q.classList.toggle('on',q===b));draw()};
+ requestAnimationFrame(draw);addEventListener('resize',draw)}
 window.v2fOpenMap=openMap;
 /* what the weather AI is told about V2Fall (so «مدل V2Fall کجاست؟» gets a real answer) */
 window.v2fCtx=()=>{if(!LAST)return 'V2FALL MODEL: Arvan Weather\'s own model, a learned blend of 13 global models trained every night on Iran\'s weather stations; its card is the first card on the «اکنون» (Now) page, under «خلاصه», with a picture and a map of Iran.';const {DS,W}=LAST,g=W.global&&W.global.t;
