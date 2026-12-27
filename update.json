@@ -1,12 +1,12 @@
 {
- "versionCode": 1032,
- "versionName": "1.48.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1032/ArvanWeather.apk",
+ "versionCode": 1033,
+ "versionName": "1.49.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1033/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "store build (Bazaar/Myket): no self-updater, no install-packages permission; released next to the normal APK",
+ "notes": "1.49: day-by-day model comparison (5 variables, agreement badges, outlier), 48 h band chart, 10-year bar chart",
  "force": false,
- "size": 2531281
+ "size": 2535761
 }
