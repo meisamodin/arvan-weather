@@ -1,12 +1,12 @@
 {
- "versionCode": 1039,
+ "versionCode": 1040,
  "versionName": "1.54.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1039/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1040/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.54: smooth tab changes with View Transitions (direction-aware slide, nav/header stay), cards fade up when shown, press feedback on nav",
+ "notes": "store build: the developer (Meisam Rostami, email) in About, as the stores ask",
  "force": false,
- "size": 2545025
+ "size": 2545141
 }
