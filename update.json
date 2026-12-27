@@ -1,12 +1,12 @@
 {
- "versionCode": 1058,
+ "versionCode": 1059,
  "versionName": "1.56.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1058/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1059/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.56: the V2Fall map draws the whole-Iran 0.25° field from the V2Fall run (no gaps, opens at once), dates on the day tabs, main cities first",
+ "notes": "1.56: ▶️ play the days on the V2Fall map, and a button to the hourly radar",
  "force": false,
- "size": 2582581
+ "size": 2582925
 }
