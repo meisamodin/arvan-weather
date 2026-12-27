@@ -1,12 +1,12 @@
 {
- "versionCode": 1041,
+ "versionCode": 1042,
  "versionName": "1.55.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1041/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1042/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.55: widgets redone (previews, sky colours, refresh, humidity/wind, new clock + Jalali date widget), one clean tab bar, clearer rain summary, smoother WebView scrolling",
+ "notes": "1.55: no card jumps (content-visibility only on weak phones; cards animate only on a tab change)",
  "force": false,
- "size": 2562129
+ "size": 2562177
 }
