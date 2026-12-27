@@ -4631,5 +4631,38 @@ const go=()=>{if(S.ei===false)return;sweep(document.body);new MutationObserver(m
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else setTimeout(go,0);
 })();
 </script>
+
+<style id="x29css">
+/* 1.57 (tester): pages come in and go out with a motion, and their items settle one under another with a fade and a blur */
+@keyframes awPgIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes awPgOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-8px) scale(.99)}}
+@keyframes awItIn{from{opacity:0;filter:blur(8px);transform:translateY(16px)}to{opacity:1;filter:none;transform:none}}
+@keyframes awItInL{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes awShIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.aw-pg-in{animation:awPgIn .32s cubic-bezier(.2,.8,.2,1) both}
+.aw-pg-out{animation:awPgOut .14s ease both;pointer-events:none}
+.aw-it{animation:awItIn .46s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 55ms)}
+html.lowend .aw-it{animation-name:awItInL;animation-duration:.3s}
+.sheet.on>*{animation:awShIn .34s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.aw-pg-in,.aw-pg-out,.aw-it,.sheet.on>*{animation:none!important}}
+</style>
+<script id="x29js">
+(()=>{
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||(window.S&&S.rm);
+// the items of a page: its visible top-level cards and rows, the first ten one after another (the rest at once)
+function settle(root){if(!root||RM())return;const items=[...root.children].filter(e=>e.offsetParent!==null&&!e.classList.contains('xcbar')&&!e.classList.contains('hero')).slice(0,10);
+  items.forEach((e,i)=>{e.classList.remove('aw-it');e.style.setProperty('--i',i);void e.offsetWidth;e.classList.add('aw-it')});
+  clearTimeout(root._awT);root._awT=setTimeout(()=>items.forEach(e=>e.classList.remove('aw-it')),1200)}
+window.awSettle=settle;
+const g0=go;let busy=0;
+window.go=go=function(t){const from=document.querySelector('.tab.on');if(RM()||!from||busy||t===curTab){const r=g0.apply(this,arguments);settle(document.querySelector('.tab.on'));return r}
+  busy=1;from.classList.add('aw-pg-out');const args=arguments,self=this;
+  setTimeout(()=>{from.classList.remove('aw-pg-out');busy=0;g0.apply(self,args);const to=document.querySelector('.tab.on');if(to){to.classList.remove('aw-pg-in');void to.offsetWidth;to.classList.add('aw-pg-in');setTimeout(()=>to.classList.remove('aw-pg-in'),400);settle(to)}},120)};
+// a category of the page: its cards settle again
+document.addEventListener('click',e=>{const b=e.target.closest('.xcbar button,.subsw button');if(!b)return;setTimeout(()=>settle(document.querySelector('.tab.on')),30)},true);
+// a sheet (settings, a section inside it): its rows settle
+new MutationObserver(ms=>{for(const m of ms){const el=m.target;if(el.classList&&el.classList.contains('sheet')&&el.classList.contains('on')&&!m.oldValue?.includes(' on')&&!/\bon\b/.test(m.oldValue||'')){const box=el.firstElementChild;const list=box&&(box.querySelector('#scats')||box.querySelector('.bd')||box);setTimeout(()=>settle(list),60)}}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+})();
+</script>
 </body>
 </html>
