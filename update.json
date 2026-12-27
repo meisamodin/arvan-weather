@@ -1,12 +1,12 @@
 {
- "versionCode": 1061,
+ "versionCode": 1063,
  "versionName": "1.57.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1061/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1063/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.57: a lighter home (Overview holds only the next hours, the days and rain soon; the dashboard and hourly go to «Right now», V2Fall to «Smart & accuracy»); no finger light, tilt or floating blobs on phones (mouse only); the glass header fades the page under it; back from a page opened inside the app (tools) returns to the app instead of closing it",
+ "notes": "1.57: the app's dialogs (file saved, update, errors, permissions) follow its theme — rounded, light or dark as the page is, its accent colour",
  "force": false,
- "size": 2705223
+ "size": 2707839
 }
