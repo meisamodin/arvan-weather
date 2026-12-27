@@ -1,12 +1,12 @@
 {
- "versionCode": 1029,
+ "versionCode": 1030,
  "versionName": "1.48.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1029/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1030/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.48: weather wallpaper, Quick Settings tile, spoken morning summary; story card icons fixed",
+ "notes": "1.48: crowd reports, Telegram mini app",
  "force": false,
- "size": 2527461
+ "size": 2528881
 }
