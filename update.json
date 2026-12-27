@@ -1,12 +1,12 @@
 {
- "versionCode": 1078,
- "versionName": "1.63.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1078/ArvanWeather.apk",
+ "versionCode": 1079,
+ "versionName": "1.64.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1079/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.63: stat tiles after the tester's reference — white line icons (rain cloud, wind, droplet, sun) in glass squares, order rain · wind · humidity · UV, even padding, UV shown as «UV n»",
+ "notes": "1.64: the sky scenes are back on the home hero (hills, sea, city…, the sun and moon on their arc by the hour) with the 🎨 scene button, inside the calmer layout",
  "force": false,
- "size": 2723367
+ "size": 2723519
 }
