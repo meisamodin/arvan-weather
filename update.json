@@ -1,12 +1,12 @@
 {
- "versionCode": 1090,
- "versionName": "1.70.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1090/ArvanWeather.apk",
+ "versionCode": 1092,
+ "versionName": "1.72.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1092/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🔍 صفحه‌ی جستجو زیر نوار وضعیت گوشی نمی‌رود و با محو و مات‌شدن نرم باز می‌شود؛ نتیجه‌ها یکی‌یکی ظاهر می‌شوند. توضیح به‌روزرسانی هم از این به بعد فارسی است",
+ "notes": "• 📋 منوهای انتخابی (مثل تب شروع) حالا با برگه‌ی خود برنامه باز می‌شوند، نه فهرست سفید و خام گوشی",
  "force": false,
- "size": 2728579
+ "size": 2731419
 }
