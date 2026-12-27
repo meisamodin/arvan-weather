@@ -38,20 +38,41 @@ def get(url, tries=4, raw=False):
 
 
 def stations():
-    """Iran's stations with hourly data, from Meteostat's list."""
-    b = gzip.decompress(get('https://bulk.meteostat.net/v2/stations/lite.json.gz', raw=True))
+    """Iran's stations with recent hourly data (Meteostat's full list); if that list can't be had, a spread of Iran's
+    cities with ERA5 as the truth."""
     out = []
-    for s in json.loads(b):
-        if s.get('country') != 'IR': continue
-        inv = (s.get('inventory') or {}).get('hourly') or {}
-        if not inv.get('end') or inv['end'] < str(END): continue
-        loc = s.get('location') or {}
-        out.append({'id': s['id'], 'name': (s.get('name') or {}).get('en', s['id']), 'lat': loc['latitude'], 'lon': loc['longitude'], 'elev': loc.get('elevation')})
+    try:
+        b = gzip.decompress(get('https://bulk.meteostat.net/v2/stations/full.json.gz', raw=True))
+        allst = json.loads(b); ir = [s for s in allst if s.get('country') == 'IR']
+        print(len(allst), 'stations in the list,', len(ir), 'in Iran')
+        lim = str(END - dt.timedelta(days=20))
+        for s in ir:
+            inv = (s.get('inventory') or {}).get('hourly') or {}
+            end = str(inv.get('end') or '')
+            if end and end < lim: continue
+            loc = s.get('location') or {}
+            if loc.get('latitude') is None: continue
+            out.append({'id': s['id'], 'name': (s.get('name') or {}).get('en', s['id']), 'lat': loc['latitude'], 'lon': loc['longitude'], 'elev': loc.get('elevation')})
+        if ir and not out: print('inventory sample:', json.dumps(ir[0].get('inventory'))[:300])
+    except Exception as e:
+        print('station list failed:', e)
+    if not out:
+        import re
+        html = open(os.path.join(os.path.dirname(__file__), '..', 'index.html'), encoding='utf-8').read()
+        rows = re.search(r"const IC_RAW='([^']*)'", html).group(1).split(';')
+        seen = set()
+        for r in rows:
+            n, en, pr, la, lo = r.split('|')[:5]
+            key = (round(float(la)), round(float(lo)))
+            if key in seen: continue
+            seen.add(key); out.append({'id': 'c-' + en, 'name': en, 'lat': float(la), 'lon': float(lo), 'elev': None})
+        print('using', len(out), 'cities with ERA5 as truth')
     return out
 
 
 def observations(sid):
     """hourly obs → {iso hour: (temp, prcp, snow-ish, wind km/h)}"""
+    if sid.startswith('c-'): return {}
     try:
         b = gzip.decompress(get(f'https://bulk.meteostat.net/v2/hourly/{sid}.csv.gz', raw=True)).decode()
     except Exception:
@@ -186,7 +207,7 @@ def main():
                    'best_rmse': round(float(np.mean([x['score']['best_rmse'] for x in L])), 3),
                    'mean_rmse': round(float(np.mean([x['score']['mean_rmse'] for x in L])), 3)}
     os.makedirs(OUT, exist_ok=True)
-    meta = {'model': 'V2Fall', 'trained': dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), 'window': [str(START), str(END)], 'models': MODELS,
+    meta = {'model': 'V2Fall', 'trained': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'window': [str(START), str(END)], 'models': MODELS,
             'vars': VARS, 'global': glob, 'stations': res}
     json.dump(meta, open(os.path.join(OUT, 'weights.json'), 'w'), separators=(',', ':'))
     print('stations trained:', len(res)); print(json.dumps(glob, indent=1))
