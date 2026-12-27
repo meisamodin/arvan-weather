@@ -4923,6 +4923,12 @@ html .hero>.stale{display:none!important}
 html .hero .tools{display:flex!important;flex-wrap:nowrap!important;justify-content:center;gap:6px;margin:0 10px 14px!important;overflow-x:auto;scrollbar-width:none}
 html .hero .tools>*{flex:0 1 auto;white-space:nowrap;padding:7px 9px!important;font-size:12.5px!important;gap:4px!important}
 html .hero .tools>* svg{width:15px!important;height:15px!important}
+html .hero .qk>span{padding:10px 9px!important;column-gap:7px!important;overflow:hidden;row-gap:1px;align-content:center;min-height:58px;box-sizing:border-box}
+html .hero .qk>span .qi{grid-row:1/3;width:30px;height:30px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14);color:#fff;flex:none}
+html .hero .qk>span:nth-child(3){order:-2}html .hero .qk>span:nth-child(2){order:-1}html .hero .qk>span.q1 b{grid-row:1/3;align-self:center}
+html .hero .qk>span .qi svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html .hero .qk>span b{font-size:13.5px;line-height:1.25;text-align:start;min-width:0}
+html .hero .qk>span .ql{font-size:11px!important;line-height:1.3;text-align:start;white-space:nowrap}
 html .hero .tmore{display:flex;align-items:center;gap:7px;margin:0 auto 14px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;color:inherit;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 html .hero .tmore svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html .hero .tmore .cv{transform:rotate(-90deg);transition:transform .2s}
@@ -4936,11 +4942,11 @@ html .xcbar>button.on{background:var(--acc)!important;color:#06243a!important;bo
 </style>
 <script id="x34js">
 (function(){
-const LBL=[T('رطوبت','Humidity'),T('باد','Wind'),T('بارش','Rain'),''];
+const LBL=[T('رطوبت','Humidity'),T('باد','Wind'),T('بارش','Rain'),''],QI=[['droplet'],['wind'],['cloud-rain'],['sun']];
 function hdr(){const h=document.querySelector('header');if(!h||h.querySelector('.hcap'))return;const c=document.createElement('div');c.className='hcap';[...h.children].forEach(x=>c.appendChild(x));h.appendChild(c)}
 function hero(){const H=document.querySelector('#t-now .hero');if(!H)return;
  const d=H.querySelector('.desc');if(d&&!d.querySelector('.dico')){const src=H.querySelector('.scnt b img')||H.querySelector('.ic img,.ic svg');if(src){const i=document.createElement('span');i.className='dico';i.appendChild(src.cloneNode(true));d.prepend(i)}}
- H.querySelectorAll('.qk>span').forEach((sp,k)=>{if(sp.querySelector('.ql')||!LBL[k])return;const v=[...sp.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();[...sp.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});const u=(v.match(/\s*(km\/h|mph|m\/s|kn)\s*/)||[])[0]||'';const b=document.createElement('b');b.textContent=u?v.replace(u,' ').trim():v;if(u){const un=document.createElement('small');un.className='qu';un.textContent=' '+u.trim();b.appendChild(un)}const l=document.createElement('small');l.className='ql';l.textContent=LBL[k];sp.append(b,l)});
+ H.querySelectorAll('.qk>span').forEach((sp,k)=>{if(sp.dataset.qd)return;sp.dataset.qd=1;let v=[...sp.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();const im=sp.querySelector('img.ei');if(im){const q=document.createElement('i');q.className='qi';q.innerHTML=`<svg><use href="#lu-${QI[k][0]}"/></svg>`;im.replaceWith(q)}[...sp.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});const u=(v.match(/\s*(km\/h|mph|m\/s|kn)\s*/)||[])[0]||'';const b=document.createElement('b');b.textContent=u?v.replace(u,' ').trim():v;if(u){const un=document.createElement('small');un.className='qu';un.textContent=' '+u.trim();b.appendChild(un)}sp.append(b);if(LBL[k]){const l=document.createElement('small');l.className='ql';l.textContent=LBL[k];sp.append(l)}else sp.classList.add('q1')});
  const tl=H.querySelector('.tools');if(tl&&!H.querySelector('.tmore')){const b=document.createElement('button');b.className='tmore';b.type='button';b.innerHTML=`<svg><use href="#lu-sliders-horizontal"/></svg><span>${T('اشتراک و ابزارها','Share & tools')}</span><svg class="cv"><use href="#lu-chevron-left"/></svg>`;b.onclick=()=>{H.classList.toggle('topen')};tl.before(b)}
  const sm=H.querySelector('.sum'),st=H.querySelector(':scope>.stale');if(sm&&st&&!sm.querySelector('.stale')){sm.appendChild(st.cloneNode(true))}}
 let tm=0;const run=()=>{if(tm)return;tm=setTimeout(()=>{tm=0;try{hdr();hero()}catch(e){}},200)};
