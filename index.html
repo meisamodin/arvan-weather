@@ -4693,7 +4693,7 @@ new MutationObserver(ms=>{for(const m of ms){const el=m.target;if(el.classList&&
 .chs .md span{font-size:12px;color:var(--dim);margin-inline-end:4px}
 .chs .md button{border:0;border-radius:12px;padding:7px 14px;font:inherit;font-size:12.5px;color:var(--txt);background:var(--nm-bg);box-shadow:var(--nm-up-s,0 2px 6px rgba(0,0,0,.25))}
 .chs .md button.on{background:color-mix(in srgb,var(--acc) 22%,var(--nm-bg));color:var(--acc);box-shadow:var(--nm-in-s,inset 0 2px 5px rgba(0,0,0,.3));font-weight:700}
-.chs .go{width:100%;border:0;border-radius:14px;padding:11px;font:inherit;font-weight:700;color:#fff;background:var(--acc);display:flex;gap:8px;justify-content:center;align-items:center}
+.chs .go,html.d3 .chs .go{height:auto!important;min-height:0!important;line-height:1.4!important;margin:0!important;width:100%;border:0;border-radius:14px;padding:11px;font:inherit;font-weight:700;color:#06243a;background:var(--acc);display:flex;gap:8px;justify-content:center;align-items:center}
 .ced{position:fixed;inset:0;z-index:320;background:var(--nm-bg,var(--bg));color:var(--txt);display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 .ced.on{transform:none}
 .ced svg.i{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -4798,6 +4798,8 @@ html:not(.gz-lg) .gz>* *{max-width:100%}
 #gzCard h3 .gzsz svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #gzCard h3{display:flex;align-items:center;gap:8px}
 html:not(.in-app) .ngp .apo{display:none!important}
+#setS .setl>span>small:not(.nhid){display:block}
+.chs .go svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ngp{margin:12px 0;border-radius:20px;background:var(--nm-bg);box-shadow:var(--nm-up-s,0 6px 14px -8px rgba(0,0,0,.4));overflow:hidden}
 .ngp:not(:has(.setl:not(.apo),.apo)){display:none}
 .ngh{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid color-mix(in srgb,var(--dim) 18%,transparent)}
@@ -4851,8 +4853,8 @@ try{build()}catch(e){}
 <style id="x32css">
 /* 1.59 (tester): long help text under cards and settings moved behind a small ⓘ, so the pages read cleanly */
 .nhid{display:none!important}
-.ibtn{border:0;flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;padding:0;color:var(--dim);background:var(--nm-bg,rgba(255,255,255,.06));box-shadow:var(--nm-up-s,none);vertical-align:middle;margin-inline-start:6px}
-.ibtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hbi{border:0;flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;padding:0;color:var(--dim);background:var(--nm-bg,rgba(255,255,255,.06));box-shadow:var(--nm-up-s,none);vertical-align:middle;margin-inline-start:6px}
+.hbi svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .setl.iopen small.nhid{display:block!important;margin-top:4px}
 .ihelp p{margin:0 0 10px;line-height:1.95}
 </style>
@@ -4863,7 +4865,7 @@ const plain=n=>n.textContent.replace(/\s+/g,' ').trim();
 function cards(){document.querySelectorAll('.card .note:not(.nhid):not([data-nk])').forEach(n=>{n.dataset.nk=1;
   if(plain(n).length<LONG||n.querySelector('button,input,select,textarea,a.btn,.chip'))return;
   const c=n.closest('.card'),h=c&&c.querySelector(':scope>h3');if(!h)return;n.classList.add('nhid');
-  if(h.querySelector('.ibtn'))return;const b=document.createElement('button');b.className='ibtn';b.type='button';b.setAttribute('aria-label',T('توضیح','About'));b.innerHTML=IC;
+  if(h.querySelector('.hbi'))return;const b=document.createElement('button');b.className='hbi';b.type='button';b.setAttribute('aria-label',T('توضیح','About'));b.innerHTML=IC;
   b.onclick=e=>{e.stopPropagation();const t=h.cloneNode(true);t.querySelectorAll('button,.bdg,small,.r').forEach(x=>x.remove());
    const L=[...c.querySelectorAll('.note.nhid')].map(plain).filter(Boolean);awSheet(t.textContent.trim(),`<div class="ihelp">${L.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`,'ihelpS')};
   const pin=h.querySelector('.pin,[data-pin]');pin?pin.before(b):h.appendChild(b)})}
@@ -4873,7 +4875,7 @@ function names(){document.querySelectorAll('#setS .setl>span:first-child:not([da
   const m=t.match(/^(.{6,}?)\s*\((.{12,})\)\s*$/);if(m)sp.innerHTML=`${esc(m[1])}<small>${esc(m[2])}</small>`})}
 function sets(){names();document.querySelectorAll('#setS .setl small:not([data-nk])').forEach(s=>{s.dataset.nk=1;if(plain(s).length<LONG)return;
   const r=s.closest('.setl'),sp=s.parentElement;if(!r||!sp)return;s.classList.add('nhid');const br=s.previousElementSibling;if(br&&br.tagName==='BR')br.remove();
-  const b=document.createElement('button');b.className='ibtn';b.type='button';b.setAttribute('aria-label',T('توضیح','About'));b.innerHTML=IC;b.onclick=e=>{e.stopPropagation();r.classList.toggle('iopen')};s.before(b)})}
+  const b=document.createElement('button');b.className='hbi';b.type='button';b.setAttribute('aria-label',T('توضیح','About'));b.innerHTML=IC;b.onclick=e=>{e.stopPropagation();r.classList.toggle('iopen')};s.before(b)})}
 let tm=0;const run=()=>{if(tm)return;tm=setTimeout(()=>{tm=0;try{cards();sets()}catch(e){}},250)}; // throttled, not debounced: the page never stops changing
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
 })();

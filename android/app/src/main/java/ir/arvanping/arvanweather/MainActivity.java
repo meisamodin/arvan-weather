@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
             v.setPadding(0, 0, 0, ime > 0 ? ime + nav : 0);
             insetJs = String.format(java.util.Locale.US, "(function(){var s=document.documentElement.style;s.setProperty('--sat','%.1fpx');s.setProperty('--sab','%.1fpx');s.setProperty('--sal','%.1fpx');s.setProperty('--sar','%.1fpx');document.documentElement.classList.add('edge')})()",
                     top / dp, ime > 0 ? 0f : nav / dp, l / dp, r / dp);
-            v.evaluateJavascript(insetJs, null);
+            web.evaluateJavascript(insetJs, null);
             return ins;
         });
         WebSettings s = web.getSettings();
