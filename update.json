@@ -1,12 +1,12 @@
 {
- "versionCode": 1042,
+ "versionCode": 1043,
  "versionName": "1.55.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1042/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1043/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.55: no card jumps (content-visibility only on weak phones; cards animate only on a tab change)",
+ "notes": "1.55: back goes to «now», then leaves the app (no walk through every visited page)",
  "force": false,
- "size": 2562177
+ "size": 2562297
 }
