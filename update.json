@@ -1,12 +1,12 @@
 {
- "versionCode": 1055,
+ "versionCode": 1056,
  "versionName": "1.55.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1055/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1056/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "V2Fall maps: Persian text no longer backwards; rain units per model (AIFS mm vs IFS m — the 92 728 mm); bottom bar in five like V2Fall (map+radar, air+trips), trips and air quality in groups",
+ "notes": "1.55: search all cards, a pin on every card, settings sections row, heavy cards load when seen, V2Fall as the main forecast of the whole app",
  "force": false,
- "size": 2577613
+ "size": 2580737
 }
