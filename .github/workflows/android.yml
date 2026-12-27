@@ -61,6 +61,8 @@ jobs:
           cp android/app/build/outputs/apk/market/release/app-market-release.apk out/ArvanWeather-market.apk
           NOTES="$IN_NOTES"
           [ -z "$NOTES" ] && [ -f release-notes.txt ] && NOTES="$(cat release-notes.txt)"
+          # 28 Dec (owner): the update sheet showed the English commit line — use the app's own Persian «what's new» entry
+          [ -z "$NOTES" ] && NOTES="$(python3 android/news_notes.py 2>/dev/null)"
           [ -z "$NOTES" ] && NOTES="$(git log -1 --pretty=%s)"
           export NOTES
           python3 - <<PY
