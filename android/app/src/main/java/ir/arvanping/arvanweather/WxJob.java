@@ -216,6 +216,21 @@ public class WxJob {
         }
     }
 
+    // a coloured warning: 1 yellow, 2 orange, 3 red
+    static void lvl(Context c, SharedPreferences sp, String day, String kind, int level, int id, String emo, String fa, String en, String where, String bodyFa, String bodyEn) {
+        String k = "lv_" + kind + day;
+        if (sp.getInt(k, 0) >= level) return;
+        sp.edit().putInt(k, level).apply();
+        String[][] L = {{"", ""}, {"🟡 هشدار زرد", "🟡 Yellow warning"}, {"🟠 هشدار نارنجی", "🟠 Orange warning"}, {"🔴 هشدار قرمز", "🔴 Red warning"}};
+        String title = (EN ? L[level][1] + " · " + emo + " " + en : L[level][0] + " · " + emo + " " + fa) + where;
+        notify(c, id, title, EN ? bodyEn : bodyFa);
+        try {
+            JSONObject w = new JSONObject().put("k", kind).put("l", level).put("t", title).put("b", EN ? bodyEn : bodyFa).put("w", System.currentTimeMillis());
+            sp.edit().putString("warn_" + kind, w.toString()).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
     // once per key: a warning is not repeated within «hours»
     static boolean once(SharedPreferences sp, String key, int hours) {
         long last = sp.getLong("n_" + key, 0);
@@ -240,7 +255,7 @@ public class WxJob {
         try {
             String u = "https://api.open-meteo.com/v1/forecast?latitude=" + o.getDouble("lat") + "&longitude=" + o.getDouble("lon")
                     + "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m"
-                    + "&hourly=temperature_2m,weather_code,precipitation_probability,wind_gusts_10m,is_day,relative_humidity_2m,wind_speed_10m"
+                    + "&hourly=temperature_2m,weather_code,precipitation_probability,wind_gusts_10m,is_day,relative_humidity_2m,wind_speed_10m,snowfall,precipitation"
                     + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code,sunrise,sunset,uv_index_max"
                     + "&minutely_15=precipitation&forecast_days=5&forecast_hours=50&forecast_minutely_15=8&timezone=auto";
             String key = o.optString("key", "");
@@ -327,12 +342,50 @@ public class WxJob {
                     if (cc >= 95 && !storm) { storm = true; stormAt = fa(ht.getString(i).substring(11, 13)); }
                     if (cc == 75 || cc == 86) snow = true;
                 }
+                // colour levels like the official warnings: yellow = be aware, orange = be prepared, red = take action.
+                // one notice per hazard and level a day; a higher level later the same day is sent again
                 String today = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
-                if (storm && once(sp, "storm" + today, 20)) notify(c, 703, "⛈️ هشدار رعد و برق" + where, "از حدود ساعت " + stormAt + " احتمال رعد و برق هست؛ در فضای باز و زیر درخت نمان.");
-                if (gust >= 60 && once(sp, "wind" + today, 20)) notify(c, 704, "💨 هشدار باد شدید" + where, "تندباد تا " + fa(String.valueOf(Math.round(gust))) + " کیلومتر بر ساعت در ۲۴ ساعت آینده. اشیای روی بالکن را جمع کن.");
-                if (tmax >= 40 && once(sp, "heat" + today, 20)) notify(c, 705, "🌡️ هشدار گرمای شدید" + where, "دما تا " + deg(tmax, F) + " می‌رسد. آب زیاد بنوش و ساعت ۱۱ تا ۱۶ در آفتاب نمان.");
-                if (tmin <= 0 && t > 2 && once(sp, "frost" + today, 20)) notify(c, 706, "❄️ هشدار یخبندان" + where, "دما تا " + deg(tmin, F) + " پایین می‌آید. مراقب لوله‌ها، گیاهان و جاده‌ی لغزنده باش.");
-                if (snow && once(sp, "snow" + today, 20)) notify(c, 707, "🌨️ هشدار برف سنگین" + where, "در ۲۴ ساعت آینده بارش برف سنگین پیش‌بینی می‌شود. زنجیر چرخ و لباس گرم همراه داشته باش.");
+                JSONArray hs = hr.optJSONArray("snowfall"), hp = hr.optJSONArray("precipitation");
+                double snowSum = 0, rainMax = 0, rainSum = 0;
+                boolean hail = false;
+                for (int i = start; i < Math.min(ht.length(), start + 24); i++) {
+                    if (hs != null) snowSum += hs.optDouble(i, 0);
+                    if (hp != null) { rainMax = Math.max(rainMax, hp.optDouble(i, 0)); rainSum += hp.optDouble(i, 0); }
+                    int cc = hc.optInt(i); if (cc == 96 || cc == 99) hail = true;
+                }
+                int lw = gust >= 90 ? 3 : gust >= 70 ? 2 : gust >= 50 ? 1 : 0;
+                int lh = tmax >= 46 ? 3 : tmax >= 42 ? 2 : tmax >= 38 ? 1 : 0;
+                int lf = tmin <= -12 ? 3 : tmin <= -5 ? 2 : tmin <= 0 && t > 2 ? 1 : 0;
+                int ls = snowSum >= 25 ? 3 : snowSum >= 10 ? 2 : (snowSum >= 2 || snow) ? 1 : 0;
+                int lr = rainSum >= 50 || rainMax >= 20 ? 3 : rainSum >= 25 || rainMax >= 10 ? 2 : rainSum >= 10 ? 1 : 0;
+                int lt = storm ? (hail ? 2 : 1) : 0;
+                if (lt > 0) lvl(c, sp, today, "storm", lt, 703, "⛈️", "طوفان تندری" + (hail ? " و تگرگ" : ""), "Thunderstorm" + (hail ? " and hail" : ""), where,
+                        "از حدود ساعت " + stormAt + " رعد و برق" + (hail ? " و تگرگ" : "") + "؛ در فضای باز و زیر درخت نمان.", "Thunder" + (hail ? " and hail" : "") + " from about " + stormAt + ":00; stay away from open ground and trees.");
+                if (lw > 0) lvl(c, sp, today, "wind", lw, 704, "💨", "باد شدید", "Strong wind", where,
+                        "تندباد تا " + fa(String.valueOf(Math.round(gust))) + " کیلومتر بر ساعت در ۲۴ ساعت آینده." + (lw >= 2 ? " از کنار درخت، داربست و تابلو دور بمان." : " اشیای روی بالکن را جمع کن."), "Gusts up to " + Math.round(gust) + " km/h in the next 24 h.");
+                if (lh > 0) lvl(c, sp, today, "heat", lh, 705, "🌡️", "گرمای شدید", "Extreme heat", where,
+                        "دما تا " + deg(tmax, F) + " می‌رسد. آب زیاد بنوش و ساعت ۱۱ تا ۱۶ در آفتاب نمان.", "Up to " + deg(tmax, F) + ". Drink plenty and avoid the sun 11:00–16:00.");
+                if (lf > 0) lvl(c, sp, today, "frost", lf, 706, "❄️", "یخبندان", "Frost", where,
+                        "دما تا " + deg(tmin, F) + " پایین می‌آید. مراقب لوله‌ها، گیاهان و جاده‌ی لغزنده باش.", "Down to " + deg(tmin, F) + ". Protect pipes and plants; roads may be icy.");
+                if (ls > 0) lvl(c, sp, today, "snow", ls, 707, "🌨️", "برف", "Snow", where,
+                        "حدود " + fa(String.valueOf(Math.round(snowSum))) + " سانتی‌متر برف در ۲۴ ساعت آینده." + (ls >= 2 ? " فقط در صورت ضرورت سفر کن؛ زنجیر چرخ همراه داشته باش." : " لباس گرم و زنجیر چرخ همراه داشته باش."), "About " + Math.round(snowSum) + " cm of snow in the next 24 h.");
+                if (lr > 0) lvl(c, sp, today, "flood", lr, 708, "🌊", "بارش سنگین و سیلاب", "Heavy rain and floods", where,
+                        "حدود " + fa(String.valueOf(Math.round(rainSum))) + " میلی‌متر بارش در ۲۴ ساعت آینده." + (lr >= 2 ? " از مسیل و رودخانه دور بمان." : ""), "About " + Math.round(rainSum) + " mm of rain in the next 24 h.");
+            }
+            // dust: the air-quality forecast for the next 24 hours (µg/m³)
+            if (o.optBoolean("sev", true)) {
+                try {
+                    JSONObject dq = new JSONObject(get("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + o.getDouble("lat") + "&longitude=" + o.getDouble("lon") + "&hourly=dust&forecast_days=2&timezone=auto"));
+                    JSONArray du = dq.getJSONObject("hourly").getJSONArray("dust"), dt = dq.getJSONObject("hourly").getJSONArray("time");
+                    String nowH = new SimpleDateFormat("yyyy-MM-dd'T'HH", Locale.US).format(new Date());
+                    double dmax = 0; String dAt = "";
+                    for (int i = 0, n = 0; i < du.length() && n < 24; i++) { if (dt.getString(i).compareTo(nowH) < 0) continue; n++; double v = du.optDouble(i, 0); if (v > dmax) { dmax = v; dAt = dt.getString(i).substring(11, 13); } }
+                    int ld = dmax >= 1000 ? 3 : dmax >= 500 ? 2 : dmax >= 200 ? 1 : 0;
+                    String td = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
+                    if (ld > 0) lvl(c, sp, td, "dust", ld, 711, "🌪️", "گرد و خاک", "Dust storm", where,
+                            "غلظت گرد و خاک تا " + fa(String.valueOf(Math.round(dmax))) + " میکروگرم (حدود ساعت " + fa(dAt) + "). پنجره‌ها را ببند و بیرون ماسک بزن." + (ld >= 2 ? " بیماران تنفسی بیرون نروند." : ""), "Dust up to " + Math.round(dmax) + " µg/m³ around " + dAt + ":00. Close windows and wear a mask outside.");
+                } catch (Exception ignored) {
+                }
             }
             String today2 = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
             // it is raining now and stops within ~1.5 hours

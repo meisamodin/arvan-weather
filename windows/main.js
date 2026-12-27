@@ -5,7 +5,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 function open() {
   const w = new BrowserWindow({
     width: 460, height: 900, minWidth: 360, minHeight: 560, backgroundColor: '#0b1326',
-    title: 'هواشناسی آروان', icon: path.join(__dirname, 'www', 'icons', 'icon-512.png'), autoHideMenuBar: true,
+    title: 'Arvan Weather', icon: path.join(__dirname, 'www', 'icons', 'icon-512.png'), autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true }
   });
   Menu.setApplicationMenu(null);

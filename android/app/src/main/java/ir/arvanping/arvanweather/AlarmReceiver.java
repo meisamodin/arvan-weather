@@ -24,7 +24,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, MainActivity.CH)
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle(title == null ? "اروان ودر" : title)
+                .setContentTitle(title == null ? "Arvan Weather" : title)
                 .setContentText(body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                 .setAutoCancel(true)

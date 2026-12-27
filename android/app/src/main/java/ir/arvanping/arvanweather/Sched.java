@@ -56,7 +56,7 @@ public class Sched {
                 JSONObject o = a.getJSONObject(i);
                 long t = o.optLong("t", 0);
                 if (t <= now) continue;
-                PendingIntent p = pi(c, n, o.optString("title", "اروان ودر"), o.optString("body", ""), o.optString("act", ""), o.optString("al", ""));
+                PendingIntent p = pi(c, n, o.optString("title", "Arvan Weather"), o.optString("body", ""), o.optString("act", ""), o.optString("al", ""));
                 if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
                 else am.set(AlarmManager.RTC_WAKEUP, t, p);
                 n++;

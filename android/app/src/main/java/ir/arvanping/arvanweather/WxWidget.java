@@ -58,7 +58,7 @@ public class WxWidget extends AppWidgetProvider {
         for (int id : ids) {
             RemoteViews v = new RemoteViews(c.getPackageName(), wide ? R.layout.wx_widget_wide : R.layout.wx_widget);
             v.setInt(R.id.x_root, "setBackgroundResource", day ? R.drawable.wx_day : R.drawable.wx_night);
-            v.setTextViewText(R.id.x_name, has ? w.optString("name", "") : (WxJob.EN ? "Arvan Weather" : "اروان ودر"));
+            v.setTextViewText(R.id.x_name, has ? w.optString("name", "") : (WxJob.EN ? "Arvan Weather" : "Arvan Weather"));
             v.setTextViewText(R.id.x_emo, has ? WxJob.emo(w.optInt("code"), day) : "🌤️");
             v.setTextViewText(R.id.x_t, has ? w.optString("t") : "");
             v.setTextViewText(R.id.x_txt, has ? w.optString("txt") : (WxJob.EN ? "Open the app to start" : "برای شروع برنامه را باز کن"));

@@ -584,7 +584,7 @@ public class MainActivity extends Activity {
     void showUpdateNative(final JSONObject j) {
         String notes = j.optString("notes", "");
         AlertDialog.Builder d = new AlertDialog.Builder(this)
-                .setTitle("نسخه‌ی جدید اروان ودر (" + j.optString("versionName", "") + ")")
+                .setTitle("نسخه‌ی جدید Arvan Weather (" + j.optString("versionName", "") + ")")
                 .setMessage((notes.isEmpty() ? "نسخه‌ی تازه آماده است." : notes) + "\n\nاطلاعات شما حفظ می‌شود.")
                 .setPositiveButton("به‌روزرسانی", (x, y) -> download(j.optString("apk")));
         if (!j.optBoolean("force", false)) d.setNegativeButton("بعداً", null);
@@ -649,7 +649,7 @@ public class MainActivity extends Activity {
     void install(File f) {
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
             new AlertDialog.Builder(this).setTitle("یک اجازه لازم است")
-                    .setMessage("برای نصب نسخه‌ی جدید، در صفحه‌ی بعد گزینه‌ی «اجازه از این منبع» را برای اروان ودر روشن کن، بعد برگرد و دوباره «به‌روزرسانی» را بزن.")
+                    .setMessage("برای نصب نسخه‌ی جدید، در صفحه‌ی بعد گزینه‌ی «اجازه از این منبع» را برای Arvan Weather روشن کن، بعد برگرد و دوباره «به‌روزرسانی» را بزن.")
                     .setPositiveButton("باشه", (x, y) -> {
                         try {
                             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
@@ -926,7 +926,7 @@ public class MainActivity extends Activity {
         }
         try {
             android.hardware.biometrics.BiometricPrompt.Builder b = new android.hardware.biometrics.BiometricPrompt.Builder(this)
-                    .setTitle("اروان ودر")
+                    .setTitle("Arvan Weather")
                     .setSubtitle(mode.equals("reg") ? "برای فعال کردن ورود با اثر انگشت تأیید کن" : "برای باز کردن برنامه");
             if (Build.VERSION.SDK_INT >= 30) {
                 b.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL);
