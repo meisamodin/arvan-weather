@@ -1,12 +1,12 @@
 {
- "versionCode": 1054,
+ "versionCode": 1055,
  "versionName": "1.55.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1054/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1055/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "V2Fall forecast radar: every 3 h to 72 h — clouds, rain, snow (own colours), thunderstorm marks — playable in the app",
+ "notes": "V2Fall maps: Persian text no longer backwards; rain units per model (AIFS mm vs IFS m — the 92 728 mm); bottom bar in five like V2Fall (map+radar, air+trips), trips and air quality in groups",
  "force": false,
- "size": 2576217
+ "size": 2577613
 }
