@@ -1,12 +1,12 @@
 {
- "versionCode": 1081,
+ "versionCode": 1082,
  "versionName": "1.64.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1081/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1082/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.64: calmer night sky — with a scene the moon/sun rides only its arc (no second moon by the condition), a smaller orb with a softer glow, a fainter arc",
+ "notes": "1.64: card help (ⓘ) opens as a small card at the bottom over a lightly dimmed page, not a full dark sheet",
  "force": false,
- "size": 2723671
+ "size": 2724051
 }
