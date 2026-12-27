@@ -4556,6 +4556,13 @@ html[data-nm] #setJump button{background:var(--nm-bg)!important;border:0!importa
 /* 1.57 (tester): no light following the finger, no floating blobs on phones — the soft design carries the depth */
 @media (pointer:coarse){html.d3 .card::after{display:none!important}#d3bg{display:none!important}html.d3 .card,html.d3 .hero .ic,html.d3 .hero .tmp{transform:none!important;transition:none!important}}
 html[data-nm] #d3bg{display:none!important}
+/* settings (tester): a whole page, not a sheet; no jump capsules and no blue band; the language lives in «Look» */
+#setJump{display:none!important}
+#setS{align-items:stretch!important;background:var(--nm-bg,var(--sheet))!important}
+#setS>.panel{max-width:none!important;width:100%!important;max-height:none!important;height:100%!important;border-radius:0!important;padding-top:calc(14px + env(safe-area-inset-top))!important;box-shadow:none!important;background:var(--nm-bg,var(--sheet))!important}
+#setS>.panel>.grab{display:none!important}
+#setS.on>*{animation:awSetIn .3s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes awSetIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 /* the icons */
 .ei{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 img.ei.wx{width:1.5em;height:1.5em;vertical-align:-.42em;margin:-.15em 0;stroke:none}
@@ -4627,6 +4634,8 @@ function sweep(root){if(!root)return;if(root.nodeType===3)return fixNode(root);i
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let x;while(x=w.nextNode())if(RE.test(x.nodeValue)){RE.lastIndex=0;L.push(x)}else RE.lastIndex=0;L.forEach(fixNode);
   root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(el=>{const v=el.getAttribute('placeholder');if(RE.test(v)){RE.lastIndex=0;el.setAttribute('placeholder',v.replace(RE,'').trim())}else RE.lastIndex=0})}
 window.eiSweep=sweep;
+/* the language choice goes into «ظاهر و صفحه‌ی اصلی» (tester) */
+setInterval(()=>{try{const ls=document.getElementById('langSeg'),g=document.querySelector('#setS .scp[data-c="look"] .scg');if(!ls||!g||g.contains(ls))return;const h=ls.previousElementSibling&&ls.previousElementSibling.classList.contains('sec')?ls.previousElementSibling:null;g.prepend(ls);if(h)g.prepend(h)}catch(e){}},700);
 /* the header lies over the hero while the hero is under it */
 const hdr=()=>{try{{const hero=document.querySelector('.hero.scn'),t=hero&&hero.querySelector(':scope>.scnt'),d=hero&&hero.querySelector(':scope>.desc');if(t&&d&&document.documentElement.dataset.nm&&d.nextElementSibling!==t)d.after(t)}
   const h=document.querySelector('header'),hero=document.querySelector('#t-now.on .hero, .tab.on > .hero');document.documentElement.style.setProperty('--hh',h?h.offsetHeight+'px':'0px');
