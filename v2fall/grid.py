@@ -23,7 +23,7 @@ os.makedirs(OUT, exist_ok=True)
 STEPS = list(range(0, 361, 6))
 STEPS3 = list(range(0, 145, 3)) + list(range(150, 361, 6))  # IFS: every 3 h to 144 h (the radar-like frames use 3 h to 72 h)
 BOX = (38, 66, 22.5, 42)  # lon0 lon1 lat0 lat1
-fa = lambda s: get_display(arabic_reshaper.reshape(s))
+fa = lambda s: s  # matplotlib ≥ 3.10 joins and orders Persian itself (reshaping it again printed it backwards)
 FD = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
 
 # font
@@ -41,6 +41,7 @@ def get(model, when=None):
     kw = {'date': when.strftime('%Y%m%d'), 'time': when.hour} if when else {}
     r = c.retrieve(type='fc', step=STEPS3 if model == 'ifs' else STEPS, param=params, target=f, **kw)  # AIFS from the same run as IFS, so the hours line up
     print(model, 'run', r.datetime)
+    for kk in ('tp',): pass
     out = {}
     for p, key in [('tp', 'tp'), ('2t', 't2m'), ('10u', 'u10'), ('10v', 'v10'), ('msl', 'msl'), ('tcc', 'tcc'), ('mucape', 'cape')]:
         try:
@@ -49,6 +50,10 @@ def get(model, when=None):
             lon = v['longitude'].values; lon = np.where(lon > 180, lon - 360, lon)
             v = v.assign_coords(longitude=lon).sortby('longitude').sortby('latitude')
             v = v.sel(longitude=slice(BOX[0] - 1, BOX[1] + 1), latitude=slice(BOX[2] - 1, BOX[3] + 1))
+            # the two models do not share units: rain in metres or in mm (kg/m²), clouds as 0–1 or %
+            mx = float(v.max())
+            if key == 'tp' and mx > 20: v = v / 1000; print(model, 'tp was in mm → m')
+            if key == 'tcc' and mx > 1.5: v = v / 100
             out[key] = v
         except Exception as e:
             print(model, p, 'missing:', e)
