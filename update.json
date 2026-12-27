@@ -1,12 +1,12 @@
 {
- "versionCode": 1072,
- "versionName": "1.60.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1072/ArvanWeather.apk",
+ "versionCode": 1074,
+ "versionName": "1.61.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1074/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.60: fix the Android build (insets JS on the WebView); the header's settings and search buttons were shrunk by a new help-button class with the same name — renamed; the Edit cards button no longer blows up in 3D mode; setting descriptions sit under their titles again",
+ "notes": "1.61: share, story card, full screen and radar folded behind one «Share & tools» button on the home hero",
  "force": false,
- "size": 2718195
+ "size": 2720015
 }
