@@ -1,0 +1,66 @@
+name: WRF build
+# Builds the WRF weather model (and WPS geogrid/metgrid) once, with GNU compilers and MPI, and keeps the programs as the
+# release «wrf-bin». The daily Iran run (wrf-run.yml) downloads them instead of compiling for an hour every day.
+# GRIB2 is not built into WPS: the GFS data is turned into WPS's own format with Python (pywinter) instead.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran gcc g++ make m4 csh perl libnetcdf-dev libnetcdff-dev netcdf-bin mpich libmpich-dev libpng-dev zlib1g-dev >/dev/null
+          sudo mkdir -p /opt/nc && sudo ln -sfn /usr/include /opt/nc/include && sudo ln -sfn /usr/lib/x86_64-linux-gnu /opt/nc/lib && sudo ln -sfn /usr/bin /opt/nc/bin
+          nf-config --version; mpif90 --version | head -1
+      - name: Sources
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p ~/w && cd ~/w
+          W=$(gh api repos/wrf-model/WRF/releases/latest -q .tag_name); P=$(gh api repos/wrf-model/WPS/releases/latest -q .tag_name)
+          echo "WRF $W, WPS $P"; echo "WRFV=$W" >> $GITHUB_ENV; echo "WPSV=$P" >> $GITHUB_ENV
+          U=$(gh api repos/wrf-model/WRF/releases/latest -q '.assets[] | select(.name | endswith(".tar.gz")) | .browser_download_url' | head -1)
+          if [ -n "$U" ]; then curl -sSL "$U" | tar xz && mv WRF* WRF 2>/dev/null || true; fi
+          [ -d WRF ] || git clone -q --depth 1 --branch "$W" --recurse-submodules https://github.com/wrf-model/WRF.git WRF
+          git clone -q --depth 1 --branch "$P" https://github.com/wrf-model/WPS.git WPS
+          ls WRF | head -30
+      - name: Build WRF (em_real, dmpar)
+        run: |
+          cd ~/w/WRF
+          export NETCDF=/opt/nc WRFIO_NCD_LARGE_FILE_SUPPORT=1
+          N=$(printf '\n' | ./configure 2>/dev/null | grep -A40 -i 'x86_64' | grep -i 'GNU (gfortran/gcc)' | head -1 | grep -oE '[0-9]+\. \(dmpar\)' | grep -oE '^[0-9]+' || true)
+          echo "dmpar option: ${N:-34}"
+          printf '%s\n1\n' "${N:-34}" | ./configure > conf.log 2>&1 || { tail -40 conf.log; exit 1; }
+          # newer gfortran is strict about old argument mismatches
+          sed -i 's/^FCBASEOPTS_NO_G\s*=\s*/&-fallow-argument-mismatch -fallow-invalid-boz /' configure.wrf
+          ./compile -j 4 em_real > compile.log 2>&1 || true
+          grep -iE "^Error|Error:" compile.log | head -20
+          ls -la main/*.exe
+          [ -x main/wrf.exe ] && [ -x main/real.exe ] || { tail -60 compile.log; exit 1; }
+      - name: Build WPS (geogrid, metgrid)
+        run: |
+          cd ~/w/WPS
+          export NETCDF=/opt/nc WRF_DIR=$HOME/w/WRF
+          OPT=$(printf '\n' | ./configure 2>/dev/null | grep -i 'gfortran' | grep -i 'serial_NO_GRIB2' | head -1 | grep -oE '^\s*[0-9]+' | tr -d ' ' || true)
+          echo "WPS option: ${OPT:-?}"
+          printf '%s\n' "${OPT:-2}" | ./configure > conf.log 2>&1 || { tail -30 conf.log; exit 1; }
+          sed -i 's/^FFLAGS\s*=\s*/&-fallow-argument-mismatch /; s/^F77FLAGS\s*=\s*/&-fallow-argument-mismatch /' configure.wps
+          ./compile > compile.log 2>&1 || true
+          ls -la *.exe */src/*.exe 2>/dev/null
+          [ -e geogrid.exe ] && [ -e metgrid.exe ] || { grep -iE "error" compile.log | head -30; exit 1; }
+      - name: Pack and publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd ~/w && mkdir -p pkg/wrf pkg/wps
+          cp -L WRF/main/wrf.exe WRF/main/real.exe pkg/wrf/
+          cp -L WRF/run/*.TBL WRF/run/*.tbl WRF/run/*_DATA* WRF/run/*DATA WRF/run/ozone* WRF/run/RRTM* WRF/run/CAM* WRF/run/aerosol* WRF/run/*.formatted WRF/run/co2_trans WRF/run/bulk* WRF/run/capacity.asc WRF/run/coeff* WRF/run/constants.asc WRF/run/masses.asc WRF/run/termvelocity.asc WRF/run/kernels* pkg/wrf/ 2>/dev/null || true
+          cp -L WPS/geogrid/src/geogrid.exe WPS/metgrid/src/metgrid.exe pkg/wps/ 2>/dev/null || cp -L WPS/geogrid.exe WPS/metgrid.exe pkg/wps/
+          mkdir -p pkg/wps/geogrid pkg/wps/metgrid && cp WPS/geogrid/GEOGRID.TBL* pkg/wps/geogrid/ && cp WPS/metgrid/METGRID.TBL* pkg/wps/metgrid/
+          echo "WRF $WRFV, WPS $WPSV, built $(date -u +%F) on ubuntu-24.04 (gfortran, mpich)" > pkg/VERSION
+          tar czf wrf-bin.tgz -C pkg . && ls -la wrf-bin.tgz
+          gh release delete wrf-bin -y -R "$GITHUB_REPOSITORY" --cleanup-tag 2>/dev/null || true
+          gh release create wrf-bin wrf-bin.tgz -R "$GITHUB_REPOSITORY" --title "WRF programs (for the Iran run)" --notes "$(cat pkg/VERSION)" --prerelease
