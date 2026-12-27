@@ -1,12 +1,12 @@
 {
- "versionCode": 1093,
- "versionName": "1.73.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1093/ArvanWeather.apk",
+ "versionCode": 1094,
+ "versionName": "1.74.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1094/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🔘 کلیدهای روشن/خاموش در طرح نئومورفیسم حالا شیار فرورفته‌ی خودشان را دارند (نه فقط دکمه‌ی گرد)؛ فلش منوهای انتخابی از لبه فاصله گرفت",
+ "notes": "• ◀️ فلش منوهای انتخابی حالا رو به چپ است و فاصله‌ی بیشتری از لبه دارد",
  "force": false,
- "size": 2731823
+ "size": 2731883
 }
