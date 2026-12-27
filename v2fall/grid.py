@@ -33,11 +33,12 @@ font_manager.fontManager.addfont(FONT)
 plt.rcParams['font.family'] = font_manager.FontProperties(fname=FONT).get_name()
 
 # ---- data ----
-def get(model):
+def get(model, when=None):
     c = Client(source='ecmwf', model=model)
     params = ['tp', '2t', '10u', '10v', 'msl']
     f = f'/tmp/{model}.grib2'
-    r = c.retrieve(type='fc', step=STEPS, param=params, target=f)
+    kw = {'date': when.strftime('%Y%m%d'), 'time': when.hour} if when else {}
+    r = c.retrieve(type='fc', step=STEPS, param=params, target=f, **kw)  # AIFS from the same run as IFS, so the hours line up
     print(model, 'run', r.datetime)
     out = {}
     for p, key in [('tp', 'tp'), ('2t', 't2m'), ('10u', 'u10'), ('10v', 'v10'), ('msl', 'msl')]:
@@ -54,8 +55,8 @@ def get(model):
 
 run_ifs, IFS = get('ifs')
 try:
-    run_ai, AI = get('aifs-single')
-    if run_ai != run_ifs: print('AIFS run differs', run_ai, run_ifs)
+    run_ai, AI = get('aifs-single', run_ifs)
+    if run_ai != run_ifs: print('AIFS run differs — IFS alone', run_ai, run_ifs); AI = {}
 except Exception as e:
     print('AIFS unavailable:', e); AI = {}
 
