@@ -122,7 +122,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setGeolocationEnabled(true);
         s.setAllowFileAccess(false);
-        s.setTextZoom(100);
+        s.setTextZoom(100); s.setSupportZoom(false); s.setBuiltInZoomControls(false); s.setDisplayZoomControls(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         // smoother scrolling: the page is drawn ahead of the finger, and the renderer is kept at full priority
         try { s.setOffscreenPreRaster(true); } catch (Throwable ignored) { }
