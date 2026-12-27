@@ -1,12 +1,12 @@
 {
- "versionCode": 1084,
- "versionName": "1.64.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1084/ArvanWeather.apk",
+ "versionCode": 1085,
+ "versionName": "1.65.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1085/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.64: pull to refresh is one round icon (no text pill, no second refresh); it follows the finger, turns accent when far enough, spins until the new data is in, and never stays stuck (touch cancel, a scroll during the pull or a 6 s limit all reset it)",
+ "notes": "1.65: tall cards (over ~520 px) show their first part with a soft fade and a «Show all» button; one tap opens them in place and they stay open",
  "force": false,
- "size": 2724647
+ "size": 2725307
 }
