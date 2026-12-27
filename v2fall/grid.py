@@ -21,6 +21,7 @@ from ecmwf.opendata import Client
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'maps'
 os.makedirs(OUT, exist_ok=True)
 STEPS = list(range(0, 361, 6))
+STEPS3 = list(range(0, 145, 3)) + list(range(150, 361, 6))  # IFS: every 3 h to 144 h (the radar-like frames use 3 h to 72 h)
 BOX = (38, 66, 22.5, 42)  # lon0 lon1 lat0 lat1
 fa = lambda s: get_display(arabic_reshaper.reshape(s))
 FD = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
@@ -38,7 +39,7 @@ def get(model, when=None):
     params = ['tp', '2t', '10u', '10v', 'msl', 'tcc', 'mucape']
     f = f'/tmp/{model}.grib2'
     kw = {'date': when.strftime('%Y%m%d'), 'time': when.hour} if when else {}
-    r = c.retrieve(type='fc', step=STEPS, param=params, target=f, **kw)  # AIFS from the same run as IFS, so the hours line up
+    r = c.retrieve(type='fc', step=STEPS3 if model == 'ifs' else STEPS, param=params, target=f, **kw)  # AIFS from the same run as IFS, so the hours line up
     print(model, 'run', r.datetime)
     out = {}
     for p, key in [('tp', 'tp'), ('2t', 't2m'), ('10u', 'u10'), ('10v', 'v10'), ('msl', 'msl'), ('tcc', 'tcc'), ('mucape', 'cape')]:
@@ -81,8 +82,10 @@ def mix(key, var):
     if b is None: return a
     wa, wb = wpair(var)
     b = b.interp(latitude=a.latitude, longitude=a.longitude)
-    steps = sorted(set(a.step.values) & set(b.step.values))
-    return wa * a.sel(step=steps) + wb * b.sel(step=steps)
+    common = sorted(set(a.step.values) & set(b.step.values))
+    out = a.copy()
+    out.loc[dict(step=common)] = wa * a.sel(step=common) + wb * b.sel(step=common)
+    return out  # steps only IFS has (every 3 h) stay IFS
 
 TP = mix('tp', 'p'); T2 = mix('t2m', 't'); U = mix('u10', 'w'); V = mix('v10', 'w'); P = mix('msl', 't'); CC = mix('tcc', 't'); CAPE = IFS.get('cape')
 lat = T2.latitude.values; lon = T2.longitude.values
@@ -168,11 +171,61 @@ def frame(kind, i, data, extra=None):
     from PIL import Image
     Image.open('/tmp/f.png').convert('RGB').save(p, 'JPEG', quality=80, optimize=True, progressive=True)  # JPEG: Telegram and every phone take it
 
+RADAR_L = [0.1, 0.3, 0.6, 1, 2, 3, 5, 8, 12, 20, 30]
+RADAR_C = ['#7fd4ff', '#38a8ff', '#1f6fff', '#21c45d', '#a3e635', '#facc15', '#fb923c', '#ef4444', '#be123c', '#a21caf']
+SNOWR_C = ['#e0f2fe', '#c7d2fe', '#a5b4fc', '#c084fc', '#e879f9', '#f0abfc', '#fbcfe8', '#ffffff', '#ffffff', '#ffffff']
+def radar_frame(h, rate, cloud, t2, cape):
+    fig.clf()
+    ax = fig.add_axes([0.01, 0.09, 0.98, 0.83], projection=ccrs.PlateCarree())
+    ax.set_extent(BOX, ccrs.PlateCarree())
+    ax.add_feature(cf.LAND.with_scale('50m'), facecolor='#1c2533'); ax.add_feature(cf.OCEAN.with_scale('50m'), facecolor='#0c1422')
+    if cloud is not None:
+        ax.imshow(np.dstack([np.ones_like(cloud), np.ones_like(cloud), np.ones_like(cloud), np.clip(cloud / 100, 0, 1) * 0.55]), origin='lower', extent=[lon.min(), lon.max(), lat.min(), lat.max()], transform=ccrs.PlateCarree(), interpolation='bilinear')
+    snow = t2 < 1
+    nm = BoundaryNorm(RADAR_L, len(RADAR_C))
+    ax.pcolormesh(lon, lat, np.ma.masked_where((rate < RADAR_L[0]) | snow, rate), cmap=ListedColormap(RADAR_C), norm=nm, shading='auto', transform=ccrs.PlateCarree())
+    ax.pcolormesh(lon, lat, np.ma.masked_where((rate < RADAR_L[0]) | ~snow, rate), cmap=ListedColormap(SNOWR_C), norm=nm, shading='auto', transform=ccrs.PlateCarree())
+    if cape is not None:
+        m = (cape > 400) & (rate > 0.8)
+        yy, xx = np.where(m)
+        if len(yy):
+            sel = np.arange(len(yy))[:: max(1, len(yy) // 60)]
+            ax.scatter(lon[xx[sel]], lat[yy[sel]], marker='*', s=55, color='#fde047', edgecolors='#713f12', linewidths=.5, transform=ccrs.PlateCarree(), zorder=5)
+    ax.add_feature(cf.COASTLINE.with_scale('50m'), linewidth=.7, edgecolor='#94a3b8')
+    ax.add_feature(cf.BORDERS.with_scale('50m'), linewidth=.9, edgecolor='#cbd5e1')
+    ax.add_feature(cf.NaturalEarthFeature('cultural', 'admin_1_states_provinces_lines', '10m', facecolor='none'), linewidth=.35, edgecolor='#64748b')
+    for n, la, lo in CAP:
+        ax.plot(lo, la, 'o', ms=2.4, color='#e2e8f0', transform=ccrs.PlateCarree())
+        ax.text(lo + .12, la + .1, fa(n), fontsize=7.5, color='#e2e8f0', transform=ccrs.PlateCarree())
+    valid = RUN + dt.timedelta(hours=h)
+    fig.patch.set_facecolor('#0b1220')
+    fig.text(0.985, 0.955, fa('V2Fall · رادار پیش‌بینی (ابر، باران، برف، رعد و برق)'), ha='right', fontsize=13, weight='bold', color='#f1f5f9')
+    fig.text(0.985, 0.925, fa('شدت بارش ۳ ساعته (میلی‌متر در ساعت) · آبی تا قرمز باران، بنفش و سفید برف · ⚡ احتمال رعد و برق'), ha='right', fontsize=8.5, color='#94a3b8')
+    fig.text(0.015, 0.955, f'Init {RUN:%HZ %d %b %Y}  ·  Hour {h}', ha='left', fontsize=10, color='#e2e8f0')
+    fig.text(0.015, 0.925, f'Valid {valid:%HZ %a %d %b}  ·  Tehran {valid + dt.timedelta(hours=3.5):%H:%M}', ha='left', fontsize=9, color='#94a3b8')
+    cax = fig.add_axes([0.06, 0.045, 0.88, 0.02]); cb = fig.colorbar(plt.cm.ScalarMappable(norm=nm, cmap=ListedColormap(RADAR_C)), cax=cax, orientation='horizontal'); cb.ax.tick_params(labelsize=7, colors='#cbd5e1')
+    fig.text(0.5, 0.008, fa('Arvan Weather · مدل اختصاصی V2Fall'), ha='center', fontsize=8, color='#94a3b8')
+    fig.savefig('/tmp/f.png', dpi=100, facecolor=fig.get_facecolor())
+    from PIL import Image
+    Image.open('/tmp/f.png').convert('RGB').save(os.path.join(OUT, f'radar_{h:03d}.jpg'), 'JPEG', quality=80, optimize=True, progressive=True)
+    fig.patch.set_facecolor('white')
+
 steps = [int(s / np.timedelta64(1, 'h')) for s in TP.step.values]
-tp0 = None; prev_tp = None
-for i, h in enumerate(STEPS):
-    if h not in steps: continue
+tp0 = None; prev_tp = None; TPH = {}; RADAR = []
+for h in steps:
     k = steps.index(h)
+    if h <= 72:
+        tpx = TP.isel(step=k).values * 1000; TPH[h] = tpx
+        rate = np.clip(tpx - TPH.get(h - 3, tpx), 0, None) / 3
+        cc = np.clip(CC.isel(step=k).values * (100 if float(CC.isel(step=k).max()) <= 1.01 else 1), 0, 100) if CC is not None else None
+        cp = None
+        if CAPE is not None:
+            try: cp = CAPE.isel(step=min(k, len(CAPE.step) - 1)).values
+            except Exception: cp = None
+        if h > 0:
+            radar_frame(h, rate, cc, T2.isel(step=k).values - 273.15, cp); RADAR.append(h)
+    if h % 6 or h not in STEPS: continue
+    i = STEPS.index(h)
     tp = TP.isel(step=k).values * 1000  # m → mm, accumulated from the start
     t2 = T2.isel(step=k).values - 273.15 - BIAS * math.exp(-h / 240)  # the learned bias fades with lead time
     # snow 10:1 from each 6 h of rain that fell cold (all below 0.5 °C, half up to 2 °C)
@@ -190,11 +243,11 @@ for i, h in enumerate(STEPS):
     if CC is not None: frame('cloud', i, np.clip(CC.isel(step=k).values * (100 if float(CC.isel(step=k).max()) <= 1.01 else 1), 0, 100))
     if CAPE is not None:
         try:
-            cp = CAPE.sel(step=CAPE.step.values[min(k, len(CAPE.step) - 1)]).values
+            cp = CAPE.isel(step=min(k, len(CAPE.step) - 1)).values
             frame('storm', i, np.where(rain6 > 0.5, cp, 0))
         except Exception as e: print('storm frame', e)
     print('hour', h, 'done', flush=True)
-json.dump({'model': 'V2Fall', 'ext': 'jpg', 'run': RUN.strftime('%Y-%m-%dT%HZ'), 'steps': [h for h in STEPS if h in steps], 'kinds': ['rain', 'snow', 'rain6', 'temp', 'cloud', 'storm', 'wind'],
+json.dump({'model': 'V2Fall', 'ext': 'jpg', 'run': RUN.strftime('%Y-%m-%dT%HZ'), 'steps': [h for h in STEPS if h in steps], 'radar_steps': RADAR, 'kinds': ['radar', 'rain', 'snow', 'rain6', 'temp', 'cloud', 'storm', 'wind'],
            'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'inputs': ['ECMWF IFS 0.25°', 'ECMWF AIFS'] if AI else ['ECMWF IFS 0.25°']},
           open(os.path.join(OUT, 'index.json'), 'w'))
 print('maps:', len(glob.glob(os.path.join(OUT, '*.jpg'))))

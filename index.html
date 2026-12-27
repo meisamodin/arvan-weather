@@ -4327,23 +4327,23 @@ async function openGrid(){let el=document.getElementById('v2fGridX');if(el)el.re
  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));document.getElementById('gX').onclick=()=>el.close();
  let I=null;try{const r=await fetch(GURL+'index.json',{cache:'no-cache'});if(r.ok)I=await r.json()}catch(e){}
  if(!I){document.getElementById('gN').textContent=T('نقشه‌ها هنوز ساخته نشده‌اند؛ هر روز دو بار ساخته می‌شوند.','The maps are not made yet; they are made twice a day.');return}
- const KN={rain:'🌧️ '+T('مجموع بارش','Total rain'),snow:'❄️ '+T('مجموع برف','Total snow'),rain6:'☔ '+T('بارش ۶ ساعته','6-hour rain'),temp:'🌡️ '+T('دما و فشار','Temp & pressure'),cloud:'☁️ '+T('ابر','Clouds'),storm:'⛈️ '+T('رعد و برق','Thunderstorms'),wind:'💨 '+T('باد','Wind')};
+ const KN={radar:'📡 '+T('رادار پیش‌بینی','Forecast radar'),rain:'🌧️ '+T('مجموع بارش','Total rain'),snow:'❄️ '+T('مجموع برف','Total snow'),rain6:'☔ '+T('بارش ۶ ساعته','6-hour rain'),temp:'🌡️ '+T('دما و فشار','Temp & pressure'),cloud:'☁️ '+T('ابر','Clouds'),storm:'⛈️ '+T('رعد و برق','Thunderstorms'),wind:'💨 '+T('باد','Wind')};
  document.getElementById('gK').innerHTML=(I.kinds||['rain','snow','temp','wind']).map((q,j)=>`<button data-k="${q}" class="${j?'':'on'}" style="flex:none">${KN[q]||q}</button>`).join('');
- let k=(I.kinds||['rain'])[0],i=0;const R=document.getElementById('gR'),img=document.getElementById('gImg');R.max=I.steps.length-1;
+ let k=(I.kinds||['rain'])[0],i=0;const R=document.getElementById('gR'),img=document.getElementById('gImg');const ST=()=>k==='radar'&&I.radar_steps&&I.radar_steps.length?I.radar_steps:I.steps;R.max=ST().length-1;
  /* the live clock (Tehran) and «now»: the frame of this hour */
  const t0=Date.parse(I.run.replace(/T(\d\d)Z$/,'T$1:00:00Z'));const clk=()=>{const e=document.getElementById('gClock');if(!e)return clearInterval(el._c);e.textContent='🕒 '+new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZone:'Asia/Tehran'}).format(new Date())};clk();el._c=setInterval(clk,1000);
- const nowI=()=>{const h=(Date.now()-t0)/36e5;let b=0;I.steps.forEach((st,j)=>{if(Math.abs(st-h)<Math.abs(I.steps[b]-h))b=j});return b};
+ const nowI=()=>{const h=(Date.now()-t0)/36e5;let b=0;ST().forEach((st,j)=>{if(Math.abs(st-h)<Math.abs(ST()[b]-h))b=j});return b};
  document.getElementById('gNow').onclick=()=>{i=nowI();R.value=i;show()};
  /* 3D: the map tilts back like a table (light: one transform on one picture) */
  let d3=false;document.getElementById('g3d').onclick=e=>{d3=!d3;e.currentTarget.classList.toggle('on',d3);img.style.transform=d3?'rotateX(38deg) scale(.92) translateY(-4%)':'none';img.style.boxShadow=d3?'0 40px 60px -20px rgba(0,0,0,.8)':'none'};
- const EXT=I.ext||'webp',url=()=>GURL+`${k}_${String(I.steps[i]).padStart(3,'0')}.${EXT}?r=${encodeURIComponent(I.run)}`;
- const show=()=>{img.src=url();const h=I.steps[i];const v=new Date(Date.parse(I.run.replace('Z',':00Z').replace(/T(\d\d):00:00Z$/,'T$1:00:00Z'))+h*36e5);document.getElementById('gH').textContent=`+${fa(h)}h`;
+ const EXT=I.ext||'webp',url=()=>GURL+`${k}_${String(ST()[i]).padStart(3,'0')}.${EXT}?r=${encodeURIComponent(I.run)}`;
+ const show=()=>{img.src=url();const h=ST()[i];const v=new Date(Date.parse(I.run.replace('Z',':00Z').replace(/T(\d\d):00:00Z$/,'T$1:00:00Z'))+h*36e5);document.getElementById('gH').textContent=`+${fa(h)}h`;
   document.getElementById('gN').textContent=`${T('اجرای','Run')} ${I.run} · ${isNaN(v)?'':new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}).format(v)} · ${(I.inputs||[]).join(' + ')}`;
-  /* the next picture loads ahead, so playing is smooth */const n=new Image();n.src=GURL+`${k}_${String(I.steps[Math.min(I.steps.length-1,i+1)]).padStart(3,'0')}.${EXT}?r=${encodeURIComponent(I.run)}`};
+  /* the next picture loads ahead, so playing is smooth */const n=new Image();n.src=GURL+`${k}_${String(ST()[Math.min(ST().length-1,i+1)]).padStart(3,'0')}.${EXT}?r=${encodeURIComponent(I.run)}`};
  R.oninput=()=>{i=+R.value;show()};
- document.getElementById('gK').onclick=e=>{const b=e.target.closest('button');if(!b)return;k=b.dataset.k;[...e.currentTarget.children].forEach(q=>q.classList.toggle('on',q===b));show()};
- document.getElementById('gPlay').onclick=e=>{if(el._t){clearInterval(el._t);el._t=0;e.target.textContent='▶️';return}e.target.textContent='⏸';el._t=setInterval(()=>{i=(i+1)%I.steps.length;R.value=i;show()},650)};
- document.getElementById('gDl').onclick=async()=>{try{const b=await (await fetch(url())).blob();const f=new File([b],`v2fall-${k}-${I.steps[i]}h.${EXT}`,{type:b.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'V2Fall'});return}
+ document.getElementById('gK').onclick=e=>{const b=e.target.closest('button');if(!b)return;const was=ST()[i];k=b.dataset.k;[...e.currentTarget.children].forEach(q=>q.classList.toggle('on',q===b));R.max=ST().length-1;i=ST().reduce((a,st,j)=>Math.abs(st-was)<Math.abs(ST()[a]-was)?j:a,0);R.value=i;show()};
+ document.getElementById('gPlay').onclick=e=>{if(el._t){clearInterval(el._t);el._t=0;e.target.textContent='▶️';return}e.target.textContent='⏸';el._t=setInterval(()=>{i=(i+1)%ST().length;R.value=i;show()},650)};
+ document.getElementById('gDl').onclick=async()=>{try{const b=await (await fetch(url())).blob();const f=new File([b],`v2fall-${k}-${ST()[i]}h.${EXT}`,{type:b.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'V2Fall'});return}
    if(typeof APP!=='undefined'&&APP&&APP.saveFile){const r=new FileReader();r.onload=()=>{try{APP.saveFile(f.name,f.type,String(r.result).split(',')[1])}catch(e){}};r.readAsDataURL(b);return}
    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}catch(e){toast(T('دانلود نشد','Download failed'))}};
  i=nowI();R.value=i;show()}
