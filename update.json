@@ -1,12 +1,12 @@
 {
- "versionCode": 1035,
- "versionName": "1.50.1",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1035/ArvanWeather.apk",
+ "versionCode": 1036,
+ "versionName": "1.51.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1036/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.50.1: lock the page behind open sheets, real top-bar backdrop, floating buttons step aside on scroll, bigger tap areas",
+ "notes": "1.51: lighter map grid (fixed lattice, only the layer's variable) and a backup road to Open-Meteo through the edge",
  "force": false,
- "size": 2541181
+ "size": 2542289
 }
