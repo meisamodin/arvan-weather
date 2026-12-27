@@ -1,12 +1,12 @@
 {
- "versionCode": 1074,
+ "versionCode": 1075,
  "versionName": "1.61.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1074/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1075/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.61: share, story card, full screen and radar folded behind one «Share & tools» button on the home hero",
+ "notes": "1.61: the calmer home applies to every theme and sky (light, dark, black, dynamic, classic hero without a scene); the big weather icon of the classic hero gives way to the one by the condition; wind unit set small beside its number",
  "force": false,
- "size": 2720015
+ "size": 2720031
 }
