@@ -850,6 +850,29 @@ public class MainActivity extends Activity {
             }
         }
 
+        // the weather wallpaper (made by the page as a JPEG): 1 = home screen, 2 = lock screen, 3 = both
+        @JavascriptInterface
+        public boolean setWallpaper(String b64, int which) {
+            try {
+                byte[] b = Base64.decode(b64, Base64.DEFAULT);
+                android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length);
+                if (bm == null) return false;
+                android.app.WallpaperManager wm = android.app.WallpaperManager.getInstance(MainActivity.this);
+                int f = (which == 1 ? android.app.WallpaperManager.FLAG_SYSTEM : 0) | (which == 2 ? android.app.WallpaperManager.FLAG_LOCK : 0);
+                if (which != 1 && which != 2) f = android.app.WallpaperManager.FLAG_SYSTEM | android.app.WallpaperManager.FLAG_LOCK;
+                wm.setBitmap(bm, null, true, f);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        // read a short text aloud with the phone's own voice (the morning summary, «read aloud» buttons)
+        @JavascriptInterface
+        public void speak(String text, boolean en) {
+            ui.post(() -> WxVoice.say(MainActivity.this, text, en));
+        }
+
         @JavascriptInterface
         public void saveFile(String name, String mime, String b64) {
             try {

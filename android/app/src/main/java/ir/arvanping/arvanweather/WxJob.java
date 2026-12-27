@@ -310,6 +310,12 @@ public class WxJob {
                                 + (dl.getJSONArray("precipitation_sum").optDouble(1, 0) >= 1 ? "\n☂️ فردا چتر همراهت باشه" : ""));
                 return;
             }
+            if (morning && o.optBoolean("voice", false)) {
+                String say = (EN ? "Good morning. Today in " + name + ": " : "صبح بخیر. هوای امروز " + name + ": ") + txt(dl.getJSONArray("weather_code").optInt(0))
+                        + (EN ? ", high " : "، بیشینه ") + w.getString("hi") + (EN ? ", low " : "، کمینه ") + w.getString("lo")
+                        + (w.getInt("pp") >= 40 ? (EN ? ". Take an umbrella." : ". چتر یادت نره.") : ".");
+                WxVoice.say(c, say.replace("°", EN ? " degrees" : " درجه"), EN);
+            }
             if (morning) {
                 notify(c, 701, "☀️ هوای امروز" + where,
                         txt(dl.getJSONArray("weather_code").optInt(0)) + " · کمینه " + w.getString("lo") + " · بیشینه " + w.getString("hi")
