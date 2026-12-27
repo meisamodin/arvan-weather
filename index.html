@@ -645,7 +645,7 @@ function renderLoading(){$('#t-now').innerHTML='<div class="card"><div class="sk
 function renderHeader(){
   const c=city(); $('#cityName').textContent=(c.gps?'📍 ':'')+c.name;
   const today=D?D.current.time:new Date().toISOString();
-  $('#cityDate').textContent=fmtJ(today,{weekday:'long'})+' '+fmtJ(today,{day:'numeric',month:'long'})+' '+fmtJ(today,{year:'numeric'}).replace(/[^۰-۹0-9]/g,'')+(D?' · '+hhmm(D.current.time):'');
+  $('#cityDate').textContent=fmtJ(today,{weekday:'long'})+' '+fmtJ(today,{day:'numeric',month:'long'})+' '+fmtJ(today,{year:'numeric'}).replace(/[^۰-۹0-9]/g,'')+(D?' · '+(()=>{try{return new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:D.timezone||undefined}).format(new Date())}catch(e){return hhmm(D.current.time)}})():'');
 }
 function renderAll(){if(!D)return;renderHeader();setBG(D.current.weather_code,D.current.is_day);renderNow();renderFc();renderAq();if(mapInit)mapCenterCity(false);if(curTab==='md')renderModels();if(curTab==='map')updMapInfo()}
 const i0=()=>{const k=D.current.time.slice(0,13);const i=D.hourly.time.findIndex(t=>t.slice(0,13)===k);return i<0?0:i};
@@ -4129,9 +4129,15 @@ go=function(t){
 #navFade{position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom));z-index:29;pointer-events:none;background:linear-gradient(to bottom,rgba(6,11,26,0),rgba(6,11,26,.86) 55%,rgba(6,11,26,.96))}
 nav{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lowend nav .in{background:linear-gradient(165deg,rgb(30,44,72),rgb(12,20,38))!important}
+
+/* the dashboard's last row is centred (no hole on wide screens); the time beside the city is the city's real clock */
+.gz{display:flex!important;flex-wrap:wrap;justify-content:center}.gz>*{flex:0 0 calc((100% - 20px)/3);min-width:0;box-sizing:border-box}
+@media(min-width:520px){.gz>*{flex-basis:calc((100% - 30px)/4)}}
+@media(min-width:700px){header{border-radius:0 0 26px 26px}#jump{border-radius:0 0 20px 20px}}
 </style>
 <script id="x24">
 document.addEventListener('DOMContentLoaded',()=>{if(!document.getElementById('navFade')){const d=document.createElement('div');d.id='navFade';document.body.appendChild(d)}});
+setInterval(()=>{try{const e=document.getElementById('cityDate');if(e&&typeof D!=='undefined'&&D&&/ · /.test(e.textContent))e.textContent=e.textContent.replace(/ · [^·]*$/,' · '+new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:D.timezone||undefined}).format(new Date()))}catch(e){}},30e3);
 if(document.readyState!=='loading'&&!document.getElementById('navFade')){const d=document.createElement('div');d.id='navFade';document.body.appendChild(d)}
 </script>
 </body>
