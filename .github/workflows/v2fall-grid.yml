@@ -1,0 +1,27 @@
+name: V2Fall maps
+# Twice a day, when ECMWF's 00 and 12 UTC open data is out: V2Fall maps over Iran every 6 hours to 360 hours
+# (v2fall/grid.py) — total rain, total snow (10:1), temperature + pressure, wind — on the orphan branch «v2fall-maps».
+on:
+  schedule:
+    - cron: '40 8,20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: v2fall-grid, cancel-in-progress: false }
+jobs:
+  maps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ~/.local/share/cartopy, key: cartopy-ne-v1 }
+      - name: Tools
+        run: pip install -q --break-system-packages ecmwf-opendata cfgrib eccodes xarray numpy matplotlib cartopy arabic-reshaper python-bidi pillow 2>&1 | tail -2
+      - name: Maps
+        run: python3 v2fall/grid.py ~/maps
+      - name: Publish
+        run: |
+          cd ~/maps && git init -q -b v2fall-maps && git add -A && git -c user.name=odin -c user.email=odin@users.noreply.github.com commit -qm "V2Fall maps $(jq -r .run index.json)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" v2fall-maps
+          du -sh . ; ls | wc -l

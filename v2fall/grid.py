@@ -1,0 +1,186 @@
+"""V2Fall maps: Arvan Weather's own model drawn over Iran, every 6 hours out to 360 hours.
+
+Inputs: ECMWF's free open data (IFS 0.25°, the physics model, and AIFS, its AI model), the run just published.
+The two are mixed with the V2Fall weights learned from Iran's stations (weights.json, branch v2fall-model), and the
+temperature gets the stations' learned bias spread over the map. Out: WebP pictures (total rain, total snow at 10:1,
+temperature with sea-level pressure lines, wind) + index.json, for the app's viewer and the bot's /v2map.
+usage: python grid.py <out dir>
+"""
+import os, sys, json, math, glob, datetime as dt, urllib.request
+import numpy as np, xarray as xr
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib import font_manager
+from matplotlib.colors import ListedColormap, BoundaryNorm
+import cartopy.crs as ccrs, cartopy.feature as cf
+import arabic_reshaper
+from bidi.algorithm import get_display
+from ecmwf.opendata import Client
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'maps'
+os.makedirs(OUT, exist_ok=True)
+STEPS = list(range(0, 361, 6))
+BOX = (38, 66, 22.5, 42)  # lon0 lon1 lat0 lat1
+fa = lambda s: get_display(arabic_reshaper.reshape(s))
+FD = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
+
+# font
+FONT = '/tmp/Vazirmatn.ttf'
+if not os.path.exists(FONT):
+    urllib.request.urlretrieve('https://github.com/rastikerdar/vazirmatn/raw/master/fonts/ttf/Vazirmatn-Medium.ttf', FONT)
+font_manager.fontManager.addfont(FONT)
+plt.rcParams['font.family'] = font_manager.FontProperties(fname=FONT).get_name()
+
+# ---- data ----
+def get(model):
+    c = Client(source='ecmwf', model=model)
+    params = ['tp', '2t', '10u', '10v', 'msl']
+    f = f'/tmp/{model}.grib2'
+    r = c.retrieve(type='fc', step=STEPS, param=params, target=f)
+    print(model, 'run', r.datetime)
+    out = {}
+    for p, key in [('tp', 'tp'), ('2t', 't2m'), ('10u', 'u10'), ('10v', 'v10'), ('msl', 'msl')]:
+        try:
+            ds = xr.open_dataset(f, engine='cfgrib', backend_kwargs={'filter_by_keys': {'shortName': p}, 'indexpath': ''})
+            v = ds[list(ds.data_vars)[0]]
+            lon = v['longitude'].values; lon = np.where(lon > 180, lon - 360, lon)
+            v = v.assign_coords(longitude=lon).sortby('longitude').sortby('latitude')
+            v = v.sel(longitude=slice(BOX[0] - 1, BOX[1] + 1), latitude=slice(BOX[2] - 1, BOX[3] + 1))
+            out[key] = v
+        except Exception as e:
+            print(model, p, 'missing:', e)
+    return r.datetime, out
+
+run_ifs, IFS = get('ifs')
+try:
+    run_ai, AI = get('aifs-single')
+    if run_ai != run_ifs: print('AIFS run differs', run_ai, run_ifs)
+except Exception as e:
+    print('AIFS unavailable:', e); AI = {}
+
+# ---- V2Fall weights ----
+W = {}
+try:
+    W = json.load(urllib.request.urlopen('https://raw.githubusercontent.com/meisamodin/arvan-weather/v2fall-model/weights.json', timeout=60))
+except Exception as e:
+    print('weights unavailable:', e)
+def wpair(var):
+    g = (W.get('global') or {}).get(var) or {}
+    M = W.get('models') or []
+    try:
+        a = g['w'][M.index('ecmwf_ifs025')]; b = g['w'][M.index('ecmwf_aifs025_single')]
+        return a / (a + b), b / (a + b)
+    except Exception:
+        return 0.6, 0.4
+def mix(key, var):
+    a = IFS.get(key)
+    if a is None: return None
+    b = AI.get(key)
+    if b is None: return a
+    wa, wb = wpair(var)
+    b = b.interp(latitude=a.latitude, longitude=a.longitude)
+    steps = sorted(set(a.step.values) & set(b.step.values))
+    return wa * a.sel(step=steps) + wb * b.sel(step=steps)
+
+TP = mix('tp', 'p'); T2 = mix('t2m', 't'); U = mix('u10', 'w'); V = mix('v10', 'w'); P = mix('msl', 't')
+lat = T2.latitude.values; lon = T2.longitude.values
+LON, LAT = np.meshgrid(lon, lat)
+
+# the stations' learned temperature bias, spread over the map (inverse distance), subtracted
+BIAS = np.zeros_like(LON)
+try:
+    # each station: the weighted mean bias of the mix
+    st = []
+    for s in W.get('stations', []):
+        t = s.get('t');
+        if not t or not t.get('b'): continue
+        ww = np.array(t['w']); bb = np.array([np.mean(b) for b in t['b']])
+        st.append((s['lat'], s['lon'], float((ww * bb).sum() / max(ww.sum(), 1e-9))))
+    if st:
+        num = np.zeros_like(LON); den = np.zeros_like(LON)
+        for la, lo, b in st:
+            d2 = (LAT - la) ** 2 + ((LON - lo) * np.cos(np.radians(la))) ** 2
+            w = 1 / np.maximum(d2, 0.05) ** 1.5; num += w * b; den += w
+        BIAS = np.clip(num / den, -4, 4) * np.exp(-np.min([(LAT - la) ** 2 + (LON - lo) ** 2 for la, lo, _ in st], axis=0) / 8)
+        print('bias field from', len(st), 'places, range', round(float(BIAS.min()), 2), round(float(BIAS.max()), 2))
+except Exception as e:
+    print('bias failed:', e)
+
+# ---- drawing ----
+def cmap(levels, colors):
+    return ListedColormap(colors), BoundaryNorm(levels, len(colors))
+RAIN_L = [0.2, 1, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500]
+RAIN_C = ['#d9d9d9', '#a6a6a6', '#7fdc7f', '#3cbe3c', '#1e9632', '#0f7828', '#78c8ff', '#3c96ff', '#1e64e6', '#0a3cb4', '#fff03c', '#ffc81e', '#ff9614', '#ff5a0a', '#e61e0a', '#b40a0a', '#8c0050', '#b4148c', '#dc3cbe', '#f078dc', '#ffb4f0']
+SNOW_L = [0.2, 0.5, 1, 2.5, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150]
+SNOW_C = ['#e6e6e6', '#b4b4b4', '#bee6ff', '#8cc8ff', '#5aa0ff', '#2864f0', '#1e3cc8', '#5a1ea0', '#8c14b4', '#be14c8', '#e628c8', '#ff50c8', '#ff8cdc', '#ffbee6', '#ffdcf0', '#ffffff']
+TEMP_L = list(range(-30, 47, 3))
+TEMP_C = plt.get_cmap('turbo')(np.linspace(0.02, 0.98, len(TEMP_L) - 1))
+WIND_L = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120]
+WIND_C = ['#1e293b', '#2c5f8a', '#2a9d8f', '#8ac926', '#ffca3a', '#ff924c', '#ff595e', '#d62828', '#9d0208', '#6a040f', '#370617']
+
+CAP = [('تهران', 35.69, 51.39), ('مشهد', 36.30, 59.60), ('اصفهان', 32.65, 51.67), ('شیراز', 29.59, 52.58), ('تبریز', 38.08, 46.29), ('اهواز', 31.32, 48.67),
+       ('کرمانشاه', 34.31, 47.07), ('رشت', 37.28, 49.58), ('ارومیه', 37.55, 45.07), ('زاهدان', 29.50, 60.86), ('کرمان', 30.28, 57.08), ('یزد', 31.90, 54.37),
+       ('بندرعباس', 27.18, 56.27), ('ساری', 36.56, 53.06), ('سنندج', 35.31, 47.00), ('همدان', 34.80, 48.51), ('بوشهر', 28.92, 50.84), ('خرم‌آباد', 33.49, 48.35),
+       ('اردبیل', 38.25, 48.29), ('زنجان', 36.67, 48.48), ('بیرجند', 32.87, 59.22), ('گرگان', 36.84, 54.44), ('یاسوج', 30.67, 51.59), ('ایلام', 33.64, 46.42), ('بجنورد', 37.47, 57.33)]
+RUN = run_ifs
+fig = plt.figure(figsize=(9.6, 8.0), dpi=100)
+def frame(kind, i, data, extra=None):
+    fig.clf()
+    ax = fig.add_axes([0.01, 0.09, 0.98, 0.83], projection=ccrs.PlateCarree())
+    ax.set_extent(BOX, ccrs.PlateCarree())
+    ax.add_feature(cf.LAND.with_scale('50m'), facecolor='#f4f4f2'); ax.add_feature(cf.OCEAN.with_scale('50m'), facecolor='#dfe9f2')
+    if kind == 'rain': cm, nm = cmap(RAIN_L, RAIN_C); title, unit = 'مجموع بارش', 'میلی‌متر'
+    elif kind == 'snow': cm, nm = cmap(SNOW_L, SNOW_C); title, unit = 'مجموع برف (نسبت ۱۰ به ۱)', 'سانتی‌متر'
+    elif kind == 'temp': cm, nm = ListedColormap(TEMP_C), BoundaryNorm(TEMP_L, len(TEMP_C)); title, unit = 'دمای ۲ متری و فشار سطح دریا', '°C'
+    else: cm, nm = cmap(WIND_L, WIND_C); title, unit = 'سرعت باد ۱۰ متری', 'کیلومتر بر ساعت'
+    d = np.ma.masked_less(data, RAIN_L[0] if kind in ('rain', 'snow') else -999)
+    ax.pcolormesh(lon, lat, d, cmap=cm, norm=nm, shading='auto', transform=ccrs.PlateCarree(), alpha=.92)
+    if extra is not None:
+        cs = ax.contour(lon, lat, extra, levels=range(960, 1060, 4), colors='#111', linewidths=.7, transform=ccrs.PlateCarree())
+        ax.clabel(cs, fmt='%d', fontsize=7)
+    ax.add_feature(cf.COASTLINE.with_scale('50m'), linewidth=.7, edgecolor='#333')
+    ax.add_feature(cf.BORDERS.with_scale('50m'), linewidth=.9, edgecolor='#222')
+    ax.add_feature(cf.NaturalEarthFeature('cultural', 'admin_1_states_provinces_lines', '10m', facecolor='none'), linewidth=.35, edgecolor='#555')
+    for n, la, lo in CAP:
+        ax.plot(lo, la, 'o', ms=2.4, color='#111', transform=ccrs.PlateCarree())
+        ax.text(lo + .12, la + .1, fa(n), fontsize=7.5, color='#111', transform=ccrs.PlateCarree())
+    if kind in ('rain', 'snow'):
+        mx = float(np.nanmax(data)); j = np.unravel_index(np.nanargmax(np.where((LON > 44) & (LON < 63.5) & (LAT > 25) & (LAT < 39.8), data, -1)), data.shape)
+        ax.text(LON[j], LAT[j], f'{data[j]:.0f}', fontsize=8, weight='bold', color='#000', transform=ccrs.PlateCarree())
+    valid = RUN + dt.timedelta(hours=STEPS[i])
+    fig.text(0.985, 0.955, fa(f'V2Fall · {title} ({unit})'), ha='right', fontsize=13, weight='bold')
+    fig.text(0.985, 0.925, fa('ترکیب یادگرفته‌شده‌ی ECMWF و هوش مصنوعی ECMWF با تصحیح ایستگاه‌های ایران'), ha='right', fontsize=8.5, color='#444')
+    fig.text(0.015, 0.955, f'Init {RUN:%HZ %d %b %Y}  ·  Hour {STEPS[i]}', ha='left', fontsize=10)
+    fig.text(0.015, 0.925, f'Valid {valid:%HZ %a %d %b %Y}  ·  Tehran {valid + dt.timedelta(hours=3.5):%H:%M}', ha='left', fontsize=9, color='#444')
+    cax = fig.add_axes([0.06, 0.045, 0.88, 0.02])
+    cb = fig.colorbar(plt.cm.ScalarMappable(norm=nm, cmap=cm), cax=cax, orientation='horizontal')
+    cb.ax.tick_params(labelsize=7)
+    fig.text(0.5, 0.008, fa('Arvan Weather · مدل اختصاصی V2Fall'), ha='center', fontsize=8, color='#666')
+    p = os.path.join(OUT, f'{kind}_{STEPS[i]:03d}.webp')
+    fig.savefig('/tmp/f.png', dpi=100)
+    from PIL import Image
+    Image.open('/tmp/f.png').convert('RGB').save(p, 'WEBP', quality=72, method=4)
+
+steps = [int(s / np.timedelta64(1, 'h')) for s in TP.step.values]
+tp0 = None
+for i, h in enumerate(STEPS):
+    if h not in steps: continue
+    k = steps.index(h)
+    tp = TP.isel(step=k).values * 1000  # m → mm, accumulated from the start
+    t2 = T2.isel(step=k).values - 273.15 - BIAS * math.exp(-h / 240)  # the learned bias fades with lead time
+    # snow 10:1 from each 6 h of rain that fell cold (all below 0.5 °C, half up to 2 °C)
+    if tp0 is None: snow = np.zeros_like(tp); last = tp.copy()
+    else:
+        inc = np.clip(tp - last, 0, None); frac = np.clip((2 - t2) / 1.5, 0, 1); snow = snow + inc * frac; last = tp.copy()
+    tp0 = tp
+    frame('rain', i, tp)
+    frame('snow', i, snow)
+    frame('temp', i, t2, P.isel(step=k).values / 100 if P is not None else None)
+    ws = np.hypot(U.isel(step=k).values, V.isel(step=k).values) * 3.6
+    frame('wind', i, ws)
+    print('hour', h, 'done', flush=True)
+json.dump({'model': 'V2Fall', 'run': RUN.strftime('%Y-%m-%dT%HZ'), 'steps': [h for h in STEPS if h in steps], 'kinds': ['rain', 'snow', 'temp', 'wind'],
+           'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'inputs': ['ECMWF IFS 0.25°', 'ECMWF AIFS'] if AI else ['ECMWF IFS 0.25°']},
+          open(os.path.join(OUT, 'index.json'), 'w'))
+print('maps:', len(glob.glob(os.path.join(OUT, '*.webp'))))
