@@ -1,12 +1,12 @@
 {
- "versionCode": 1040,
- "versionName": "1.54.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1040/ArvanWeather.apk",
+ "versionCode": 1041,
+ "versionName": "1.55.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1041/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "store build: the developer (Meisam Rostami, email) in About, as the stores ask",
+ "notes": "1.55: widgets redone (previews, sky colours, refresh, humidity/wind, new clock + Jalali date widget), one clean tab bar, clearer rain summary, smoother WebView scrolling",
  "force": false,
- "size": 2545141
+ "size": 2562129
 }
