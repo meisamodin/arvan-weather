@@ -1,12 +1,12 @@
 {
- "versionCode": 1034,
- "versionName": "1.50.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1034/ArvanWeather.apk",
+ "versionCode": 1035,
+ "versionName": "1.50.1",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1035/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.50: live landscape hero (sun/moon on its real arc, clouds/rain/snow/fog/dust, 5 grounds + classic)",
+ "notes": "1.50.1: lock the page behind open sheets, real top-bar backdrop, floating buttons step aside on scroll, bigger tap areas",
  "force": false,
- "size": 2540193
+ "size": 2541181
 }
