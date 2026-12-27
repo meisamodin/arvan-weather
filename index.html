@@ -3640,7 +3640,9 @@ function warns(){if(!D||!D.hourly)return[];const h=D.hourly,s=Math.max(0,h.time.
   const q=AQ&&AQ.current&&AQ.current.us_aqi;add(q>300?3:q>200?3:q>150?2:0,'😷','هوای ناسالم','Unhealthy air',`شاخص آلودگی ${fa(Math.round(q||0))}؛ فعالیت بیرون را کم کن.`,`AQI ${Math.round(q||0)}; limit time outside.`)}catch(e){}
  return W.sort((a,b)=>b.l-a.l)}
 window.awWarns=warns;
-function show(){const t=$('#t-now');if(!t)return;let box=t.querySelector(':scope>.wbx');const W=warns();if(!W.length){if(box)box.remove();return}
+// 28 Dec (tester): the same warning twice — the older alert cards (alerts()) already say it; only what they don't goes here
+const SAME={'⛈️':'th','💨':'wd','🌡️':'ht','❄️':'fr','🌨️':'sn','🌊':'rn','🌪️':'du','😷':'aq'};
+function show(){const t=$('#t-now');if(!t)return;let box=t.querySelector(':scope>.wbx');let have=[];try{have=(typeof alerts==='function'?alerts():[]).map(a=>String(a.key).replace(/\d+$/,''))}catch(e){}const W=warns().filter(w=>!have.includes(SAME[w.e]));if(!W.length){if(box)box.remove();return}
  if(!box){box=document.createElement('div');box.className='wbx';const hero=t.querySelector(':scope>.hero');if(hero)hero.after(box);else t.prepend(box)}const cb=t.querySelector(':scope>.xcbar');if(cb&&cb.compareDocumentPosition(box)&Node.DOCUMENT_POSITION_FOLLOWING)cb.before(box);
  const html=W.map(w=>`<div class="wb" data-l="${w.l}" style="--wc:${COL[w.l]}"><span class="wi">${w.e}</span><div><b>${T(NM[w.l][0],NM[w.l][1])} · ${esc(w.t)}</b><small>${esc(w.b)}</small></div></div>`).join('');if(box.innerHTML!==html)box.innerHTML=html}
 const _rn=renderNow;renderNow=function(){_rn();try{show()}catch(e){}};try{show()}catch(e){}
@@ -4853,6 +4855,13 @@ try{build()}catch(e){}
 <style id="x32css">
 /* 1.59 (tester): long help text under cards and settings moved behind a small ⓘ, so the pages read cleanly */
 .nhid{display:none!important}
+/* alerts: one tidy line each (28 Dec) */
+.alert{padding:10px 13px!important;margin:8px 14px!important;align-items:center!important;box-shadow:none!important}
+.alert>div,.alert .am{min-width:0}
+.alert>div{min-width:0;flex:1}.alert>div>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb{box-shadow:none!important}
+.wb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 .hpop{position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(var(--sab,0px) + 14px);background:rgba(2,6,23,.3)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:0;transition:opacity .2s}
 .hpop.on{opacity:1}
 .hpop .hpc{width:100%;max-width:520px;border-radius:24px;padding:14px 18px 10px;background:var(--nm-bg,var(--card));color:var(--txt);box-shadow:0 18px 40px -12px rgba(0,0,0,.5);transform:translateY(20px);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
