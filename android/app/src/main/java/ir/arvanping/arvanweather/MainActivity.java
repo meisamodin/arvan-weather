@@ -474,10 +474,11 @@ public class MainActivity extends Activity {
         if (manual) toast("در حال بررسی نسخه‌ی جدید…");
         new Thread(() -> {
             JSONObject j = null;
+            // every mirror, the newest wins: a CDN can still hold yesterday's file for a while after a release
             for (String u : new String[]{BuildConfig.UPDATE_URL3, BuildConfig.UPDATE_URL, BuildConfig.UPDATE_URL2}) {
                 try {
-                    j = new JSONObject(httpGet(u));
-                    break;
+                    JSONObject x = new JSONObject(httpGet(u + (u.contains("?") ? "&" : "?") + "t=" + (System.currentTimeMillis() / 60000)));
+                    if (j == null || x.optInt("versionCode", 0) > j.optInt("versionCode", 0)) j = x;
                 } catch (Exception ignored) {
                 }
             }
