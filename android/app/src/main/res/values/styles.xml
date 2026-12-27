@@ -15,4 +15,19 @@
         <item name="android:textColor">#E6FFFFFF</item>
         <item name="android:textSize">12sp</item>
     </style>
+    <!-- dialogs follow the app's theme: rounded, its colours and accent (1.57) -->
+    <style name="AwDialogLight" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dlg_bg_light</item>
+        <item name="android:colorAccent">#2563EB</item>
+        <item name="android:textColorPrimary">#1B2434</item>
+        <item name="android:textColorSecondary">#4A5568</item>
+        <item name="android:backgroundDimAmount">0.35</item>
+    </style>
+    <style name="AwDialogDark" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dlg_bg_dark</item>
+        <item name="android:colorAccent">#7CB6FF</item>
+        <item name="android:textColorPrimary">#E9EEF7</item>
+        <item name="android:textColorSecondary">#B3BCCB</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+    </style>
 </resources>

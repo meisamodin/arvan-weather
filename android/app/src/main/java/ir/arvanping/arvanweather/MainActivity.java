@@ -590,7 +590,7 @@ public class MainActivity extends Activity {
 
     void showUpdateNative(final JSONObject j) {
         String notes = j.optString("notes", "");
-        AlertDialog.Builder d = new AlertDialog.Builder(this)
+        AlertDialog.Builder d = dlg()
                 .setTitle("نسخه‌ی جدید Arvan Weather (" + j.optString("versionName", "") + ")")
                 .setMessage((notes.isEmpty() ? "نسخه‌ی تازه آماده است." : notes) + "\n\nاطلاعات شما حفظ می‌شود.")
                 .setPositiveButton("به‌روزرسانی", (x, y) -> download(j.optString("apk")));
@@ -611,7 +611,7 @@ public class MainActivity extends Activity {
         pb.setMax(100);
         box.addView(tv);
         box.addView(pb);
-        final AlertDialog dlg = new AlertDialog.Builder(this).setTitle("به‌روزرسانی").setView(box).setCancelable(false).create();
+        final AlertDialog dlg = dlg().setTitle("به‌روزرسانی").setView(box).setCancelable(false).create();
         dlg.show();
         new Thread(() -> {
             File out = new File(getExternalFilesDir(null), "ArvanWeather-update.apk");
@@ -644,7 +644,7 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 ui.post(() -> {
                     dlg.dismiss();
-                    new AlertDialog.Builder(this).setTitle("خطا در دانلود")
+                    dlg().setTitle("خطا در دانلود")
                             .setMessage("دانلود کامل نشد. اتصال اینترنت را بررسی کن یا از مرورگر دانلود کن.")
                             .setPositiveButton("دانلود در مرورگر", (x, y) -> openExternal(Uri.parse(url)))
                             .setNegativeButton("بستن", null).show();
@@ -655,7 +655,7 @@ public class MainActivity extends Activity {
 
     void install(File f) {
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-            new AlertDialog.Builder(this).setTitle("یک اجازه لازم است")
+            dlg().setTitle("یک اجازه لازم است")
                     .setMessage("برای نصب نسخه‌ی جدید، در صفحه‌ی بعد گزینه‌ی «اجازه از این منبع» را برای Arvan Weather روشن کن، بعد برگرد و دوباره «به‌روزرسانی» را بزن.")
                     .setPositiveButton("باشه", (x, y) -> {
                         try {
@@ -763,6 +763,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void setBars(String status, String nav, boolean lightIcons) {
+            uiLight = lightIcons;
             ui.post(() -> {
                 try {
                     android.view.Window w = getWindow();
@@ -986,8 +987,12 @@ public class MainActivity extends Activity {
         }
     }
 
+    // the app's dialogs in its own look: light or dark as the page is (setBars tells which)
+    volatile boolean uiLight = false;
+    AlertDialog.Builder dlg() { return new AlertDialog.Builder(this, uiLight ? R.style.AwDialogLight : R.style.AwDialogDark); }
+
     void offerOpen(Uri u, String mime) {
-        new AlertDialog.Builder(this).setMessage("فایل ذخیره شد. می‌خواهی آن را بفرستی یا باز کنی؟")
+        dlg().setMessage("فایل ذخیره شد. می‌خواهی آن را بفرستی یا باز کنی؟")
                 .setPositiveButton("ارسال", (x, y) -> {
                     Intent i = new Intent(Intent.ACTION_SEND);
                     i.setType(mime);
