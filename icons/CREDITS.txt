@@ -1,0 +1,2 @@
+Weather icons: Meteocons by Bas Milius (MIT License), https://github.com/basmilius/weather-icons
+UI icons: Lucide (ISC License), https://lucide.dev
