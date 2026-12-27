@@ -1,12 +1,12 @@
 {
- "versionCode": 1052,
+ "versionCode": 1053,
  "versionName": "1.55.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1052/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1053/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "V2Fall map: pinch/wheel zoom and drag, more cities when zoomed, full day names with the Persian date; 360-hour maps as JPEG",
+ "notes": "V2Fall 360-hour maps: 6-hour rain, clouds, thunderstorms (CAPE with rain); viewer: live Tehran clock, jump to now, 3D tilt, all map kinds",
  "force": false,
- "size": 2575493
+ "size": 2576121
 }
