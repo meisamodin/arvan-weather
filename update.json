@@ -1,12 +1,12 @@
 {
- "versionCode": 1038,
- "versionName": "1.53.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1038/ArvanWeather.apk",
+ "versionCode": 1039,
+ "versionName": "1.54.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1039/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.53: speed — cached formatters, 30 fps effects, no FX rebuild on scroll-resize, off-screen cards skipped, auto light mode on weak phones, lighter wind particles",
+ "notes": "1.54: smooth tab changes with View Transitions (direction-aware slide, nav/header stay), cards fade up when shown, press feedback on nav",
  "force": false,
- "size": 2544097
+ "size": 2545025
 }
