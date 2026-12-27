@@ -1,12 +1,12 @@
 {
- "versionCode": 1026,
+ "versionCode": 1027,
  "versionName": "1.47.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1026/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1027/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "fix duplicate onBackPressed (use awBack in the existing one)",
+ "notes": "page switch never starts fully transparent",
  "force": false,
  "size": 2522209
 }
