@@ -4019,7 +4019,7 @@ function scene(){
   st+=`<g class="shoot"><line x1="0" y1="0" x2="46" y2="-14" stroke="url(#scSh)" stroke-width="1.6" stroke-linecap="round"/></g>`;o+=st}
  o+=`<path class="arc" d="M${W/2-172} ${AY} A172 ${AR} 0 0 1 ${W/2+172} ${AY}" fill="none" stroke="rgba(255,255,255,${grey?.18:.38})" stroke-dasharray="3 5"/>`;
  const orbOp=k==='over'||k==='rain'||k==='snow'?.35:k==='storm'?.15:k==='fog'?.5:1;
- o+=`<g class="orb" opacity="${orbOp}" transform="translate(${ox} ${oy})"><circle r="${up?54:40}" fill="url(#scG)"/>${up?`<circle r="21" fill="#FDB813"/>`:`<circle r="15" fill="#f4e7a1"/><circle cx="7" cy="-4" r="13" fill="${sky[0]}" opacity=".9"/>`}</g>`;
+ o+=`<g class="orb" opacity="${orbOp}" transform="translate(${ox} ${oy})"><circle r="${up?36:28}" fill="url(#scG)" opacity=".8"/>${up?`<circle r="14" fill="#FDB813"/>`:`<circle r="10" fill="#f4e7a1"/><circle cx="5" cy="-3" r="9" fill="${sky[0]}" opacity=".9"/>`}</g>`;
  const ccol=grey?(k==='storm'?'#3b4252':'#9aa6b6'):up?'#ffffff':'#4a5578',n={clear:0,few:1,part:3,over:6,rain:6,storm:6,snow:5,fog:2}[k];
  o+=[[48,70,.9],[318,96,.8],[300,230,.75],[40,250,.7],[180,24,.8],[110,160,.6]].slice(0,n).map(([x,y,s2],i)=>cloud(x,y,s2,ccol,grey?.9:up?.75-i*.05:.8)).join('');
  if(k==='storm')o+=`<path class="fl" d="M318 150 L300 210 L316 210 L298 270 L340 196 L322 196 L336 150z" fill="#fde68a"/>`;
@@ -4918,6 +4918,9 @@ html .hero .qk>span img.ei{grid-row:1/3;width:20px!important;height:20px!importa
 html .hero .qk>span b{font-size:13px;white-space:nowrap}
 html .hero .qk>span b .qu{font-size:9px;font-weight:500;opacity:.8}
 html .hero:has(.dico)>.ic{display:none!important}
+/* with a sky scene the sun/moon already rides its arc: no second moon by the condition (28 Dec, «it looks messy») */
+html .hero.scn .desc .dico{display:none!important}
+html .hero.scn .scnbg .arc{opacity:.55}
 html .hero .qk>span .ql{grid-column:2;font-size:11px;font-weight:500;opacity:.75}
 html .hero .sum{display:block!important;margin:0 14px 12px!important;padding:12px 14px!important;border-radius:20px!important;text-align:center}
 html .hero .sum .stale{display:block!important;background:none!important;backdrop-filter:none!important;padding:0!important;margin-top:6px;font-size:12px;opacity:.75}
