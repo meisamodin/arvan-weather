@@ -1,12 +1,12 @@
 {
- "versionCode": 1075,
- "versionName": "1.61.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1075/ArvanWeather.apk",
+ "versionCode": 1076,
+ "versionName": "1.62.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1076/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.61: the calmer home applies to every theme and sky (light, dark, black, dynamic, classic hero without a scene); the big weather icon of the classic hero gives way to the one by the condition; wind unit set small beside its number",
+ "notes": "1.62: the header bar is liquid glass — an SVG lens bends what is behind its rim (Chromium/Android WebView), with a specular rim light; dark glass over the sky whatever the theme, the theme's own glass over the page, and a soft half-second glide between them instead of a jump",
  "force": false,
- "size": 2720031
+ "size": 2721347
 }
