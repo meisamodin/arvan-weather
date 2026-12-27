@@ -1,12 +1,12 @@
 {
- "versionCode": 1076,
- "versionName": "1.62.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1076/ArvanWeather.apk",
+ "versionCode": 1077,
+ "versionName": "1.63.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1077/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.62: the header bar is liquid glass — an SVG lens bends what is behind its rim (Chromium/Android WebView), with a specular rim light; dark glass over the sky whatever the theme, the theme's own glass over the page, and a soft half-second glide between them instead of a jump",
+ "notes": "1.63: settings home as a soft two-column grid (pastel icon tiles, short descriptions, round arrow, version at the bottom); inside each page the options sit in neumorphic groups under headers with icons",
  "force": false,
- "size": 2721347
+ "size": 2723099
 }
