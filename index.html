@@ -4895,50 +4895,52 @@ nav .in button.on svg{filter:none!important}
 /* 1.61 (tester's concept, 27 Dec): a calmer home — one glass bar for the city and buttons, a clean sky without the
    arc, sun/moon and hills, the condition with its icon, labelled stat tiles, one summary box, one row of actions,
    and the categories as one segmented bar */
-html[data-nm] header{background:transparent!important;box-shadow:none!important;border:0!important;padding:calc(var(--sat,0px) + 8px) 12px 6px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html[data-nm] header .hcap{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 8px;border-radius:30px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px -14px rgba(0,0,0,.5)}
-html[data-nm][data-nm=l] header .hcap{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.7)}
-html[data-nm] header .hcap #cityBtn,html[data-nm] header .hcap #cityBtn.city-btn{flex:1;min-width:0;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:2px 8px!important;margin:0!important;text-align:start}
-html[data-nm] header .hcap #cityBtn::before,html[data-nm] header .hcap #cityBtn::after{display:none!important}
-html[data-nm] header .hcap .ibtn{width:44px!important;height:44px!important;border-radius:50%!important;flex:none}
-html[data-nm] .hero .scnbg .orb,html[data-nm] .hero .scnbg .arc,html[data-nm] .hero .scnbg .gnd,html[data-nm] .hero>.scnB,html[data-nm] .hero>.skyb{display:none!important}
-html[data-nm] .hero .tmp{margin-top:6px}
-html[data-nm] .hero .desc{display:flex;align-items:center;justify-content:center;gap:14px;font-size:30px!important;font-weight:800}
-html[data-nm] .hero .desc .dico{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 22px -10px rgba(0,0,0,.5);flex:none}
-html[data-nm] .hero .desc .dico img,html[data-nm] .hero .desc .dico svg{width:40px;height:40px}
-html[data-nm] .hero>.scnt{text-align:center;margin:6px 16px 4px!important}
-html[data-nm] .hero>.scnt b img{display:none!important}
-html[data-nm] .hero>.scnt b{font-size:16px}
-html[data-nm] .hero .sub{margin:8px 0 12px}
-html[data-nm] .hero .qk{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 14px 12px!important}
-html[data-nm] .hero .qk>span{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:6px;padding:7px 6px!important;border-radius:18px!important;white-space:nowrap;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;font-weight:700;font-size:13.5px;min-width:0;text-align:start}
-html[data-nm] .hero .qk>span img.ei{grid-row:1/3;width:22px!important;height:22px!important;padding:5px;border-radius:10px;background:rgba(255,255,255,.1);box-sizing:content-box}
-html[data-nm] .hero .qk>span b{font-size:13px;overflow:hidden;text-overflow:ellipsis}
-html[data-nm] .hero .qk>span .ql{grid-column:2;font-size:11px;font-weight:500;opacity:.75}
-html[data-nm] .hero .sum{display:block!important;margin:0 14px 12px!important;padding:12px 14px!important;border-radius:20px!important;text-align:center}
-html[data-nm] .hero .sum .stale{display:block!important;background:none!important;backdrop-filter:none!important;padding:0!important;margin-top:6px;font-size:12px;opacity:.75}
-html[data-nm] .hero>.stale{display:none!important}
-html[data-nm] .hero .tools{display:flex!important;flex-wrap:nowrap!important;justify-content:center;gap:6px;margin:0 10px 14px!important;overflow-x:auto;scrollbar-width:none}
-html[data-nm] .hero .tools>*{flex:0 1 auto;white-space:nowrap;padding:7px 9px!important;font-size:12.5px!important;gap:4px!important}
-html[data-nm] .hero .tools>* svg{width:15px!important;height:15px!important}
-html[data-nm] .hero .tmore{display:flex;align-items:center;gap:7px;margin:0 auto 14px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;color:inherit;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-html[data-nm] .hero .tmore svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-html[data-nm] .hero .tmore .cv{transform:rotate(-90deg);transition:transform .2s}
-html[data-nm] .hero.topen .tmore .cv{transform:rotate(90deg)}
-html[data-nm] .hero:not(.topen) .tools{display:none!important}
-html[data-nm] .hero.topen .tools{animation:awTin .25s ease both}
+html header{background:transparent!important;box-shadow:none!important;border:0!important;padding:calc(var(--sat,0px) + 8px) 12px 6px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html header .hcap{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 8px;border-radius:30px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px -14px rgba(0,0,0,.5)}
+html[data-nm=l] header .hcap{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.7)}
+html header .hcap #cityBtn,html header .hcap #cityBtn.city-btn{flex:1;min-width:0;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:2px 8px!important;margin:0!important;text-align:start}
+html header .hcap #cityBtn::before,html header .hcap #cityBtn::after{display:none!important}
+html header .hcap .ibtn{width:44px!important;height:44px!important;border-radius:50%!important;flex:none}
+html .hero .scnbg .orb,html .hero .scnbg .arc,html .hero .scnbg .gnd,html .hero>.scnB,html .hero>.skyb{display:none!important}
+html .hero .tmp{margin-top:6px}
+html .hero .desc{display:flex;align-items:center;justify-content:center;gap:14px;font-size:30px!important;font-weight:800}
+html .hero .desc .dico{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 22px -10px rgba(0,0,0,.5);flex:none}
+html .hero .desc .dico img,html .hero .desc .dico svg{width:40px;height:40px}
+html .hero>.scnt{text-align:center;margin:6px 16px 4px!important}
+html .hero>.scnt b img{display:none!important}
+html .hero>.scnt b{font-size:16px}
+html .hero .sub{margin:8px 0 12px}
+html .hero .qk{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 14px 12px!important}
+html .hero .qk>span{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:5px;padding:7px 5px!important;border-radius:18px!important;white-space:nowrap;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;font-weight:700;font-size:13.5px;min-width:0;text-align:start}
+html .hero .qk>span img.ei{grid-row:1/3;width:20px!important;height:20px!important;padding:4px;border-radius:9px;background:rgba(255,255,255,.1);box-sizing:content-box}
+html .hero .qk>span b{font-size:13px;white-space:nowrap}
+html .hero .qk>span b .qu{font-size:9px;font-weight:500;opacity:.8}
+html .hero:has(.dico)>.ic{display:none!important}
+html .hero .qk>span .ql{grid-column:2;font-size:11px;font-weight:500;opacity:.75}
+html .hero .sum{display:block!important;margin:0 14px 12px!important;padding:12px 14px!important;border-radius:20px!important;text-align:center}
+html .hero .sum .stale{display:block!important;background:none!important;backdrop-filter:none!important;padding:0!important;margin-top:6px;font-size:12px;opacity:.75}
+html .hero>.stale{display:none!important}
+html .hero .tools{display:flex!important;flex-wrap:nowrap!important;justify-content:center;gap:6px;margin:0 10px 14px!important;overflow-x:auto;scrollbar-width:none}
+html .hero .tools>*{flex:0 1 auto;white-space:nowrap;padding:7px 9px!important;font-size:12.5px!important;gap:4px!important}
+html .hero .tools>* svg{width:15px!important;height:15px!important}
+html .hero .tmore{display:flex;align-items:center;gap:7px;margin:0 auto 14px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;color:inherit;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html .hero .tmore svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html .hero .tmore .cv{transform:rotate(-90deg);transition:transform .2s}
+html .hero.topen .tmore .cv{transform:rotate(90deg)}
+html .hero:not(.topen) .tools{display:none!important}
+html .hero.topen .tools{animation:awTin .25s ease both}
 @keyframes awTin{from{opacity:0;transform:translateY(-6px)}}
-html[data-nm] .xcbar{background:rgba(127,140,160,.12);border:1px solid rgba(255,255,255,.1);border-radius:24px!important;padding:4px!important;margin:6px 12px 10px!important;gap:0!important}
-html[data-nm] .xcbar>button{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:20px!important}
-html[data-nm] .xcbar>button.on{background:var(--acc)!important;color:#06243a!important;box-shadow:0 6px 16px -8px var(--acc)!important}
+html .xcbar{background:rgba(127,140,160,.12);border:1px solid rgba(255,255,255,.1);border-radius:24px!important;padding:4px!important;margin:6px 12px 10px!important;gap:0!important}
+html .xcbar>button{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:20px!important}
+html .xcbar>button.on{background:var(--acc)!important;color:#06243a!important;box-shadow:0 6px 16px -8px var(--acc)!important}
 </style>
 <script id="x34js">
 (function(){
 const LBL=[T('رطوبت','Humidity'),T('باد','Wind'),T('بارش','Rain'),''];
 function hdr(){const h=document.querySelector('header');if(!h||h.querySelector('.hcap'))return;const c=document.createElement('div');c.className='hcap';[...h.children].forEach(x=>c.appendChild(x));h.appendChild(c)}
-function hero(){if(!document.documentElement.dataset.nm)return;const H=document.querySelector('#t-now .hero');if(!H)return;
+function hero(){const H=document.querySelector('#t-now .hero');if(!H)return;
  const d=H.querySelector('.desc');if(d&&!d.querySelector('.dico')){const src=H.querySelector('.scnt b img')||H.querySelector('.ic img,.ic svg');if(src){const i=document.createElement('span');i.className='dico';i.appendChild(src.cloneNode(true));d.prepend(i)}}
- H.querySelectorAll('.qk>span').forEach((sp,k)=>{if(sp.querySelector('.ql')||!LBL[k])return;const v=[...sp.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();[...sp.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});const u=(v.match(/\s*(km\/h|mph|m\/s|kn)\s*/)||[])[0]||'';const b=document.createElement('b');b.textContent=u?v.replace(u,' ').trim():v;const l=document.createElement('small');l.className='ql';l.textContent=LBL[k]+(u?' · '+u.trim():'');sp.append(b,l)});
+ H.querySelectorAll('.qk>span').forEach((sp,k)=>{if(sp.querySelector('.ql')||!LBL[k])return;const v=[...sp.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();[...sp.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});const u=(v.match(/\s*(km\/h|mph|m\/s|kn)\s*/)||[])[0]||'';const b=document.createElement('b');b.textContent=u?v.replace(u,' ').trim():v;if(u){const un=document.createElement('small');un.className='qu';un.textContent=' '+u.trim();b.appendChild(un)}const l=document.createElement('small');l.className='ql';l.textContent=LBL[k];sp.append(b,l)});
  const tl=H.querySelector('.tools');if(tl&&!H.querySelector('.tmore')){const b=document.createElement('button');b.className='tmore';b.type='button';b.innerHTML=`<svg><use href="#lu-sliders-horizontal"/></svg><span>${T('اشتراک و ابزارها','Share & tools')}</span><svg class="cv"><use href="#lu-chevron-left"/></svg>`;b.onclick=()=>{H.classList.toggle('topen')};tl.before(b)}
  const sm=H.querySelector('.sum'),st=H.querySelector(':scope>.stale');if(sm&&st&&!sm.querySelector('.stale')){sm.appendChild(st.cloneNode(true))}}
 let tm=0;const run=()=>{if(tm)return;tm=setTimeout(()=>{tm=0;try{hdr();hero()}catch(e){}},200)};
