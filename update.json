@@ -1,0 +1,12 @@
+{
+ "versionCode": 1018,
+ "versionName": "1.45.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1018/ArvanWeather.apk",
+ "mirrors": [
+  "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
+  "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
+ ],
+ "notes": "نسخه‌ی ۱.۴۵: دسته‌بندی کارت‌ها، آزمایشگاه تم، ۴۶ مدل، حرکت سه‌بعدی",
+ "force": false,
+ "size": 2510797
+}
