@@ -459,6 +459,15 @@ public class MainActivity extends Activity {
         }
     }
 
+    // the back button goes through the web page first (closes a sheet, returns to the previous page); only when
+    // there is nothing left to go back to does the app leave
+    @Override
+    public void onBackPressed() {
+        if (customView != null && customCb != null) { customCb.onCustomViewHidden(); return; }
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("(window.awBack&&awBack())?'y':'n'", r -> { if (r == null || !r.contains("y")) MainActivity.super.onBackPressed(); });
+    }
+
     void checkUpdate(final boolean manual) {
         SharedPreferences sp = getSharedPreferences("mg", MODE_PRIVATE);
         if (!manual && System.currentTimeMillis() - sp.getLong("lastCheck", 0) < 60 * 1000L) return;
