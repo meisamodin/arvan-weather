@@ -15,7 +15,7 @@ import io, gzip, json, math, os, sys, time, datetime as dt, urllib.request, urll
 import numpy as np
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
-DAYS = int(os.environ.get('DAYS', '30'))
+DAYS = int(os.environ.get('DAYS', '45'))
 END = dt.date.today() - dt.timedelta(days=2)
 START = END - dt.timedelta(days=DAYS - 1)
 MODELS = ['ecmwf_ifs025', 'ecmwf_aifs025_single', 'gfs_seamless', 'gfs_graphcast025', 'icon_seamless', 'gem_seamless',
@@ -56,17 +56,17 @@ def stations():
         if ir and not out: print('inventory sample:', json.dumps(ir[0].get('inventory'))[:300])
     except Exception as e:
         print('station list failed:', e)
-    if not out:
+    if True:  # also a spread of Iran's cities (about one per 1.5°), ERA5 as their truth: many more places to learn from
         import re
         html = open(os.path.join(os.path.dirname(__file__), '..', 'index.html'), encoding='utf-8').read()
         rows = re.search(r"const IC_RAW='([^']*)'", html).group(1).split(';')
         seen = set()
         for r in rows:
             n, en, pr, la, lo = r.split('|')[:5]
-            key = (round(float(la)), round(float(lo)))
-            if key in seen: continue
+            key = (round(float(la) / 1.5), round(float(lo) / 1.5))
+            if key in seen or any(abs(o['lat'] - float(la)) < 0.4 and abs(o['lon'] - float(lo)) < 0.4 for o in out): continue
             seen.add(key); out.append({'id': 'c-' + en, 'name': en, 'lat': float(la), 'lon': float(lo), 'elev': None})
-        print('using', len(out), 'cities with ERA5 as truth')
+        print('with cities:', len(out), 'places')
     return out
 
 
@@ -136,12 +136,17 @@ def fit(X, y, hours=None, kind='t'):
         return Xc
 
     def weights(Xc, mask):
-        err = np.array([np.nanmean((Xc[mask, j] - y[mask]) ** 2) if ok_m[j] else np.inf for j in range(M)])
+        if kind in ('p', 's'):  # daily totals
+            d = np.arange(n) // 24
+            err = np.array([np.nanmean([(np.nansum(Xc[mask & (d == k), j]) - np.nansum(y[mask & (d == k)])) ** 2 for k in np.unique(d[mask])]) if ok_m[j] else np.inf for j in range(M)])
+        else:
+            err = np.array([np.nanmean((Xc[mask, j] - y[mask]) ** 2) if ok_m[j] else np.inf for j in range(M)])
         w = np.where(np.isfinite(err), 1 / np.maximum(err, 1e-3) ** 1.5, 0)
         if w.sum() == 0: return None
         w = w / w.sum()
         eq = ok_m / ok_m.sum()
-        return 0.75 * w + 0.25 * eq  # shrink toward equal: robust to a lucky few days
+        a = 0.5 if kind in ('p', 's') else 0.75
+        return a * w + (1 - a) * eq  # shrink toward equal: robust to a lucky few days
 
     def mix(Xc, w):
         Z = np.where(np.isfinite(Xc), Xc, np.nan)
@@ -156,8 +161,9 @@ def fit(X, y, hours=None, kind='t'):
     v2f = mix(Xc, w)
     singles = {MODELS[j]: rmse(X[:, j], te) for j in range(M) if ok_m[j]}
     best = min(singles, key=singles.get)
+    trained_best = min((MODELS[j] for j in range(M) if ok_m[j]), key=lambda m: rmse(X[:, MODELS.index(m)], tr))
     score = {'v2fall': round(rmse(v2f, te), 3), 'best': best, 'best_rmse': round(singles[best], 3),
-             'mean_rmse': round(rmse(np.nanmean(X, axis=1), te), 3), 'n': int(te.sum())}
+             'mean_rmse': round(rmse(np.nanmean(X, axis=1), te), 3), 'pick': trained_best, 'pick_rmse': round(singles[trained_best], 3), 'n': int(te.sum())}
     # final fit on the whole window
     B, S = biases(good), scale(good)
     w = weights(corrected(B, S), good)
@@ -197,7 +203,7 @@ def main():
             if f: r[k] = f; agg[k].append(f)
         res.append(r)
         if i % 10 == 0: print(i, s['name'], truth_src, {k: r[k]['score'] for k in VARS if k in r})
-        time.sleep(0.4)
+        time.sleep(0.8)
     glob = {}
     for k, L in agg.items():
         if not L: continue
@@ -205,7 +211,9 @@ def main():
         glob[k] = {'w': [round(float(x), 4) for x in W / W.sum()],
                    'v2fall_rmse': round(float(np.mean([x['score']['v2fall'] for x in L])), 3),
                    'best_rmse': round(float(np.mean([x['score']['best_rmse'] for x in L])), 3),
-                   'mean_rmse': round(float(np.mean([x['score']['mean_rmse'] for x in L])), 3)}
+                   'mean_rmse': round(float(np.mean([x['score']['mean_rmse'] for x in L])), 3),
+                   'pick_rmse': round(float(np.mean([x['score'].get('pick_rmse', x['score']['best_rmse']) for x in L])), 3),
+                   'places': len(L)}
     os.makedirs(OUT, exist_ok=True)
     meta = {'model': 'V2Fall', 'trained': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'window': [str(START), str(END)], 'models': MODELS,
             'vars': VARS, 'global': glob, 'stations': res}
