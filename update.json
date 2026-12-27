@@ -1,12 +1,12 @@
 {
- "versionCode": 1028,
- "versionName": "1.47.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1028/ArvanWeather.apk",
+ "versionCode": 1029,
+ "versionName": "1.48.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1029/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "sideways scrolling never changes the tab; tab swipe off by default and strict",
+ "notes": "1.48: weather wallpaper, Quick Settings tile, spoken morning summary; story card icons fixed",
  "force": false,
- "size": 2522509
+ "size": 2527461
 }
