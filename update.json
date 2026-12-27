@@ -1,12 +1,12 @@
 {
- "versionCode": 1092,
- "versionName": "1.72.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1092/ArvanWeather.apk",
+ "versionCode": 1093,
+ "versionName": "1.73.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1093/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 📋 منوهای انتخابی (مثل تب شروع) حالا با برگه‌ی خود برنامه باز می‌شوند، نه فهرست سفید و خام گوشی",
+ "notes": "• 🔘 کلیدهای روشن/خاموش در طرح نئومورفیسم حالا شیار فرورفته‌ی خودشان را دارند (نه فقط دکمه‌ی گرد)؛ فلش منوهای انتخابی از لبه فاصله گرفت",
  "force": false,
- "size": 2731419
+ "size": 2731823
 }
