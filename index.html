@@ -4513,11 +4513,16 @@ html[data-nm] .si .ei,html[data-nm] .tile .ei,html[data-nm] [class*=tile] .ei{co
 .si .ei{color:#fff}
 /* the hero is the page's top, not a box (the tester's reference: the sky picture runs under the header and fades into
    the app's own colour, so a light theme by day and the night sky never fight) */
-html[data-nm] .hero{border-radius:0!important;margin:calc(-1 * var(--hh,0px)) 0 8px!important;padding-top:calc(var(--hh,0px) + 58px)!important;box-shadow:none!important;border:0!important}
+html[data-nm] .hero{border-radius:0!important;margin:calc(-1 * var(--hh,0px)) 0 8px!important;padding-top:calc(var(--hh,0px) + 18px)!important;box-shadow:none!important;border:0!important}
 html[data-nm] .hero>*{z-index:1}
 html[data-nm] .hero .tmp{background:linear-gradient(180deg,#fff 35%,rgba(255,255,255,.78))!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;filter:drop-shadow(0 4px 14px rgba(0,0,0,.25))!important}
 html[data-nm] .hero,html[data-nm] .hero .desc{color:#fff}
-html[data-nm] .hero>.scnt,html[data-nm] .hero>.scnB{top:calc(var(--hh,0px) + 10px)!important}
+html[data-nm] .hero>.scnB{top:calc(var(--hh,0px) + 10px)!important}
+html[data-nm] .hero>.scnt{position:relative!important;top:auto!important;left:auto!important;right:auto!important;text-align:center;margin:2px 16px 10px;z-index:1}
+html[data-nm] .hero>.scnt b{font-size:14px}html[data-nm] .hero>.scnt small{opacity:.85}
+/* the alerts and anything else live under the sky, never above it */
+html[data-nm] #t-now.on{display:flex;flex-direction:column}html[data-nm] #t-now.on>.hero{order:-1}
+html[data-nm=l] body:not(.over-hero) header .city-btn,html[data-nm=l] body:not(.over-hero) header .city-btn b{color:var(--txt)!important}html[data-nm=l] body:not(.over-hero) header .city-btn small{color:var(--sub)!important}html[data-nm=l] body:not(.over-hero) header .ibtn{color:var(--txt)!important}
 html[data-nm] .hero>.scnbg,html[data-nm] .hero>canvas{z-index:0}
 html[data-nm] .hero::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:110px;background:linear-gradient(to bottom,transparent,var(--nm-bg));pointer-events:none;z-index:0}
 html[data-nm] .hero>*:last-child{margin-bottom:26px}
@@ -4623,7 +4628,8 @@ function sweep(root){if(!root)return;if(root.nodeType===3)return fixNode(root);i
   root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(el=>{const v=el.getAttribute('placeholder');if(RE.test(v)){RE.lastIndex=0;el.setAttribute('placeholder',v.replace(RE,'').trim())}else RE.lastIndex=0})}
 window.eiSweep=sweep;
 /* the header lies over the hero while the hero is under it */
-const hdr=()=>{try{const h=document.querySelector('header'),hero=document.querySelector('#t-now.on .hero, .tab.on > .hero');document.documentElement.style.setProperty('--hh',h?h.offsetHeight+'px':'0px');
+const hdr=()=>{try{{const hero=document.querySelector('.hero.scn'),t=hero&&hero.querySelector(':scope>.scnt'),d=hero&&hero.querySelector(':scope>.desc');if(t&&d&&document.documentElement.dataset.nm&&d.nextElementSibling!==t)d.after(t)}
+  const h=document.querySelector('header'),hero=document.querySelector('#t-now.on .hero, .tab.on > .hero');document.documentElement.style.setProperty('--hh',h?h.offsetHeight+'px':'0px');
   document.body.classList.toggle('over-hero',!!(hero&&document.documentElement.dataset.nm&&scrollY<hero.offsetHeight-(h?h.offsetHeight:0)-10))}catch(e){}};
 addEventListener('scroll',hdr,{passive:true});addEventListener('resize',hdr);setInterval(hdr,800);setTimeout(hdr,300);
 let Q=new Set(),raf=0;const flush=()=>{raf=0;const q=[...Q];Q.clear();q.forEach(n=>{if(n.isConnected)sweep(n)})};
