@@ -99,6 +99,22 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(Color.WHITE);
         setContentView(web);
+        edge(); // 1.60: draw under the status and navigation bars; their heights go to the page as --sat / --sab
+        web.setOnApplyWindowInsetsListener((v, ins) -> {
+            float dp = getResources().getDisplayMetrics().density;
+            int top = ins.getSystemWindowInsetTop(), bot = ins.getSystemWindowInsetBottom(), l = ins.getSystemWindowInsetLeft(), r = ins.getSystemWindowInsetRight(), nav = bot, ime = 0;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets sb = ins.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                android.graphics.Insets kb = ins.getInsets(android.view.WindowInsets.Type.ime());
+                top = sb.top; nav = sb.bottom; l = sb.left; r = sb.right; ime = Math.max(0, kb.bottom - nav);
+            } else if (bot > 200 * dp) { ime = bot; nav = 0; } // older phones: a tall bottom inset is the keyboard
+            // the keyboard: shrink the page above it (adjustResize does nothing once we draw under the bars)
+            v.setPadding(0, 0, 0, ime > 0 ? ime + nav : 0);
+            insetJs = String.format(java.util.Locale.US, "(function(){var s=document.documentElement.style;s.setProperty('--sat','%.1fpx');s.setProperty('--sab','%.1fpx');s.setProperty('--sal','%.1fpx');s.setProperty('--sar','%.1fpx');document.documentElement.classList.add('edge')})()",
+                    top / dp, ime > 0 ? 0f : nav / dp, l / dp, r / dp);
+            v.evaluateJavascript(insetJs, null);
+            return ins;
+        });
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -157,6 +173,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView v, String url) {
                 v.evaluateJavascript(SHIM, null);
+                if (insetJs != null) v.evaluateJavascript(insetJs, null); else v.requestApplyInsets();
             }
         });
 
@@ -248,6 +265,25 @@ public class MainActivity extends Activity {
         if (!fsOn) immersive(false, false);
     }
 
+    String insetJs = null;
+    static final int EDGE = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+    void edge() {
+        try {
+            android.view.Window w = getWindow();
+            w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS | android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+            w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            w.setStatusBarColor(Color.TRANSPARENT);
+            w.setNavigationBarColor(Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= 29) { w.setNavigationBarContrastEnforced(false); w.setStatusBarContrastEnforced(false); }
+            if (Build.VERSION.SDK_INT >= 28) { android.view.WindowManager.LayoutParams lp = w.getAttributes(); lp.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; w.setAttributes(lp); }
+            View d = w.getDecorView(); int f = d.getSystemUiVisibility() | EDGE;
+            if (Build.VERSION.SDK_INT >= 23) f = uiLight ? (f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+            if (Build.VERSION.SDK_INT >= 26) f = uiLight ? (f | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            d.setSystemUiVisibility(f);
+        } catch (Exception ignored) {
+        }
+    }
+
     void immersive(boolean on, boolean land) {
         android.view.Window w = getWindow();
         View d = w.getDecorView();
@@ -257,6 +293,7 @@ public class MainActivity extends Activity {
             if (land) setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         } else {
             d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            edge();
             w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
             web.evaluateJavascript("window.syncBars&&syncBars()", null);
@@ -768,10 +805,10 @@ public class MainActivity extends Activity {
             ui.post(() -> {
                 try {
                     android.view.Window w = getWindow();
-                    w.setStatusBarColor(Color.parseColor(status));
-                    w.setNavigationBarColor(Color.parseColor(nav));
+                    w.setStatusBarColor(Color.TRANSPARENT); // edge to edge: the page itself paints behind the bars
+                    w.setNavigationBarColor(Color.TRANSPARENT);
                     View d = w.getDecorView();
-                    int f = d.getSystemUiVisibility();
+                    int f = d.getSystemUiVisibility() | (fsOn ? 0 : EDGE);
                     if (Build.VERSION.SDK_INT >= 23) f = lightIcons ? (f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
                     if (Build.VERSION.SDK_INT >= 26) f = lightIcons ? (f | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
                     d.setSystemUiVisibility(f);
