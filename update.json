@@ -1,12 +1,12 @@
 {
- "versionCode": 1043,
+ "versionCode": 1044,
  "versionName": "1.55.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1043/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1044/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.55: back goes to «now», then leaves the app (no walk through every visited page)",
+ "notes": "1.55: centred dashboard rows, rounded header on wide screens, live city clock",
  "force": false,
- "size": 2562297
+ "size": 2562673
 }
