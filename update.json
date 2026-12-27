@@ -1,12 +1,12 @@
 {
- "versionCode": 1087,
- "versionName": "1.67.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1087/ArvanWeather.apk",
+ "versionCode": 1088,
+ "versionName": "1.68.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1088/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "1.67: drop the repeated «it is night/day now» phrase under the hero greeting; keep only the time to sunrise/sunset",
+ "notes": "1.68: app feel — no text selection, copy bar or context menu on long press (inputs keep it), no page zoom (viewport, touch-action, WebView zoom off); maps keep their own pinch",
  "force": false,
- "size": 2726111
+ "size": 2726931
 }
