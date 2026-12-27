@@ -130,10 +130,10 @@ STORM_C = ['#fff3b0', '#ffd166', '#ffa94d', '#ff7b39', '#f04438', '#c81e5a', '#8
 WIND_L = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120]
 WIND_C = ['#1e293b', '#2c5f8a', '#2a9d8f', '#8ac926', '#ffca3a', '#ff924c', '#ff595e', '#d62828', '#9d0208', '#6a040f', '#370617']
 
-CAP = [('تهران', 35.69, 51.39), ('مشهد', 36.30, 59.60), ('اصفهان', 32.65, 51.67), ('شیراز', 29.59, 52.58), ('تبریز', 38.08, 46.29), ('اهواز', 31.32, 48.67),
-       ('کرمانشاه', 34.31, 47.07), ('رشت', 37.28, 49.58), ('ارومیه', 37.55, 45.07), ('زاهدان', 29.50, 60.86), ('کرمان', 30.28, 57.08), ('یزد', 31.90, 54.37),
-       ('بندرعباس', 27.18, 56.27), ('ساری', 36.56, 53.06), ('سنندج', 35.31, 47.00), ('همدان', 34.80, 48.51), ('بوشهر', 28.92, 50.84), ('خرم‌آباد', 33.49, 48.35),
-       ('اردبیل', 38.25, 48.29), ('زنجان', 36.67, 48.48), ('بیرجند', 32.87, 59.22), ('گرگان', 36.84, 54.44), ('یاسوج', 30.67, 51.59), ('ایلام', 33.64, 46.42), ('بجنورد', 37.47, 57.33)]
+CAP = [('Tehran', 35.69, 51.39), ('Mashhad', 36.30, 59.60), ('Isfahan', 32.65, 51.67), ('Shiraz', 29.59, 52.58), ('Tabriz', 38.08, 46.29), ('Ahvaz', 31.32, 48.67),
+       ('Kermanshah', 34.31, 47.07), ('Rasht', 37.28, 49.58), ('Urmia', 37.55, 45.07), ('Zahedan', 29.50, 60.86), ('Kerman', 30.28, 57.08), ('Yazd', 31.90, 54.37),
+       ('Bandar Abbas', 27.18, 56.27), ('Sari', 36.56, 53.06), ('Sanandaj', 35.31, 47.00), ('Hamadan', 34.80, 48.51), ('Bushehr', 28.92, 50.84), ('Khorramabad', 33.49, 48.35),
+       ('Ardabil', 38.25, 48.29), ('Zanjan', 36.67, 48.48), ('Birjand', 32.87, 59.22), ('Gorgan', 36.84, 54.44), ('Yasuj', 30.67, 51.59), ('Ilam', 33.64, 46.42), ('Bojnurd', 37.47, 57.33)]
 RUN = run_ifs
 fig = plt.figure(figsize=(9.6, 8.0), dpi=100)
 def frame(kind, i, data, extra=None):
@@ -141,13 +141,13 @@ def frame(kind, i, data, extra=None):
     ax = fig.add_axes([0.01, 0.09, 0.98, 0.83], projection=ccrs.PlateCarree())
     ax.set_extent(BOX, ccrs.PlateCarree())
     ax.add_feature(cf.LAND.with_scale('50m'), facecolor='#f4f4f2'); ax.add_feature(cf.OCEAN.with_scale('50m'), facecolor='#dfe9f2')
-    if kind == 'rain': cm, nm = cmap(RAIN_L, RAIN_C); title, unit = 'مجموع بارش', 'میلی‌متر'
-    elif kind == 'snow': cm, nm = cmap(SNOW_L, SNOW_C); title, unit = 'مجموع برف (نسبت ۱۰ به ۱)', 'سانتی‌متر'
-    elif kind == 'temp': cm, nm = ListedColormap(TEMP_C), BoundaryNorm(TEMP_L, len(TEMP_C)); title, unit = 'دمای ۲ متری و فشار سطح دریا', '°C'
-    elif kind == 'wind': cm, nm = cmap(WIND_L, WIND_C); title, unit = 'سرعت باد ۱۰ متری', 'کیلومتر بر ساعت'
-    elif kind == 'rain6': cm, nm = cmap(RAIN_L[:16], RAIN_C[:15]); title, unit = 'بارش ۶ ساعت گذشته', 'میلی‌متر'
-    elif kind == 'cloud': cm, nm = ListedColormap(plt.get_cmap('Greys')(np.linspace(0.05, 0.85, 10))), BoundaryNorm(list(range(0, 101, 10)), 10); title, unit = 'پوشش ابر', 'درصد'
-    else: cm, nm = cmap(STORM_L, STORM_C); title, unit = 'احتمال رعد و برق (انرژی همرفتی با بارش)', 'J/kg'
+    if kind == 'rain': cm, nm = cmap(RAIN_L, RAIN_C); title, unit = 'Total Precipitation', 'mm'
+    elif kind == 'snow': cm, nm = cmap(SNOW_L, SNOW_C); title, unit = 'Total Snow (10:1 ratio)', 'cm'
+    elif kind == 'temp': cm, nm = ListedColormap(TEMP_C), BoundaryNorm(TEMP_L, len(TEMP_C)); title, unit = '2 m Temperature & MSLP', '°C / hPa'
+    elif kind == 'wind': cm, nm = cmap(WIND_L, WIND_C); title, unit = '10 m Wind Speed', 'km/h'
+    elif kind == 'rain6': cm, nm = cmap(RAIN_L[:16], RAIN_C[:15]); title, unit = '6-hour Precipitation', 'mm'
+    elif kind == 'cloud': cm, nm = ListedColormap(plt.get_cmap('Greys')(np.linspace(0.05, 0.85, 10))), BoundaryNorm(list(range(0, 101, 10)), 10); title, unit = 'Total Cloud Cover', '%'
+    else: cm, nm = cmap(STORM_L, STORM_C); title, unit = 'Thunderstorm Potential (MUCAPE where it rains)', 'J/kg'
     d = np.ma.masked_less(data, RAIN_L[0] if kind in ('rain', 'snow', 'rain6') else 1 if kind == 'storm' else -999)
     ax.pcolormesh(lon, lat, d, cmap=cm, norm=nm, shading='auto', transform=ccrs.PlateCarree(), alpha=.92)
     if extra is not None:
@@ -163,14 +163,14 @@ def frame(kind, i, data, extra=None):
         mx = float(np.nanmax(data)); j = np.unravel_index(np.nanargmax(np.where((LON > 44) & (LON < 63.5) & (LAT > 25) & (LAT < 39.8), data, -1)), data.shape)
         ax.text(LON[j], LAT[j], f'{data[j]:.0f}', fontsize=8, weight='bold', color='#000', transform=ccrs.PlateCarree())
     valid = RUN + dt.timedelta(hours=STEPS[i])
-    fig.text(0.985, 0.955, fa(f'V2Fall · {title} ({unit})'), ha='right', fontsize=13, weight='bold')
-    fig.text(0.985, 0.925, fa('ترکیب یادگرفته‌شده‌ی ECMWF و هوش مصنوعی ECMWF با تصحیح ایستگاه‌های ایران'), ha='right', fontsize=8.5, color='#444')
+    fig.text(0.985, 0.955, f'V2Fall · {title} ({unit})', ha='right', fontsize=13, weight='bold')
+    fig.text(0.985, 0.925, 'Learned blend of ECMWF IFS + AIFS, bias-corrected with Iran\'s stations', ha='right', fontsize=8.5, color='#444')
     fig.text(0.015, 0.955, f'Init {RUN:%HZ %d %b %Y}  ·  Hour {STEPS[i]}', ha='left', fontsize=10)
     fig.text(0.015, 0.925, f'Valid {valid:%HZ %a %d %b %Y}  ·  Tehran {valid + dt.timedelta(hours=3.5):%H:%M}', ha='left', fontsize=9, color='#444')
     cax = fig.add_axes([0.06, 0.045, 0.88, 0.02])
     cb = fig.colorbar(plt.cm.ScalarMappable(norm=nm, cmap=cm), cax=cax, orientation='horizontal')
     cb.ax.tick_params(labelsize=7)
-    fig.text(0.5, 0.008, fa('Arvan Weather · مدل اختصاصی V2Fall'), ha='center', fontsize=8, color='#666')
+    fig.text(0.5, 0.008, 'Arvan Weather · V2Fall model', ha='center', fontsize=8, color='#666')
     p = os.path.join(OUT, f'{kind}_{STEPS[i]:03d}.jpg')
     fig.savefig('/tmp/f.png', dpi=100)
     from PIL import Image
@@ -204,12 +204,12 @@ def radar_frame(h, rate, cloud, t2, cape):
         ax.text(lo + .12, la + .1, fa(n), fontsize=7.5, color='#e2e8f0', transform=ccrs.PlateCarree())
     valid = RUN + dt.timedelta(hours=h)
     fig.patch.set_facecolor('#0b1220')
-    fig.text(0.985, 0.955, fa('V2Fall · رادار پیش‌بینی (ابر، باران، برف، رعد و برق)'), ha='right', fontsize=13, weight='bold', color='#f1f5f9')
-    fig.text(0.985, 0.925, fa('شدت بارش ۳ ساعته (میلی‌متر در ساعت) · آبی تا قرمز باران، بنفش و سفید برف · ⚡ احتمال رعد و برق'), ha='right', fontsize=8.5, color='#94a3b8')
+    fig.text(0.985, 0.955, 'V2Fall · Forecast Radar (clouds, rain, snow, lightning)', ha='right', fontsize=13, weight='bold', color='#f1f5f9')
+    fig.text(0.985, 0.925, '3-hour precipitation rate (mm/h) · blue→red rain, purple/white snow · * thunderstorm risk', ha='right', fontsize=8.5, color='#94a3b8')
     fig.text(0.015, 0.955, f'Init {RUN:%HZ %d %b %Y}  ·  Hour {h}', ha='left', fontsize=10, color='#e2e8f0')
     fig.text(0.015, 0.925, f'Valid {valid:%HZ %a %d %b}  ·  Tehran {valid + dt.timedelta(hours=3.5):%H:%M}', ha='left', fontsize=9, color='#94a3b8')
     cax = fig.add_axes([0.06, 0.045, 0.88, 0.02]); cb = fig.colorbar(plt.cm.ScalarMappable(norm=nm, cmap=ListedColormap(RADAR_C)), cax=cax, orientation='horizontal'); cb.ax.tick_params(labelsize=7, colors='#cbd5e1')
-    fig.text(0.5, 0.008, fa('Arvan Weather · مدل اختصاصی V2Fall'), ha='center', fontsize=8, color='#94a3b8')
+    fig.text(0.5, 0.008, 'Arvan Weather · V2Fall model', ha='center', fontsize=8, color='#94a3b8')
     fig.savefig('/tmp/f.png', dpi=100, facecolor=fig.get_facecolor())
     from PIL import Image
     Image.open('/tmp/f.png').convert('RGB').save(os.path.join(OUT, f'radar_{h:03d}.jpg'), 'JPEG', quality=80, optimize=True, progressive=True)
