@@ -4319,15 +4319,23 @@ async function openMap(){const W=await weights();if(!W)return;let el=document.ge
    (v2fall/grid.py, branch v2fall-maps): total rain, total snow, temperature + pressure, wind, every 6 hours */
 const GURL='https://raw.githubusercontent.com/meisamodin/arvan-weather/v2fall-maps/';
 async function openGrid(){let el=document.getElementById('v2fGridX');if(el)el.remove();
- el=document.createElement('div');el.id='v2fGridX';el.className='xo';el.close=()=>{clearInterval(el._t);el.remove()};el.style.cssText='display:flex;flex-direction:column;background:rgba(3,7,18,.97)';
+ el=document.createElement('div');el.id='v2fGridX';el.className='xo';el.close=()=>{clearInterval(el._t);clearInterval(el._c);el.remove()};el.style.cssText='display:flex;flex-direction:column;background:rgba(3,7,18,.97)';
  el.innerHTML=`<div class="top" style="display:flex;align-items:center;gap:8px;padding:12px"><b style="flex:1">🛰️ V2Fall · ${T('نقشه‌های ۳۶۰ ساعته','360-hour maps')}</b><button class="chip" id="gDl">⬇️</button><button class="chip" id="gX">✕</button></div>
- <div class="seg" id="gK" style="margin:0 12px 8px"><button data-k="rain" class="on">🌧️ ${T('مجموع بارش','Total rain')}</button><button data-k="snow">❄️ ${T('مجموع برف','Total snow')}</button><button data-k="temp">🌡️ ${T('دما و فشار','Temp & pressure')}</button><button data-k="wind">💨 ${T('باد','Wind')}</button></div>
- <div style="flex:1;min-height:0;display:grid;place-items:center;padding:0 6px"><img id="gImg" style="max-width:100%;max-height:100%;border-radius:12px;background:#111" alt=""></div>
- <div style="padding:10px 14px 16px"><div style="display:flex;align-items:center;gap:10px"><button class="chip" id="gPlay">▶️</button><input type="range" id="gR" min="0" max="0" value="0" style="flex:1"><b id="gH" style="min-width:74px;text-align:center"></b></div><div class="note" id="gN" style="margin-top:6px"></div></div>`;
+ <div class="seg" id="gK" style="margin:0 12px 8px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none"></div>
+ <div id="gStage" style="flex:1;min-height:0;display:grid;place-items:center;padding:0 6px;perspective:1100px;overflow:hidden;touch-action:none"><img id="gImg" style="max-width:100%;max-height:100%;border-radius:12px;background:#111;transition:transform .35s ease;transform-origin:50% 60%;will-change:transform" alt=""></div>
+ <div style="padding:10px 14px 16px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span id="gClock" style="font-variant-numeric:tabular-nums;font-weight:700"></span><span style="flex:1"></span><button class="chip" id="gNow">⏱️ ${T('الان','Now')}</button><button class="chip" id="g3d">🧊 ${T('سه‌بعدی','3D')}</button></div><div style="display:flex;align-items:center;gap:10px"><button class="chip" id="gPlay">▶️</button><input type="range" id="gR" min="0" max="0" value="0" style="flex:1"><b id="gH" style="min-width:74px;text-align:center"></b></div><div class="note" id="gN" style="margin-top:6px"></div></div>`;
  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));document.getElementById('gX').onclick=()=>el.close();
  let I=null;try{const r=await fetch(GURL+'index.json',{cache:'no-cache'});if(r.ok)I=await r.json()}catch(e){}
  if(!I){document.getElementById('gN').textContent=T('نقشه‌ها هنوز ساخته نشده‌اند؛ هر روز دو بار ساخته می‌شوند.','The maps are not made yet; they are made twice a day.');return}
- let k='rain',i=0;const R=document.getElementById('gR'),img=document.getElementById('gImg');R.max=I.steps.length-1;
+ const KN={rain:'🌧️ '+T('مجموع بارش','Total rain'),snow:'❄️ '+T('مجموع برف','Total snow'),rain6:'☔ '+T('بارش ۶ ساعته','6-hour rain'),temp:'🌡️ '+T('دما و فشار','Temp & pressure'),cloud:'☁️ '+T('ابر','Clouds'),storm:'⛈️ '+T('رعد و برق','Thunderstorms'),wind:'💨 '+T('باد','Wind')};
+ document.getElementById('gK').innerHTML=(I.kinds||['rain','snow','temp','wind']).map((q,j)=>`<button data-k="${q}" class="${j?'':'on'}" style="flex:none">${KN[q]||q}</button>`).join('');
+ let k=(I.kinds||['rain'])[0],i=0;const R=document.getElementById('gR'),img=document.getElementById('gImg');R.max=I.steps.length-1;
+ /* the live clock (Tehran) and «now»: the frame of this hour */
+ const t0=Date.parse(I.run.replace(/T(\d\d)Z$/,'T$1:00:00Z'));const clk=()=>{const e=document.getElementById('gClock');if(!e)return clearInterval(el._c);e.textContent='🕒 '+new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZone:'Asia/Tehran'}).format(new Date())};clk();el._c=setInterval(clk,1000);
+ const nowI=()=>{const h=(Date.now()-t0)/36e5;let b=0;I.steps.forEach((st,j)=>{if(Math.abs(st-h)<Math.abs(I.steps[b]-h))b=j});return b};
+ document.getElementById('gNow').onclick=()=>{i=nowI();R.value=i;show()};
+ /* 3D: the map tilts back like a table (light: one transform on one picture) */
+ let d3=false;document.getElementById('g3d').onclick=e=>{d3=!d3;e.currentTarget.classList.toggle('on',d3);img.style.transform=d3?'rotateX(38deg) scale(.92) translateY(-4%)':'none';img.style.boxShadow=d3?'0 40px 60px -20px rgba(0,0,0,.8)':'none'};
  const EXT=I.ext||'webp',url=()=>GURL+`${k}_${String(I.steps[i]).padStart(3,'0')}.${EXT}?r=${encodeURIComponent(I.run)}`;
  const show=()=>{img.src=url();const h=I.steps[i];const v=new Date(Date.parse(I.run.replace('Z',':00Z').replace(/T(\d\d):00:00Z$/,'T$1:00:00Z'))+h*36e5);document.getElementById('gH').textContent=`+${fa(h)}h`;
   document.getElementById('gN').textContent=`${T('اجرای','Run')} ${I.run} · ${isNaN(v)?'':new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}).format(v)} · ${(I.inputs||[]).join(' + ')}`;
@@ -4338,7 +4346,7 @@ async function openGrid(){let el=document.getElementById('v2fGridX');if(el)el.re
  document.getElementById('gDl').onclick=async()=>{try{const b=await (await fetch(url())).blob();const f=new File([b],`v2fall-${k}-${I.steps[i]}h.${EXT}`,{type:b.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'V2Fall'});return}
    if(typeof APP!=='undefined'&&APP&&APP.saveFile){const r=new FileReader();r.onload=()=>{try{APP.saveFile(f.name,f.type,String(r.result).split(',')[1])}catch(e){}};r.readAsDataURL(b);return}
    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}catch(e){toast(T('دانلود نشد','Download failed'))}};
- show()}
+ i=nowI();R.value=i;show()}
 window.v2fOpenGrid=openGrid;
 window.v2fOpenMap=openMap;
 /* what the weather AI is told about V2Fall (so «مدل V2Fall کجاست؟» gets a real answer) */

@@ -35,13 +35,13 @@ plt.rcParams['font.family'] = font_manager.FontProperties(fname=FONT).get_name()
 # ---- data ----
 def get(model, when=None):
     c = Client(source='ecmwf', model=model)
-    params = ['tp', '2t', '10u', '10v', 'msl']
+    params = ['tp', '2t', '10u', '10v', 'msl', 'tcc', 'mucape']
     f = f'/tmp/{model}.grib2'
     kw = {'date': when.strftime('%Y%m%d'), 'time': when.hour} if when else {}
     r = c.retrieve(type='fc', step=STEPS, param=params, target=f, **kw)  # AIFS from the same run as IFS, so the hours line up
     print(model, 'run', r.datetime)
     out = {}
-    for p, key in [('tp', 'tp'), ('2t', 't2m'), ('10u', 'u10'), ('10v', 'v10'), ('msl', 'msl')]:
+    for p, key in [('tp', 'tp'), ('2t', 't2m'), ('10u', 'u10'), ('10v', 'v10'), ('msl', 'msl'), ('tcc', 'tcc'), ('mucape', 'cape')]:
         try:
             ds = xr.open_dataset(f, engine='cfgrib', backend_kwargs={'filter_by_keys': {'shortName': p}, 'indexpath': ''})
             v = ds[list(ds.data_vars)[0]]
@@ -84,7 +84,7 @@ def mix(key, var):
     steps = sorted(set(a.step.values) & set(b.step.values))
     return wa * a.sel(step=steps) + wb * b.sel(step=steps)
 
-TP = mix('tp', 'p'); T2 = mix('t2m', 't'); U = mix('u10', 'w'); V = mix('v10', 'w'); P = mix('msl', 't')
+TP = mix('tp', 'p'); T2 = mix('t2m', 't'); U = mix('u10', 'w'); V = mix('v10', 'w'); P = mix('msl', 't'); CC = mix('tcc', 't'); CAPE = IFS.get('cape')
 lat = T2.latitude.values; lon = T2.longitude.values
 LON, LAT = np.meshgrid(lon, lat)
 
@@ -117,6 +117,8 @@ SNOW_L = [0.2, 0.5, 1, 2.5, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150
 SNOW_C = ['#e6e6e6', '#b4b4b4', '#bee6ff', '#8cc8ff', '#5aa0ff', '#2864f0', '#1e3cc8', '#5a1ea0', '#8c14b4', '#be14c8', '#e628c8', '#ff50c8', '#ff8cdc', '#ffbee6', '#ffdcf0', '#ffffff']
 TEMP_L = list(range(-30, 47, 3))
 TEMP_C = plt.get_cmap('turbo')(np.linspace(0.02, 0.98, len(TEMP_L) - 1))
+STORM_L = [1, 100, 250, 500, 750, 1000, 1500, 2000, 3000]
+STORM_C = ['#fff3b0', '#ffd166', '#ffa94d', '#ff7b39', '#f04438', '#c81e5a', '#8e1b7f', '#5b1a99']
 WIND_L = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120]
 WIND_C = ['#1e293b', '#2c5f8a', '#2a9d8f', '#8ac926', '#ffca3a', '#ff924c', '#ff595e', '#d62828', '#9d0208', '#6a040f', '#370617']
 
@@ -134,8 +136,11 @@ def frame(kind, i, data, extra=None):
     if kind == 'rain': cm, nm = cmap(RAIN_L, RAIN_C); title, unit = 'مجموع بارش', 'میلی‌متر'
     elif kind == 'snow': cm, nm = cmap(SNOW_L, SNOW_C); title, unit = 'مجموع برف (نسبت ۱۰ به ۱)', 'سانتی‌متر'
     elif kind == 'temp': cm, nm = ListedColormap(TEMP_C), BoundaryNorm(TEMP_L, len(TEMP_C)); title, unit = 'دمای ۲ متری و فشار سطح دریا', '°C'
-    else: cm, nm = cmap(WIND_L, WIND_C); title, unit = 'سرعت باد ۱۰ متری', 'کیلومتر بر ساعت'
-    d = np.ma.masked_less(data, RAIN_L[0] if kind in ('rain', 'snow') else -999)
+    elif kind == 'wind': cm, nm = cmap(WIND_L, WIND_C); title, unit = 'سرعت باد ۱۰ متری', 'کیلومتر بر ساعت'
+    elif kind == 'rain6': cm, nm = cmap(RAIN_L[:16], RAIN_C[:15]); title, unit = 'بارش ۶ ساعت گذشته', 'میلی‌متر'
+    elif kind == 'cloud': cm, nm = ListedColormap(plt.get_cmap('Greys')(np.linspace(0.05, 0.85, 10))), BoundaryNorm(list(range(0, 101, 10)), 10); title, unit = 'پوشش ابر', 'درصد'
+    else: cm, nm = cmap(STORM_L, STORM_C); title, unit = 'احتمال رعد و برق (انرژی همرفتی با بارش)', 'J/kg'
+    d = np.ma.masked_less(data, RAIN_L[0] if kind in ('rain', 'snow', 'rain6') else 1 if kind == 'storm' else -999)
     ax.pcolormesh(lon, lat, d, cmap=cm, norm=nm, shading='auto', transform=ccrs.PlateCarree(), alpha=.92)
     if extra is not None:
         cs = ax.contour(lon, lat, extra, levels=range(960, 1060, 4), colors='#111', linewidths=.7, transform=ccrs.PlateCarree())
@@ -164,7 +169,7 @@ def frame(kind, i, data, extra=None):
     Image.open('/tmp/f.png').convert('RGB').save(p, 'JPEG', quality=80, optimize=True, progressive=True)  # JPEG: Telegram and every phone take it
 
 steps = [int(s / np.timedelta64(1, 'h')) for s in TP.step.values]
-tp0 = None
+tp0 = None; prev_tp = None
 for i, h in enumerate(STEPS):
     if h not in steps: continue
     k = steps.index(h)
@@ -180,8 +185,16 @@ for i, h in enumerate(STEPS):
     frame('temp', i, t2, P.isel(step=k).values / 100 if P is not None else None)
     ws = np.hypot(U.isel(step=k).values, V.isel(step=k).values) * 3.6
     frame('wind', i, ws)
+    rain6 = np.clip(tp - (prev_tp if prev_tp is not None else tp), 0, None); prev_tp = tp
+    frame('rain6', i, rain6)
+    if CC is not None: frame('cloud', i, np.clip(CC.isel(step=k).values * (100 if float(CC.isel(step=k).max()) <= 1.01 else 1), 0, 100))
+    if CAPE is not None:
+        try:
+            cp = CAPE.sel(step=CAPE.step.values[min(k, len(CAPE.step) - 1)]).values
+            frame('storm', i, np.where(rain6 > 0.5, cp, 0))
+        except Exception as e: print('storm frame', e)
     print('hour', h, 'done', flush=True)
-json.dump({'model': 'V2Fall', 'ext': 'jpg', 'run': RUN.strftime('%Y-%m-%dT%HZ'), 'steps': [h for h in STEPS if h in steps], 'kinds': ['rain', 'snow', 'temp', 'wind'],
+json.dump({'model': 'V2Fall', 'ext': 'jpg', 'run': RUN.strftime('%Y-%m-%dT%HZ'), 'steps': [h for h in STEPS if h in steps], 'kinds': ['rain', 'snow', 'rain6', 'temp', 'cloud', 'storm', 'wind'],
            'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'inputs': ['ECMWF IFS 0.25°', 'ECMWF AIFS'] if AI else ['ECMWF IFS 0.25°']},
           open(os.path.join(OUT, 'index.json'), 'w'))
 print('maps:', len(glob.glob(os.path.join(OUT, '*.jpg'))))
