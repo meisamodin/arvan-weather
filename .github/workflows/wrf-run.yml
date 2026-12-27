@@ -1,0 +1,73 @@
+name: WRF Iran run
+# Arvan Weather's own WRF run over Iran: every day from the 00 UTC GFS, 18 km grid, 48 hours.
+# geogrid → GFS (cut to the region on NOMADS) → Python to WPS format → metgrid → real → wrf (4 cores) → tiles.
+# The tiles go to the orphan branch «wrf-data» (replaced each day, no history), read by the app through
+# raw.githubusercontent.com. Programs come from the «wrf-bin» release (wrf-build.yml).
+on:
+  schedule:
+    - cron: '35 4 * * *'   # GFS 00z is complete on NOMADS by ~04:00 UTC
+  workflow_dispatch:
+    inputs:
+      hours: { description: 'forecast hours', default: '48' }
+      cycle: { description: 'GFS cycle YYYYMMDDHH (empty = today 00)', default: '' }
+permissions:
+  contents: write
+concurrency: { group: wrf-run, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnetcdff7 libnetcdf19t64 netcdf-bin mpich libgfortran5 libpng16-16t64 >/dev/null 2>&1 || sudo apt-get install -y -qq libnetcdf-dev libnetcdff-dev netcdf-bin mpich libpng-dev >/dev/null
+          pip install -q --break-system-packages pywinter cfgrib eccodes xarray netCDF4 scipy numpy 2>&1 | tail -2
+      - name: Programs
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p ~/m && cd ~/m && gh release download wrf-bin -p wrf-bin.tgz -R "$GITHUB_REPOSITORY" && tar xzf wrf-bin.tgz && cat VERSION
+      - name: Geography (cached)
+        uses: actions/cache@v4
+        with: { path: ~/geog, key: wps-geog-low-v1 }
+      - name: Geography download
+        run: |
+          [ -d ~/geog/WPS_GEOG_LOW_RES ] && exit 0
+          mkdir -p ~/geog && cd ~/geog && curl -sSL https://www2.mmm.ucar.edu/wrf/src/wps_files/geog_low_res_mandatory.tar.gz | tar xz && ls
+      - name: GFS
+        run: |
+          C="${{ inputs.cycle }}"; [ -n "$C" ] || C=$(date -u +%Y%m%d)00; H="${{ inputs.hours || '48' }}"
+          echo "CYC=$C" >> $GITHUB_ENV; echo "HRS=$H" >> $GITHUB_ENV
+          D=${C:0:8}; Z=${C:8:2}; mkdir -p ~/gfs && cd ~/gfs
+          for f in $(seq 0 3 $H); do F=$(printf %03d $f)
+            U="https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?dir=%2Fgfs.$D%2F$Z%2Fatmos&file=gfs.t${Z}z.pgrb2.0p25.f$F&all_lev=on&all_var=on&subregion=&leftlon=33&rightlon=76&toplat=47&bottomlat=16"
+            for t in 1 2 3 4; do curl -sSf -m 180 -o gfs.f$F "$U" && break; sleep 20; done
+            [ -s gfs.f$F ] || { echo "GFS f$F missing"; exit 1; }
+          done; ls -la | head; du -sh .
+      - name: WPS
+        run: |
+          cd ~/m/wps && C=$CYC
+          S=$(date -u -d "${C:0:8} ${C:8:2}" +%Y-%m-%d_%H:00:00); E=$(date -u -d "${C:0:8} ${C:8:2} +$HRS hours" +%Y-%m-%d_%H:00:00)
+          G=$(ls -d ~/geog/WPS_GEOG* | head -1)
+          sed "s#@START@#$S#; s#@END@#$E#; s#@GEOG@#$G#" $GITHUB_WORKSPACE/wrf/namelist.wps.in > namelist.wps
+          ./geogrid.exe > geogrid.log 2>&1; tail -3 geogrid.log; ls geo_em.d01.nc
+          python3 $GITHUB_WORKSPACE/wrf/gfs2int.py ~/gfs $C . 2>&1 | tail -5
+          ./metgrid.exe > metgrid.log 2>&1; tail -3 metgrid.log; ls met_em.d01.* | wc -l
+      - name: WRF
+        run: |
+          cd ~/m/wrf && C=$CYC
+          ln -sf ~/m/wps/met_em.d01.* .
+          NL=$(ncdump -h $(ls met_em.d01.* | head -1) | grep -oP 'num_metgrid_levels = \K[0-9]+')
+          E=$(date -u -d "${C:0:8} ${C:8:2} +$HRS hours" +'%Y %m %d %H')
+          set -- $E
+          sed "s/@HOURS@/$HRS/; s/@SY@/${C:0:4}/; s/@SM@/${C:4:2}/; s/@SD@/${C:6:2}/; s/@SH@/${C:8:2}/; s/@EY@/$1/; s/@EM@/$2/; s/@ED@/$3/; s/@EH@/$4/; s/@NLEV@/$NL/" $GITHUB_WORKSPACE/wrf/namelist.input.in > namelist.input
+          mpirun -np 4 ./real.exe; tail -2 rsl.error.0000; ls wrfinput_d01 wrfbdy_d01
+          start=$(date +%s); mpirun -np 4 ./wrf.exe; tail -3 rsl.error.0000; echo "wrf took $(( ($(date +%s)-start)/60 )) min"
+          ls -la wrfout_d01_*
+      - name: Tiles
+        run: |
+          python3 $GITHUB_WORKSPACE/wrf/post.py ~/m/wrf $CYC ~/tiles
+          cd ~/tiles && git init -q -b wrf-data && git add -A && git -c user.name=odin -c user.email=odin@users.noreply.github.com commit -qm "WRF run $CYC"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" wrf-data
+          echo "published $(ls | wc -l) files"
