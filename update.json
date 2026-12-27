@@ -1,12 +1,12 @@
 {
- "versionCode": 1045,
+ "versionCode": 1046,
  "versionName": "1.55.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1045/ArvanWeather.apk",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1046/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "V2Fall model in the app: card (learned blend of 13 models, station-tested), hazards (heat, cold, snow, rain, wind, dust), picture, map of Iran",
+ "notes": "1.55: no flicker or 3D tilt when moving between pages; models tab no longer jumps down",
  "force": false,
- "size": 2570681
+ "size": 2571017
 }
