@@ -1,12 +1,12 @@
 {
- "versionCode": 1108,
- "versionName": "1.88.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1108/ArvanWeather.apk",
+ "versionCode": 1109,
+ "versionName": "1.89.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1109/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🌧️ ستون‌های «بارش ۲ ساعت آینده» دیگر همه یک‌اندازه نیستند: وقتی داده‌ی ۱۵ دقیقه‌ای یکنواخت است، شدت هر ربع ساعت از پیش‌بینی ساعتی (مقدار × احتمال) ساخته می‌شود و باران سبک هم شکل دارد",
+ "notes": "• 📲 در اندروید، سایت دیگر «نصب برنامه»ی خود کروم را پیشنهاد نمی‌دهد (که در ایران اغلب خراب نصب می‌شد یا مخفی می‌ماند)؛ فقط فایل نصبی خود برنامه",
  "force": false,
- "size": 2764567
+ "size": 2765087
 }
