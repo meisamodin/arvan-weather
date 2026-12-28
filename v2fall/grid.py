@@ -302,6 +302,7 @@ def radar_frame2(h, rate, cloud, t2, cape, name, u=None, v_=None):
     # and where the map sits in the picture (fractions from the top-left)
     try:
         bb = ax.get_position(); G = []
+        print('fx', h, 'r', r.shape, 'lat', len(lat), lat[0], lat[-1], 'lon', len(lon), lon[0], lon[-1], 'max', round(float(np.nanmax(r)), 2), 'wet', round(float((r > .12).mean()), 3), flush=True)
         for la in np.arange(BOX[3] - .25, BOX[2], -.5):
             yi = int(np.abs(lat - la).argmin()); row = ''
             for lo in np.arange(BOX[0] + .25, BOX[1], .5):
