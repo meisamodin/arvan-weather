@@ -1,12 +1,12 @@
 {
- "versionCode": 1107,
- "versionName": "1.87.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1107/ArvanWeather.apk",
+ "versionCode": 1108,
+ "versionName": "1.88.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1108/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🌦️ باران سبک هم درست تشخیص داده می‌شود: وقتی احتمال بارش بالاست و کمی می‌بارد، صفحه بارانی می‌شود نه «ابری»\n• 🟤 «گرد و غبار» دیگر هنگام باران یا هوای مرطوب نشان داده نمی‌شود",
+ "notes": "• 🌧️ ستون‌های «بارش ۲ ساعت آینده» دیگر همه یک‌اندازه نیستند: وقتی داده‌ی ۱۵ دقیقه‌ای یکنواخت است، شدت هر ربع ساعت از پیش‌بینی ساعتی (مقدار × احتمال) ساخته می‌شود و باران سبک هم شکل دارد",
  "force": false,
- "size": 2763879
+ "size": 2764567
 }
