@@ -236,8 +236,72 @@ def radar_frame(h, rate, cloud, t2, cape):
     Image.open('/tmp/f.png').convert('RGB').save(os.path.join(OUT, f'radar_{h:03d}.jpg'), 'JPEG', quality=80, optimize=True, progressive=True)
     fig.patch.set_facecolor('white')
 
+# ---- 29 Dec (owner: «ابرها مثل اگه بارون بودن بارونی نشون بده، جای بارون بیشتر شدیدتر؛ اول یه نمونه عکس بده») ----
+# Forecast radar, style 2: soft white clouds by cover, rain as a smooth radar field (light green → yellow → orange → red →
+# purple, feathered edges, stronger = more colour), snow in its own icy palette, mixed rain/snow pink, bolts where storms.
+# Built only for a sample (SAMPLE=1) until the owner approves it.
+from scipy.ndimage import gaussian_filter as _gf, zoom as _zm
+from matplotlib.colors import LinearSegmentedColormap as _LSC
+R2 = _LSC.from_list('r2', [(0, '#9be7a1'), (.12, '#3fbf5f'), (.28, '#1f9d3a'), (.42, '#f6e05e'), (.56, '#f59e0b'), (.7, '#ef4444'), (.84, '#b91c1c'), (1, '#c026d3')])
+S2 = _LSC.from_list('s2', [(0, '#bfe3ff'), (.35, '#7cc4ff'), (.6, '#c7d2fe'), (.8, '#e9d5ff'), (1, '#ffffff')])
+M2 = _LSC.from_list('m2', [(0, '#fbcfe8'), (1, '#db2777')])
+def _smooth(a, sig=1.1):
+    return _gf(_zm(np.nan_to_num(np.asarray(a, dtype=float)), UP, order=3), sig * UP / 2)
+def radar_frame2(h, rate, cloud, t2, cape, name):
+    fig.clf()
+    ax = fig.add_axes([0.01, 0.12, 0.98, 0.80], projection=ccrs.PlateCarree())
+    ax.set_extent(BOX, ccrs.PlateCarree())
+    ax.add_feature(cf.LAND.with_scale('50m'), facecolor='#243142'); ax.add_feature(cf.OCEAN.with_scale('50m'), facecolor='#0f1b2d')
+    ext = [lon.min(), lon.max(), lat.min(), lat.max()]
+    if cloud is not None:
+        c = np.clip(_smooth(cloud, 1.6) / 100, 0, 1)
+        ax.imshow(np.dstack([np.full_like(c, .93), np.full_like(c, .95), np.full_like(c, .98), (c ** 1.3) * .62]), origin='lower', extent=ext, transform=ccrs.PlateCarree(), interpolation='bilinear', zorder=2)
+    r = np.clip(_smooth(rate, 0.9), 0, None); tt = _smooth(t2, 1.0)
+    # intensity on a log scale: 0.1 mm/h → 0, 30 mm/h → 1; transparency grows from 0.08 to 1 mm/h, so the edges feather
+    v = np.clip(np.log10(np.maximum(r, 1e-3) / 0.1) / np.log10(300), 0, 1)
+    a = np.clip((r - 0.08) / 0.9, 0, 1) ** .8 * .95
+    snow = np.clip((0.5 - tt) / 1.5, 0, 1); mix = np.clip(1 - np.abs(tt - 0.8) / 1.0, 0, 1) * (1 - snow)
+    rgb = R2(v)[..., :3] * (1 - snow[..., None]) + S2(v)[..., :3] * snow[..., None]
+    rgb = rgb * (1 - mix[..., None] * .6) + M2(v)[..., :3] * (mix[..., None] * .6)
+    ax.imshow(np.dstack([rgb, a]), origin='lower', extent=ext, transform=ccrs.PlateCarree(), interpolation='bilinear', zorder=3)
+    if cape is not None:
+        cu = up(cape); ru = up(rate)
+        m = ((cu >= 150) & (ru >= 0.8)) | ((cu >= 400) & (ru >= 0.4))
+        yy, xx = np.where(m)
+        if len(yy):
+            LU, AU = grid_up(); seen = {}
+            for y_, x_ in zip(yy, xx):
+                key = (int(AU[y_] / 0.9), int(LU[x_] / 0.9)); w = cu[y_, x_] * ru[y_, x_]
+                if key not in seen or w > seen[key][0]: seen[key] = (w, y_, x_)
+            pts = sorted(seen.values(), reverse=True)[:45]
+            ax.scatter([LU[x_] for _, _, x_ in pts], [AU[y_] for _, y_, _ in pts], marker=BOLT, s=110, color='#fde047', edgecolors='#422006', linewidths=.6, transform=ccrs.PlateCarree(), zorder=6)
+    ax.add_feature(cf.COASTLINE.with_scale('50m'), linewidth=.7, edgecolor='#cbd5e1', zorder=4)
+    ax.add_feature(cf.BORDERS.with_scale('50m'), linewidth=1, edgecolor='#e2e8f0', zorder=4)
+    ax.add_feature(cf.NaturalEarthFeature('cultural', 'admin_1_states_provinces_lines', '10m', facecolor='none'), linewidth=.35, edgecolor='#94a3b8', zorder=4)
+    for n, la, lo in CAP:
+        ax.plot(lo, la, 'o', ms=2.6, color='#f8fafc', transform=ccrs.PlateCarree(), zorder=5)
+        ax.text(lo + .12, la + .1, fa(n), fontsize=7.5, color='#f8fafc', transform=ccrs.PlateCarree(), zorder=5, path_effects=[__import__('matplotlib.patheffects', fromlist=['x']).withStroke(linewidth=2, foreground='#0b1220')])
+    valid = RUN + dt.timedelta(hours=h)
+    fig.patch.set_facecolor('#0b1220')
+    fig.text(0.985, 0.955, 'V2Fall · Forecast Radar', ha='right', fontsize=14, weight='bold', color='#f1f5f9')
+    fig.text(0.985, 0.925, 'clouds · rain by strength · snow · lightning', ha='right', fontsize=9, color='#94a3b8')
+    fig.text(0.015, 0.955, f'Tehran {valid + dt.timedelta(hours=3.5):%a %d %b  %H:%M}', ha='left', fontsize=11, color='#e2e8f0', weight='bold')
+    fig.text(0.015, 0.925, f'+{h} h from the {RUN:%HZ %d %b} run', ha='left', fontsize=9, color='#94a3b8')
+    for i_, (cm_, lab) in enumerate([(R2, 'rain  mm/h'), (S2, 'snow')]):
+        cx = fig.add_axes([0.06 + i_ * 0.47, 0.06, 0.41, 0.018]); cx.imshow(np.linspace(0, 1, 256)[None, :], aspect='auto', cmap=cm_); cx.set_yticks([])
+        cx.set_xticks([0, 64, 128, 192, 255]); cx.set_xticklabels(['0.1', '0.4', '1.7', '7', '30'] if i_ == 0 else ['light', '', 'moderate', '', 'heavy'], fontsize=7, color='#cbd5e1')
+        for sp in cx.spines.values(): sp.set_visible(False)
+        fig.text(0.06 + i_ * 0.47, 0.085, lab, fontsize=8, color='#e2e8f0')
+    fig.text(0.5, 0.008, 'Arvan Weather · V2Fall model', ha='center', fontsize=8, color='#94a3b8')
+    fig.savefig('/tmp/f2.png', dpi=110, facecolor=fig.get_facecolor())
+    from PIL import Image
+    Image.open('/tmp/f2.png').convert('RGB').save(name, 'JPEG', quality=86, optimize=True, progressive=True)
+    fig.patch.set_facecolor('white')
+SAMPLE = os.environ.get('SAMPLE') == '1'
+
 steps = [int(s / np.timedelta64(1, 'h')) for s in TP.step.values]
 tp0 = None; prev_tp = None; TPH = {}; RADAR = []
+SAMP = []
 for h in steps:
     k = steps.index(h)
     if h <= 72:
@@ -248,8 +312,12 @@ for h in steps:
         if CAPE is not None:
             try: cp = CAPE.isel(step=min(k, len(CAPE.step) - 1)).values
             except Exception: cp = None
+        if SAMPLE:
+            if h > 0: SAMP.append((float((rate > 0.3).sum()) + float(((rate > 0.3) & (T2.isel(step=k).values < 274)).sum()) * 3, h, rate, cc, T2.isel(step=k).values - 273.15, cp))
+            continue
         if h > 0:
             radar_frame(h, rate, cc, T2.isel(step=k).values - 273.15, cp); RADAR.append(h)
+    if SAMPLE: continue
     if h % 6 or h not in STEPS: continue
     i = STEPS.index(h)
     tp = TP.isel(step=k).values * 1000  # m → mm, accumulated from the start
@@ -273,6 +341,12 @@ for h in steps:
             frame('storm', i, np.where(rain6 > 0.5, cp, 0))
         except Exception as e: print('storm frame', e)
     print('hour', h, 'done', flush=True)
+if SAMPLE:
+    os.makedirs(OUT, exist_ok=True)
+    for _, h, rate, cc, t2, cp in sorted(SAMP, key=lambda x: -x[0])[:4]:
+        radar_frame2(h, rate, cc, t2, cp, os.path.join(OUT, f'new_{h:03d}.jpg'))
+        radar_frame(h, rate, cc, t2, cp); os.replace(os.path.join(OUT, f'radar_{h:03d}.jpg'), os.path.join(OUT, f'old_{h:03d}.jpg'))
+    print('sample frames:', sorted(os.listdir(OUT))); sys.exit(0)
 # ---- the daily field for the app's map (every 0.25° cell, not only the cities): high, low, rain, snow, wind gusts
 # per Tehran day, one byte each — v2f_daily.bin, described in index.json «daily»
 DAILY = None
