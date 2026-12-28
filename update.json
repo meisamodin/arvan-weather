@@ -1,12 +1,12 @@
 {
- "versionCode": 1112,
- "versionName": "1.92.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1112/ArvanWeather.apk",
+ "versionCode": 1113,
+ "versionName": "1.93.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1113/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🏔️ منظره‌ها (دکمه‌ی 🎨) سه‌بعدی شدند: تپه، کوهستان، شهر، کویر و دریا حالا درست دیده می‌شوند، در سه لایه‌ی دور و میانه و نزدیک با نور و سایه، و با کج کردن گوشی جابه‌جا می‌شوند",
+ "notes": "• 🛠 منظره‌ها درست شدند: انتخاب «کلاسیک» دیگر صفحه را به هم نمی‌ریزد و نوار خاکستری بالای دریا برداشته شد",
  "force": false,
- "size": 2777411
+ "size": 2777611
 }
