@@ -1,12 +1,12 @@
 {
- "versionCode": 1106,
- "versionName": "1.86.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1106/ArvanWeather.apk",
+ "versionCode": 1107,
+ "versionName": "1.87.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1107/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🌧️ باران طبیعی‌تر: لایه‌های دور و نزدیک، کج شدن با باد واقعی و تندباد، شتک و موج قطره‌ها روی زمین و مه در باران شدید\n• ⚡ رعد و برق واقعی‌تر: صاعقه‌ی شاخه‌دار با درخشش و چشمک‌زدن، روشن شدن آسمان و برق‌های پنهان در ابر\n• 🛰️ نقشه‌های V2Fall: ⚡ آذرخش زنده‌ی یک ساعت گذشته از ماهواره روی رادار، زوم با دو انگشت و 🎞 خروجی ۶ تا ۴۸ ساعت به‌صورت یک عکس یا ویدیو\n• 📲 سایت روی گوشی اندروید حالا مستقیم پیشنهاد نصب اپ را می‌دهد\n• 🔢 تعداد روزهای پیش‌بینی هر مدل خواناتر شد\n• ❄️ برف و 💨 باد زیباتر: دانه‌های برف با عمق و چرخش، رگه‌های نرم باد و برگ‌هایی که در هوا می‌چرخند",
+ "notes": "• 🌦️ باران سبک هم درست تشخیص داده می‌شود: وقتی احتمال بارش بالاست و کمی می‌بارد، صفحه بارانی می‌شود نه «ابری»\n• 🟤 «گرد و غبار» دیگر هنگام باران یا هوای مرطوب نشان داده نمی‌شود",
  "force": false,
- "size": 2763407
+ "size": 2763879
 }
