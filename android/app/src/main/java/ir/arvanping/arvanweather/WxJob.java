@@ -328,8 +328,12 @@ public class WxJob {
             if (o.optBoolean("rain", true) && !wet(code)) {
                 JSONObject m = d.optJSONObject("minutely_15");
                 JSONArray mp = m == null ? null : m.optJSONArray("precipitation");
+                // 28 Dec: outside Europe the 15-minute rain is the hourly total spread evenly (0.2 mm/h → 0.05 a quarter), so light
+                // rain never reached 0.1 — a quarter counts from 0.05 when that hour's chance is 55% or more
+                JSONArray hpp = hr.optJSONArray("precipitation_probability");
                 if (mp != null) for (int i = 1; i < mp.length(); i++) {
-                    if (mp.optDouble(i, 0) >= 0.1) {
+                    int hi = Math.max(0, Math.min(start - 1 + (i * 15) / 60, ht.length() - 1));
+                    if (mp.optDouble(i, 0) >= 0.1 || (mp.optDouble(i, 0) >= 0.05 && hpp != null && hpp.optInt(hi, 0) >= 55)) {
                         if (once(sp, "rain", 3)) notify(c, 702, "🌧️ بارش نزدیک است" + where, "حدود " + fa(String.valueOf(i * 15)) + " دقیقه‌ی دیگر بارش شروع می‌شود. چتر یادت نره ☂️");
                         break;
                     }
@@ -401,7 +405,7 @@ public class WxJob {
                 JSONArray mp = m == null ? null : m.optJSONArray("precipitation");
                 if (mp != null) for (int i = 1; i < Math.min(mp.length(), 7); i++) {
                     boolean dry = true;
-                    for (int j = i; j < mp.length(); j++) if (mp.optDouble(j, 0) >= 0.1) { dry = false; break; }
+                    for (int j = i; j < mp.length(); j++) if (mp.optDouble(j, 0) >= 0.03) { dry = false; break; } // 28 Dec: light rain (0.05 a quarter) is not «stopped»
                     if (dry) {
                         if (once(sp, "stop", 3)) notify(c, 709, "🌤️ بارش بند می‌آید" + where, "طبق پیش‌بینی، حدود " + fa(String.valueOf(i * 15)) + " دقیقه‌ی دیگر بارش قطع می‌شود.");
                         break;
