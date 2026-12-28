@@ -1,12 +1,12 @@
 {
- "versionCode": 1114,
- "versionName": "1.94.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1114/ArvanWeather.apk",
+ "versionCode": 1115,
+ "versionName": "1.95.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1115/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🗺️ نقشه‌های V2Fall دیگر گیر نمی‌کنند: از نشانی خود ما می‌آیند (نه گیت‌هاب که در ایران کند یا بسته است) و اگر داده نرسد، پیام می‌دهد",
+ "notes": "• ✨ باز کردن و به‌روز شدن برنامه دیگر پرش ندارد: صفحه وقتی کامل آماده شد با یک انیمیشن نرم ظاهر می‌شود و هنگام به‌روزرسانی، اطلاعات تازه همان‌جا آرام جایگزین می‌شوند",
  "force": false,
- "size": 2778431
+ "size": 2779859
 }
