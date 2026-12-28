@@ -1,12 +1,12 @@
 {
- "versionCode": 1111,
- "versionName": "1.91.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1111/ArvanWeather.apk",
+ "versionCode": 1112,
+ "versionName": "1.92.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1112/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 👥 لایه‌ی تازه‌ی نقشه: «گزارش مردم» — اینکه مردم هر جای کشور در ۲ ساعت اخیر گفته‌اند هوا چطور است\n• 🧩 ویجت تازه: «بارش ۲ ساعت آینده» با ستون‌های هر ۱۵ دقیقه روی صفحه‌ی اصلی گوشی\n• 🔔 اعلان تازه: وقتی مدل‌ها چیزی نشان نمی‌دهند ولی بیشتر مردم اطراف می‌گویند باران یا برف می‌آید، خبرت می‌کنیم\n• ☔ «نم‌نم باران شدید» حالا «نم‌نم پیوسته» نوشته می‌شود",
+ "notes": "• 🏔️ منظره‌ها (دکمه‌ی 🎨) سه‌بعدی شدند: تپه، کوهستان، شهر، کویر و دریا حالا درست دیده می‌شوند، در سه لایه‌ی دور و میانه و نزدیک با نور و سایه، و با کج کردن گوشی جابه‌جا می‌شوند",
  "force": false,
- "size": 2773539
+ "size": 2777411
 }
