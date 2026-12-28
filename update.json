@@ -1,12 +1,12 @@
 {
- "versionCode": 1103,
- "versionName": "1.83.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1103/ArvanWeather.apk",
+ "versionCode": 1104,
+ "versionName": "1.84.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1104/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• ⬇️ به‌روزرسانی مثل V2Fall: حلقه‌ی پیشرفت دور آیکن، ادامه در پس‌زمینه با یک دکمه‌ی کوچک، لغو، دانلود با مرورگر و کپی لینک\n• ✨ صفحه‌ی «تغییرات نسخه» مرتب‌تر شد، نسخه‌های قبلی هم زیرش هست و دیگر روی صفحه‌ی خالی باز نمی‌شود",
+ "notes": "• 🌧️ وقتی همین الان باران می‌بارد، صحنه و تم بارانی می‌شود حتی اگر کد ساعتی مدل «ابری» باشد (بارش ۱۵ دقیقه‌ای مدل‌ها هم حساب می‌شود) و هر ۱۰ دقیقه دوباره بررسی می‌شود\n• 🟤 باران دیگر زیر آسمان قهوه‌ای گرد و خاک پنهان نمی‌شود",
  "force": false,
- "size": 2747219
+ "size": 2748287
 }
