@@ -184,6 +184,8 @@ def frame(kind, i, data, extra=None):
     from PIL import Image
     Image.open('/tmp/f.png').convert('RGB').save(p, 'JPEG', quality=80, optimize=True, progressive=True)  # JPEG: Telegram and every phone take it
 
+from matplotlib.path import Path as _Path
+BOLT = _Path([(0.15, 1.0), (-0.35, 0.05), (0.0, 0.05), (-0.2, -1.0), (0.45, 0.2), (0.08, 0.2), (0.4, 1.0), (0.15, 1.0)])  # a lightning-bolt marker
 RADAR_L = [0.1, 0.3, 0.6, 1, 2, 3, 5, 8, 12, 20, 30]
 RADAR_C = ['#7fd4ff', '#38a8ff', '#1f6fff', '#21c45d', '#a3e635', '#facc15', '#fb923c', '#ef4444', '#be123c', '#a21caf']
 SNOWR_C = ['#e0f2fe', '#c7d2fe', '#a5b4fc', '#c084fc', '#e879f9', '#f0abfc', '#fbcfe8', '#ffffff', '#ffffff', '#ffffff']
@@ -200,11 +202,21 @@ def radar_frame(h, rate, cloud, t2, cape):
     ax.pcolormesh(LU, AU, np.ma.masked_where((rate < RADAR_L[0]) | snow, rate), cmap=ListedColormap(RADAR_C), norm=nm, shading='auto', transform=ccrs.PlateCarree())
     ax.pcolormesh(LU, AU, np.ma.masked_where((rate < RADAR_L[0]) | ~snow, rate), cmap=ListedColormap(SNOWR_C), norm=nm, shading='auto', transform=ccrs.PlateCarree())
     if cape is not None:
-        m = (up(cape) > 400) & (rate > 0.8)
+        # 28 Dec: winter storms over the Zagros and Iraq flash with little CAPE (100–300 J/kg); «>400 and >0.8 mm/h» marked
+        # one point while the whole band was lightning — now storm energy where it really rains, and a bolt, not a star
+        cu = up(cape)
+        m = ((cu >= 100) & (rate >= 0.5)) | ((cu >= 300) & (rate >= 0.25))
         yy, xx = np.where(m)
         if len(yy):
-            sel = np.arange(len(yy))[:: max(1, len(yy) // 60)]
-            ax.scatter(LU[xx[sel]], AU[yy[sel]], marker='*', s=55, color='#fde047', edgecolors='#713f12', linewidths=.5, transform=ccrs.PlateCarree(), zorder=5)
+            # one bolt per ~0.6° box, the strongest there, so a long band gets bolts along all of it (not 60 in one corner)
+            seen = {}
+            for y_, x_ in zip(yy, xx):
+                key = (int(AU[y_, x_] / 0.6) if AU.ndim == 2 else int(AU[y_] / 0.6), int(LU[y_, x_] / 0.6) if LU.ndim == 2 else int(LU[x_] / 0.6))
+                v = cu[y_, x_] * rate[y_, x_]
+                if key not in seen or v > seen[key][0]: seen[key] = (v, y_, x_)
+            pts = sorted(seen.values(), reverse=True)[:90]
+            px = [LU[y_, x_] if LU.ndim == 2 else LU[x_] for _, y_, x_ in pts]; py = [AU[y_, x_] if AU.ndim == 2 else AU[y_] for _, y_, x_ in pts]
+            ax.scatter(px, py, marker=BOLT, s=150, color='#fde047', edgecolors='#713f12', linewidths=.6, transform=ccrs.PlateCarree(), zorder=6)
     ax.add_feature(cf.COASTLINE.with_scale('50m'), linewidth=.7, edgecolor='#94a3b8')
     ax.add_feature(cf.BORDERS.with_scale('50m'), linewidth=.9, edgecolor='#cbd5e1')
     ax.add_feature(cf.NaturalEarthFeature('cultural', 'admin_1_states_provinces_lines', '10m', facecolor='none'), linewidth=.35, edgecolor='#64748b')
@@ -214,7 +226,7 @@ def radar_frame(h, rate, cloud, t2, cape):
     valid = RUN + dt.timedelta(hours=h)
     fig.patch.set_facecolor('#0b1220')
     fig.text(0.985, 0.955, 'V2Fall · Forecast Radar (clouds, rain, snow, lightning)', ha='right', fontsize=13, weight='bold', color='#f1f5f9')
-    fig.text(0.985, 0.925, '3-hour precipitation rate (mm/h) · blue to red rain, purple/white snow · * thunderstorm risk', ha='right', fontsize=8.5, color='#94a3b8')
+    fig.text(0.985, 0.925, '3-hour precipitation rate (mm/h) · blue to red rain, purple/white snow · yellow bolt = thunderstorm risk', ha='right', fontsize=8.5, color='#94a3b8')
     fig.text(0.015, 0.955, f'Init {RUN:%HZ %d %b %Y}  ·  Hour {h}', ha='left', fontsize=10, color='#e2e8f0')
     fig.text(0.015, 0.925, f'Valid {valid:%HZ %a %d %b}  ·  Tehran {valid + dt.timedelta(hours=3.5):%H:%M}', ha='left', fontsize=9, color='#94a3b8')
     cax = fig.add_axes([0.06, 0.045, 0.88, 0.02]); cb = fig.colorbar(plt.cm.ScalarMappable(norm=nm, cmap=ListedColormap(RADAR_C)), cax=cax, orientation='horizontal'); cb.ax.tick_params(labelsize=7, colors='#cbd5e1')

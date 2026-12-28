@@ -2,8 +2,10 @@ name: V2Fall maps
 # Twice a day, when ECMWF's 00 and 12 UTC open data is out: V2Fall maps over Iran every 6 hours to 360 hours
 # (v2fall/grid.py) — total rain, total snow (10:1), temperature + pressure, wind — on the orphan branch «v2fall-maps».
 on:
+  # 28 Dec: GitHub skipped the 08:40 run and started the 20:40 one 3½ hours late, so the maps were a run behind —
+  # now it looks every two hours and only builds when ECMWF has a run the maps do not have yet
   schedule:
-    - cron: '40 8,20 * * *'
+    - cron: '23 1-23/2 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,13 +16,25 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: New run?
+        id: chk
+        run: |
+          pip install -q --break-system-packages ecmwf-opendata >/dev/null 2>&1 || true
+          have=$(curl -sf "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/v2fall-maps/index.json" | jq -r .run 2>/dev/null || echo none)
+          new=$(python3 -c "from ecmwf.opendata import Client; print(Client(source='ecmwf', model='ifs').latest(type='fc', step=360, param='2t').strftime('%Y-%m-%dT%HZ'))" 2>/dev/null || echo unknown)
+          echo "maps have $have · ECMWF has $new"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || { [ "$new" != "unknown" ] && [ "$have" != "$new" ]; }; then echo go=1 >> $GITHUB_OUTPUT; else echo go=0 >> $GITHUB_OUTPUT; fi
       - uses: actions/cache@v4
+        if: steps.chk.outputs.go == '1'
         with: { path: ~/.local/share/cartopy, key: cartopy-ne-v1 }
       - name: Tools
+        if: steps.chk.outputs.go == '1'
         run: pip install -q --break-system-packages "matplotlib>=3.10" ecmwf-opendata cfgrib eccodes xarray numpy matplotlib cartopy arabic-reshaper python-bidi pillow scipy 2>&1 | tail -2
       - name: Maps
+        if: steps.chk.outputs.go == '1'
         run: python3 v2fall/grid.py ~/maps
       - name: Publish
+        if: steps.chk.outputs.go == '1'
         run: |
           cd ~/maps && git init -q -b v2fall-maps && git add -A && git -c user.name=odin -c user.email=odin@users.noreply.github.com commit -qm "V2Fall maps $(jq -r .run index.json)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" v2fall-maps
