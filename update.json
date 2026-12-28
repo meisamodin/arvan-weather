@@ -1,12 +1,12 @@
 {
- "versionCode": 1096,
- "versionName": "1.76.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1096/ArvanWeather.apk",
+ "versionCode": 1097,
+ "versionName": "1.77.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1097/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 📏 دکمه‌ی «نمایش همه» دیگر روی متن نمی‌افتد و زیر کارت می‌نشیند؛ کپسول‌های دسته‌بندی بالای صفحه هنگام اسکرول پس‌زمینه‌ی مات و خوانا دارند",
+ "notes": "• 📈 در نمودار ساعتی می‌توانی چند مورد (مثلاً دما و باد و بارش) را با هم انتخاب کنی تا روی هم نشان داده شوند؛ هر کدام رنگ و مقیاس خودش را دارد",
  "force": false,
- "size": 2733455
+ "size": 2734115
 }
