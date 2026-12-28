@@ -1,12 +1,12 @@
 {
- "versionCode": 1113,
- "versionName": "1.93.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1113/ArvanWeather.apk",
+ "versionCode": 1114,
+ "versionName": "1.94.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1114/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🛠 منظره‌ها درست شدند: انتخاب «کلاسیک» دیگر صفحه را به هم نمی‌ریزد و نوار خاکستری بالای دریا برداشته شد",
+ "notes": "• 🗺️ نقشه‌های V2Fall دیگر گیر نمی‌کنند: از نشانی خود ما می‌آیند (نه گیت‌هاب که در ایران کند یا بسته است) و اگر داده نرسد، پیام می‌دهد",
  "force": false,
- "size": 2777611
+ "size": 2778431
 }
