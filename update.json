@@ -1,12 +1,12 @@
 {
- "versionCode": 1099,
- "versionName": "1.79.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1099/ArvanWeather.apk",
+ "versionCode": 1100,
+ "versionName": "1.80.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1100/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• ↕️ ترتیب کارت‌های صفحه‌ی اصلی را با کشیدن عوض کن (دکمه‌ی «ترتیب کارت‌ها» پایین صفحه)\n• 📊 نمودار روزانه‌ی ۱۶ روز آینده در «پیش‌بینی»: بیشینه و کمینه، بارش، احتمال بارش، تندباد، UV و برف — چند مورد را با هم انتخاب کن تا روی هم دیده شوند",
+ "notes": "• 🎨 منوی ظاهر و منظره حالا درست بالای دکمه‌اش و روی همه‌چیز باز می‌شود (دیگر پشت تیکت‌ها نمی‌رود)",
  "force": false,
- "size": 2737171
+ "size": 2737435
 }
