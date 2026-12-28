@@ -3,5 +3,5 @@
     android:minWidth="40dp" android:minHeight="40dp" android:minResizeWidth="40dp" android:minResizeHeight="40dp"
     android:targetCellWidth="1" android:targetCellHeight="1"
     android:updatePeriodMillis="1800000" android:initialLayout="@layout/wx_widget_mini" android:previewLayout="@layout/wx_prev_mini"
-    android:previewImage="@mipmap/ic_launcher"
+    android:previewImage="@drawable/wprev_mini"
     android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" android:description="@string/d_mini" />

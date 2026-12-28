@@ -1,70 +1,85 @@
 {
-  "name": "Arvan Weather",
-  "short_name": "Arvan Weather",
-  "description": "پیش‌بینی ۱۶ روزه، رادار سراسری ایران و رعد و برق، نقشه باد متحرک، کیفیت هوا و گرد و غبار، جاده‌ها و نقشه‌های ۱۵ مدل جهانی",
-  "lang": "fa",
-  "dir": "rtl",
-  "start_url": "/arvan-weather/",
-  "scope": "/arvan-weather/",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#0b1530",
-  "theme_color": "#0b1530",
-  "categories": [
-    "weather",
-    "utilities"
-  ],
-  "icons": [
+ "name": "Arvan Weather",
+ "short_name": "Arvan Weather",
+ "description": "پیش‌بینی ۱۶ روزه، رادار سراسری ایران و رعد و برق، نقشه باد متحرک، کیفیت هوا و گرد و غبار، جاده‌ها و نقشه‌های ۱۵ مدل جهانی",
+ "lang": "fa",
+ "dir": "rtl",
+ "start_url": "/arvan-weather/",
+ "scope": "/arvan-weather/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0b1530",
+ "theme_color": "#0b1530",
+ "categories": [
+  "weather",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "id": "/arvan-weather/",
+ "shortcuts": [
+  {
+   "name": "پیش‌بینی روزها",
+   "short_name": "پیش‌بینی",
+   "url": "/arvan-weather/?tab=fc",
+   "icons": [
     {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+     "src": "icons/sc-fc.png",
+     "sizes": "192x192",
+     "type": "image/png"
     }
-  ],
-  "id": "/arvan-weather/",
-  "shortcuts": [
+   ]
+  },
+  {
+   "name": "رادار",
+   "url": "/arvan-weather/?tab=rd",
+   "icons": [
     {
-      "name": "رادار",
-      "url": "/arvan-weather/?tab=rd",
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "نقشه باد",
-      "url": "/arvan-weather/?tab=map",
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "مدل‌ها",
-      "url": "/arvan-weather/?tab=md",
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
+     "src": "icons/sc-rd.png",
+     "sizes": "192x192",
+     "type": "image/png"
     }
-  ]
+   ]
+  },
+  {
+   "name": "نقشه باد",
+   "url": "/arvan-weather/?tab=map",
+   "icons": [
+    {
+     "src": "icons/sc-map.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "مدل‌ها",
+   "url": "/arvan-weather/?tab=md",
+   "icons": [
+    {
+     "src": "icons/sc-md.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
 }
