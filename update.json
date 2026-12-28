@@ -1,12 +1,12 @@
 {
- "versionCode": 1098,
- "versionName": "1.78.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1098/ArvanWeather.apk",
+ "versionCode": 1099,
+ "versionName": "1.79.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1099/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🏠 صفحه‌ی اصلی مرتب‌تر: «خلاصه» فقط آسمان، V2Fall، بارش نزدیک و روزهای آینده را دارد؛ داشبورد و باد و رطوبت به «جزئیات الان» رفتند و جدول دما و بارش شهرهای کشور به «هوا و سفر»",
+ "notes": "• ↕️ ترتیب کارت‌های صفحه‌ی اصلی را با کشیدن عوض کن (دکمه‌ی «ترتیب کارت‌ها» پایین صفحه)\n• 📊 نمودار روزانه‌ی ۱۶ روز آینده در «پیش‌بینی»: بیشینه و کمینه، بارش، احتمال بارش، تندباد، UV و برف — چند مورد را با هم انتخاب کن تا روی هم دیده شوند",
  "force": false,
- "size": 2734631
+ "size": 2737171
 }
