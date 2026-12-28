@@ -1,12 +1,12 @@
 {
- "versionCode": 1104,
- "versionName": "1.84.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1104/ArvanWeather.apk",
+ "versionCode": 1105,
+ "versionName": "1.85.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1105/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🌧️ وقتی همین الان باران می‌بارد، صحنه و تم بارانی می‌شود حتی اگر کد ساعتی مدل «ابری» باشد (بارش ۱۵ دقیقه‌ای مدل‌ها هم حساب می‌شود) و هر ۱۰ دقیقه دوباره بررسی می‌شود\n• 🟤 باران دیگر زیر آسمان قهوه‌ای گرد و خاک پنهان نمی‌شود",
+ "notes": "• 🌨️ برف و ⛈️ رعد و برقِ همین لحظه هم مثل باران روی صحنه می‌آید، حتی اگر کد ساعتی مدل چیز دیگری بگوید\n• 🟤 گرد و خاک و طوفان گرد و خاک: ذره‌های معلق و مه قهوه‌ای روی صحنه (از مدل کیفیت هوا، ایستگاه نزدیک و دید افقی)\n• 💨 باد شدید و طوفان باد: رگه‌های باد و برگ‌های پران در جهت واقعی باد، ابرهای تندتر",
  "force": false,
- "size": 2748287
+ "size": 2750947
 }
