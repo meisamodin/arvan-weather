@@ -302,11 +302,11 @@ def radar_frame2(h, rate, cloud, t2, cape, name, u=None, v_=None):
     # and where the map sits in the picture (fractions from the top-left)
     try:
         bb = ax.get_position(); G = []
-        print('fx', h, 'r', r.shape, 'lat', len(lat), lat[0], lat[-1], 'lon', len(lon), lon[0], lon[-1], 'max', round(float(np.nanmax(r)), 2), 'wet', round(float((r > .12).mean()), 3), flush=True)
+        LA_, LO_ = (lat, lon) if r.shape == (len(lat), len(lon)) else (np.linspace(lat.min(), lat.max(), r.shape[0]), np.linspace(lon.min(), lon.max(), r.shape[1]))  # r is drawn 4× finer
         for la in np.arange(BOX[3] - .25, BOX[2], -.5):
-            yi = int(np.abs(lat - la).argmin()); row = ''
+            yi = int(np.abs(LA_ - la).argmin()); row = ''
             for lo in np.arange(BOX[0] + .25, BOX[1], .5):
-                xi = int(np.abs(lon - lo).argmin()); rr = float(r[yi, xi]); sn = float(snow[yi, xi])
+                xi = int(np.abs(LO_ - lo).argmin()); rr = float(r[yi, xi]); sn = float(snow[yi, xi])
                 lv = 0 if rr < .12 else 1 if rr < .6 else 2 if rr < 2.5 else 3 if rr < 8 else 4
                 row += '0' if not lv else ('ABCD' if sn > .5 else 'abcd')[lv - 1]
             G.append(row)
