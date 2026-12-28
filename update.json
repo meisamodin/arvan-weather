@@ -1,12 +1,12 @@
 {
- "versionCode": 1115,
- "versionName": "1.95.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1115/ArvanWeather.apk",
+ "versionCode": 1116,
+ "versionName": "1.96.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1116/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• ✨ باز کردن و به‌روز شدن برنامه دیگر پرش ندارد: صفحه وقتی کامل آماده شد با یک انیمیشن نرم ظاهر می‌شود و هنگام به‌روزرسانی، اطلاعات تازه همان‌جا آرام جایگزین می‌شوند",
+ "notes": "• 🌩️ رادار V2Fall زنده شد: طرح تازه و خواناتر، و روی نقشه باران می‌بارد (هرجا شدیدتر، تندتر و پرتر)، برف آرام می‌ریزد، رعد و برق می‌زند و باد می‌وزد. دکمه ✨ خاموش/روشنش می‌کند\n• 🧩 ویجت‌ها هر کدام عکس واقعی خودشان را در فهرست ویجت‌ها نشان می‌دهند (نه آیکون تکراری) و نام‌هایشان کوتاه و جدا شد؛ میان‌برهای آیکون نسخه‌ی سایت هم هرکدام آیکون خودشان را دارند",
  "force": false,
- "size": 2779859
+ "size": 3476228
 }
