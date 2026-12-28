@@ -35,9 +35,10 @@ jobs:
       - name: Sample pictures (not published)
         if: steps.chk.outputs.go == '1' && inputs.sample
         run: SAMPLE=1 python3 v2fall/grid.py ~/sample
-      - uses: actions/upload-artifact@v4
+      - name: Sample pictures to the branch «radar-sample» (not used by the app)
         if: steps.chk.outputs.go == '1' && inputs.sample
-        with: { name: radar-sample, path: ~/sample/*.jpg, retention-days: 3 }
+        run: |
+          cd ~/sample && git init -q -b radar-sample && git add -A && git -c user.name=odin -c user.email=odin@users.noreply.github.com commit -qm "radar sample" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" radar-sample
       - name: Maps
         if: steps.chk.outputs.go == '1' && !inputs.sample
         run: python3 v2fall/grid.py ~/maps
