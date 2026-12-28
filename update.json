@@ -1,12 +1,12 @@
 {
- "versionCode": 1101,
- "versionName": "1.81.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1101/ArvanWeather.apk",
+ "versionCode": 1102,
+ "versionName": "1.82.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1102/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🗂 همه‌ی بخش‌ها به ترتیب اهمیت چیده شدند: اول چیزهای روزمره (خلاصه‌ی هفته، روزها، نمودارها، سفر و جاده)، بعد ابزارهای تخصصی و گذشته",
+ "notes": "• 👋 صفحه‌ی خوش‌آمد تازه: تمام‌صفحه با آسمانِ همین لحظه (صبح، روز، غروب یا شب)، انتخاب زبان، هشدارها و شهر در سه قدم\n• 🪟 کاشی‌های بالای صفحه‌ی اصلی دوباره خوانا شدند و تپه و درخت پشتشان دیده نمی‌شود",
  "force": false,
- "size": 2739271
+ "size": 2743687
 }
