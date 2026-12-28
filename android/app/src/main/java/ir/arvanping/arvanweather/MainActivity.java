@@ -548,12 +548,14 @@ public class MainActivity extends Activity {
     }
 
     static volatile boolean dlBusy = false;
+    static volatile boolean dlCancel = false; // «Cancel» in the update sheet
 
     // every download goes to its own file, and only one runs at a time: a second download (the update sheet shown again
     // on resume) used to overwrite the file the installer was still reading, and Android answered "App not installed"
     void downloadWeb(final String urls) {
         if (urls == null || urls.trim().isEmpty() || dlBusy) return;
         dlBusy = true;
+        dlCancel = false;
         new Thread(() -> {
             try {
                 File dir = getExternalFilesDir(null);
@@ -564,6 +566,7 @@ public class MainActivity extends Activity {
                 for (String u : urls.split("\n")) {
                     url = u.trim();
                     if (url.isEmpty()) continue;
+                    if (dlCancel) { out.delete(); return; }
                     if (fetchApk(url, out) && newer(out)) {
                         getSharedPreferences("mg", MODE_PRIVATE).edit().putLong("instAt", System.currentTimeMillis()).apply();
                         js("window.mgUpdDone&&mgUpdDone()");
@@ -605,6 +608,7 @@ public class MainActivity extends Activity {
                     long done = 0;
                     if (c.getResponseCode() >= 400) return false;
                     while ((n = in.read(buf)) > 0) {
+                        if (dlCancel) return false;
                         os.write(buf, 0, n);
                         done += n;
                         if (total > 0) {
@@ -820,6 +824,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void startUpdate(String url) {
             ui.post(() -> downloadWeb(url));
+        }
+
+        @JavascriptInterface
+        public void cancelUpdate() {
+            dlCancel = true;
         }
 
         @JavascriptInterface
