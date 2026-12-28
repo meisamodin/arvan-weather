@@ -1,12 +1,12 @@
 {
- "versionCode": 1109,
- "versionName": "1.89.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1109/ArvanWeather.apk",
+ "versionCode": 1110,
+ "versionName": "1.90.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1110/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 📲 در اندروید، سایت دیگر «نصب برنامه»ی خود کروم را پیشنهاد نمی‌دهد (که در ایران اغلب خراب نصب می‌شد یا مخفی می‌ماند)؛ فقط فایل نصبی خود برنامه",
+ "notes": "• ⚡ حالت سبک برای گوشی‌های ضعیف و اینترنت کند (تنظیمات ← اینترنت و آفلاین): بدون انیمیشن، کارت‌های سنگین با یک لمس\n• 👥 «الان اینجا هوا چطوره؟» در صفحه‌ی اول: با یک لمس به بقیه کمک کن؛ وقتی بیشتر مردم اطراف می‌گویند می‌بارد، صحنه هم بارانی می‌شود\n• 🌧️ اعلان «بارش نزدیک است» حالا باران سبک را هم می‌بیند و «بارش بند می‌آید» زودتر از موقع نمی‌آید",
  "force": false,
- "size": 2765087
+ "size": 2767863
 }
