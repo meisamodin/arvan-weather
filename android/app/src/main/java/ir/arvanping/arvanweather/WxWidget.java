@@ -63,6 +63,8 @@ public class WxWidget extends AppWidgetProvider {
         if (s1 != null && s1.length > 0) WxWidgetMini.render(c, m, s1);
         int[] s2 = m.getAppWidgetIds(new ComponentName(c, WxWidgetDays.class));
         if (s2 != null && s2.length > 0) WxWidgetDays.render(c, m, s2);
+        int[] s4 = m.getAppWidgetIds(new ComponentName(c, WxWidgetRain.class));
+        if (s4 != null && s4.length > 0) WxWidgetRain.render(c, m, s4);
         int[] s3 = m.getAppWidgetIds(new ComponentName(c, WxWidgetClock.class));
         if (s3 != null && s3.length > 0) WxWidgetClock.render(c, m, s3);
     }

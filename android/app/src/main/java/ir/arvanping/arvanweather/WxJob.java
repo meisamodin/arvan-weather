@@ -299,6 +299,27 @@ public class WxJob {
                 ds.put(new JSONArray().put(lb).put(emo(dcd.optInt(i), true)).put(deg(dl.getJSONArray("temperature_2m_max").optDouble(i), F)).put(deg(dl.getJSONArray("temperature_2m_min").optDouble(i), F)));
             }
             w.put("days", ds);
+            // 28 Dec (1.91): the next 2 hours of rain for the rain widget — mm/h per quarter; when the 15-minute numbers are the
+            // hourly total spread evenly, the hourly forecast (amount × chance) gives each quarter its shape, like the app's bars
+            try {
+                JSONObject m15 = d.optJSONObject("minutely_15");
+                JSONArray q = m15 == null ? null : m15.optJSONArray("precipitation"), hp = hr.optJSONArray("precipitation"), hpp2 = hr.optJSONArray("precipitation_probability");
+                JSONArray rq = new JSONArray();
+                double mn = 99, mx = 0;
+                if (q != null) for (int i = 0; i < Math.min(8, q.length()); i++) { double v = q.optDouble(i, 0) * 4; mn = Math.min(mn, v); mx = Math.max(mx, v); rq.put(v); }
+                if (rq.length() > 0 && mx > 0 && mx - mn < 0.06 * mx && hp != null) {
+                    JSONArray r2 = new JSONArray();
+                    for (int i = 0; i < rq.length(); i++) {
+                        double f = (i * 15 + 45) / 60.0; int h0 = Math.max(0, start - 1 + (int) Math.floor(f)); double a = f - Math.floor(f);
+                        double mm = hp.optDouble(h0, 0) * (1 - a) + hp.optDouble(Math.min(h0 + 1, hp.length() - 1), 0) * a;
+                        double pp = hpp2 == null ? 100 : hpp2.optDouble(h0, 100) * (1 - a) + hpp2.optDouble(Math.min(h0 + 1, hpp2.length() - 1), 100) * a;
+                        r2.put(rq.optDouble(i) > 0 ? Math.max(0.05, mm * Math.min(1, pp / 85)) : 0);
+                    }
+                    rq = r2;
+                }
+                w.put("rq", rq);
+            } catch (Exception ignored) {
+            }
             sp.edit().putString("wx", w.toString()).apply();
             WxWidget.updateAll(c);
             statusBar(c, o, w);
@@ -331,12 +352,25 @@ public class WxJob {
                 // 28 Dec: outside Europe the 15-minute rain is the hourly total spread evenly (0.2 mm/h → 0.05 a quarter), so light
                 // rain never reached 0.1 — a quarter counts from 0.05 when that hour's chance is 55% or more
                 JSONArray hpp = hr.optJSONArray("precipitation_probability");
+                boolean modelRain = false;
                 if (mp != null) for (int i = 1; i < mp.length(); i++) {
                     int hi = Math.max(0, Math.min(start - 1 + (i * 15) / 60, ht.length() - 1));
                     if (mp.optDouble(i, 0) >= 0.1 || (mp.optDouble(i, 0) >= 0.05 && hpp != null && hpp.optInt(hi, 0) >= 55)) {
+                        modelRain = true;
                         if (once(sp, "rain", 3)) notify(c, 702, "🌧️ بارش نزدیک است" + where, "حدود " + fa(String.valueOf(i * 15)) + " دقیقه‌ی دیگر بارش شروع می‌شود. چتر یادت نره ☂️");
                         break;
                     }
+                }
+                // 28 Dec (1.91): the models see nothing, but most people within ~30 km said «rain» or «snow» in the last 2 hours
+                if (!modelRain) try {
+                    JSONObject cr = new JSONObject(get("https://dl.v2fall.com/aw/rep?lat=" + String.format(Locale.US, "%.2f", o.getDouble("lat")) + "&lon=" + String.format(Locale.US, "%.2f", o.getDouble("lon"))));
+                    JSONObject by = cr.optJSONObject("by"); int n = cr.optInt("n", 0);
+                    int wetN = by == null ? 0 : by.optInt("rain", 0) + by.optInt("storm", 0) + by.optInt("snow", 0);
+                    if (wetN >= 2 && wetN >= n * 0.6 && once(sp, "crowd", 3)) {
+                        boolean sn = by.optInt("snow", 0) > by.optInt("rain", 0) + by.optInt("storm", 0);
+                        notify(c, 711, (sn ? "❄️ مردم اطراف برف گزارش داده‌اند" : "🌧️ مردم اطراف باران گزارش داده‌اند") + where, fa(String.valueOf(wetN)) + " نفر در نزدیکی تو در ۲ ساعت اخیر گفته‌اند " + (sn ? "برف" : "باران") + " می‌آید، با اینکه مدل‌ها هنوز نشان نمی‌دهند. شاید به تو هم برسد.");
+                    }
+                } catch (Exception ignored) {
                 }
             }
             // severe weather in the next 24 hours: one warning per kind per day
