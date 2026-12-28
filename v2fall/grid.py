@@ -247,7 +247,8 @@ S2 = _LSC.from_list('s2', [(0, '#bfe3ff'), (.35, '#7cc4ff'), (.6, '#c7d2fe'), (.
 M2 = _LSC.from_list('m2', [(0, '#fbcfe8'), (1, '#db2777')])
 def _smooth(a, sig=1.1):
     return _gf(_zm(np.nan_to_num(np.asarray(a, dtype=float)), UP, order=3), sig * UP / 2)
-def radar_frame2(h, rate, cloud, t2, cape, name):
+def radar_frame2(h, rate, cloud, t2, cape, name, u=None, v_=None):
+    bolts = []
     fig.clf()
     ax = fig.add_axes([0.01, 0.12, 0.98, 0.80], projection=ccrs.PlateCarree())
     ax.set_extent(BOX, ccrs.PlateCarree())
@@ -273,7 +274,7 @@ def radar_frame2(h, rate, cloud, t2, cape, name):
             for y_, x_ in zip(yy, xx):
                 key = (int(AU[y_] / 0.9), int(LU[x_] / 0.9)); w = cu[y_, x_] * ru[y_, x_]
                 if key not in seen or w > seen[key][0]: seen[key] = (w, y_, x_)
-            pts = sorted(seen.values(), reverse=True)[:45]
+            pts = sorted(seen.values(), reverse=True)[:45]; bolts = [[round(float(LU[x_]), 2), round(float(AU[y_]), 2), round(min(1.0, w / 3000), 2)] for w, y_, x_ in pts]
             ax.scatter([LU[x_] for _, _, x_ in pts], [AU[y_] for _, y_, _ in pts], marker=BOLT, s=110, color='#fde047', edgecolors='#422006', linewidths=.6, transform=ccrs.PlateCarree(), zorder=6)
     ax.add_feature(cf.COASTLINE.with_scale('50m'), linewidth=.7, edgecolor='#cbd5e1', zorder=4)
     ax.add_feature(cf.BORDERS.with_scale('50m'), linewidth=1, edgecolor='#e2e8f0', zorder=4)
@@ -297,6 +298,26 @@ def radar_frame2(h, rate, cloud, t2, cape, name):
     from PIL import Image
     Image.open('/tmp/f2.png').convert('RGB').save(name, 'JPEG', quality=86, optimize=True, progressive=True)
     fig.patch.set_facecolor('white')
+    # for the app's moving weather on the radar: where it rains/snows and how hard (0.5° cells), the bolts and the wind,
+    # and where the map sits in the picture (fractions from the top-left)
+    try:
+        bb = ax.get_position(); G = []
+        for la in np.arange(BOX[3] - .25, BOX[2], -.5):
+            yi = int(np.abs(lat - la).argmin()); row = ''
+            for lo in np.arange(BOX[0] + .25, BOX[1], .5):
+                xi = int(np.abs(lon - lo).argmin()); rr = float(r[yi, xi]); sn = float(snow[yi, xi])
+                lv = 0 if rr < .12 else 1 if rr < .6 else 2 if rr < 2.5 else 3 if rr < 8 else 4
+                row += '0' if not lv else ('ABCD' if sn > .5 else 'abcd')[lv - 1]
+            G.append(row)
+        W = []
+        if u is not None:
+            for la in np.arange(BOX[3] - .5, BOX[2], -1.0):
+                yi = int(np.abs(lat - la).argmin())
+                W.append([[round(float(u[yi, int(np.abs(lon - lo).argmin())]), 1), round(float(v_[yi, int(np.abs(lon - lo).argmin())]), 1)] for lo in np.arange(BOX[0] + .5, BOX[1], 1.0)])
+        json.dump({'h': h, 'box': list(BOX), 'bb': [round(bb.x0, 4), round(1 - bb.y1, 4), round(bb.x1, 4), round(1 - bb.y0, 4)], 'cell': .5, 'g': G, 'wcell': 1.0, 'w': W, 'b': bolts},
+                  open(name.replace('radar_', 'fx_').rsplit('.', 1)[0] + '.json', 'w'), separators=(',', ':'))
+    except Exception as e:
+        print('fx', h, e)
 SAMPLE = os.environ.get('SAMPLE') == '1'
 
 steps = [int(s / np.timedelta64(1, 'h')) for s in TP.step.values]
@@ -313,10 +334,10 @@ for h in steps:
             try: cp = CAPE.isel(step=min(k, len(CAPE.step) - 1)).values
             except Exception: cp = None
         if SAMPLE:
-            if h > 0: SAMP.append((float((rate > 0.3).sum()) + float(((rate > 0.3) & (T2.isel(step=k).values < 274)).sum()) * 3, h, rate, cc, T2.isel(step=k).values - 273.15, cp))
+            if h > 0: SAMP.append((float((rate > 0.3).sum()) + float(((rate > 0.3) & (T2.isel(step=k).values < 274)).sum()) * 3, h, rate, cc, T2.isel(step=k).values - 273.15, cp, U.isel(step=k).values if U is not None else None, V.isel(step=k).values if V is not None else None))
             continue
         if h > 0:
-            radar_frame(h, rate, cc, T2.isel(step=k).values - 273.15, cp); RADAR.append(h)
+            radar_frame2(h, rate, cc, T2.isel(step=k).values - 273.15, cp, os.path.join(OUT, f'radar_{h:03d}.jpg'), U.isel(step=k).values if U is not None else None, V.isel(step=k).values if V is not None else None); RADAR.append(h)  # style 2 (owner approved the sample, 29 Dec)
     if SAMPLE: continue
     if h % 6 or h not in STEPS: continue
     i = STEPS.index(h)
@@ -343,8 +364,9 @@ for h in steps:
     print('hour', h, 'done', flush=True)
 if SAMPLE:
     os.makedirs(OUT, exist_ok=True)
-    for _, h, rate, cc, t2, cp in sorted(SAMP, key=lambda x: -x[0])[:4]:
-        radar_frame2(h, rate, cc, t2, cp, os.path.join(OUT, f'new_{h:03d}.jpg'))
+    for _, h, rate, cc, t2, cp, u_, v2_ in sorted(SAMP, key=lambda x: -x[0])[:4]:
+        radar_frame2(h, rate, cc, t2, cp, os.path.join(OUT, f'radar_{h:03d}.jpg'), u_, v2_)
+        os.replace(os.path.join(OUT, f'radar_{h:03d}.jpg'), os.path.join(OUT, f'new_{h:03d}.jpg'))
         radar_frame(h, rate, cc, t2, cp); os.replace(os.path.join(OUT, f'radar_{h:03d}.jpg'), os.path.join(OUT, f'old_{h:03d}.jpg'))
     print('sample frames:', sorted(os.listdir(OUT))); sys.exit(0)
 # ---- the daily field for the app's map (every 0.25° cell, not only the cities): high, low, rain, snow, wind gusts
@@ -377,7 +399,7 @@ try:
     print('daily field:', len(keep), 'days', DAILY['ny'], 'x', DAILY['nx'], len(buf), 'bytes')
 except Exception as e:
     print('daily field failed:', e)
-json.dump({'model': 'V2Fall', 'ext': 'jpg', 'daily': DAILY, 'run': RUN.strftime('%Y-%m-%dT%HZ'), 'steps': [h for h in STEPS if h in steps], 'radar_steps': RADAR, 'kinds': ['radar', 'rain', 'snow', 'rain6', 'temp', 'cloud', 'storm', 'wind'],
+json.dump({'model': 'V2Fall', 'ext': 'jpg', 'daily': DAILY, 'run': RUN.strftime('%Y-%m-%dT%HZ'), 'steps': [h for h in STEPS if h in steps], 'radar_steps': RADAR, 'radar_fx': 1, 'kinds': ['radar', 'rain', 'snow', 'rain6', 'temp', 'cloud', 'storm', 'wind'],
            'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'inputs': ['ECMWF IFS 0.25°', 'ECMWF AIFS'] if AI else ['ECMWF IFS 0.25°']},
           open(os.path.join(OUT, 'index.json'), 'w'))
 print('maps:', len(glob.glob(os.path.join(OUT, '*.jpg'))))
