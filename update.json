@@ -1,12 +1,12 @@
 {
- "versionCode": 1110,
- "versionName": "1.90.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1110/ArvanWeather.apk",
+ "versionCode": 1111,
+ "versionName": "1.91.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1111/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• ⚡ حالت سبک برای گوشی‌های ضعیف و اینترنت کند (تنظیمات ← اینترنت و آفلاین): بدون انیمیشن، کارت‌های سنگین با یک لمس\n• 👥 «الان اینجا هوا چطوره؟» در صفحه‌ی اول: با یک لمس به بقیه کمک کن؛ وقتی بیشتر مردم اطراف می‌گویند می‌بارد، صحنه هم بارانی می‌شود\n• 🌧️ اعلان «بارش نزدیک است» حالا باران سبک را هم می‌بیند و «بارش بند می‌آید» زودتر از موقع نمی‌آید",
+ "notes": "• 👥 لایه‌ی تازه‌ی نقشه: «گزارش مردم» — اینکه مردم هر جای کشور در ۲ ساعت اخیر گفته‌اند هوا چطور است\n• 🧩 ویجت تازه: «بارش ۲ ساعت آینده» با ستون‌های هر ۱۵ دقیقه روی صفحه‌ی اصلی گوشی\n• 🔔 اعلان تازه: وقتی مدل‌ها چیزی نشان نمی‌دهند ولی بیشتر مردم اطراف می‌گویند باران یا برف می‌آید، خبرت می‌کنیم\n• ☔ «نم‌نم باران شدید» حالا «نم‌نم پیوسته» نوشته می‌شود",
  "force": false,
- "size": 2767863
+ "size": 2773539
 }
