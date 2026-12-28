@@ -1,12 +1,12 @@
 {
- "versionCode": 1102,
- "versionName": "1.82.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1102/ArvanWeather.apk",
+ "versionCode": 1103,
+ "versionName": "1.83.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1103/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 👋 صفحه‌ی خوش‌آمد تازه: تمام‌صفحه با آسمانِ همین لحظه (صبح، روز، غروب یا شب)، انتخاب زبان، هشدارها و شهر در سه قدم\n• 🪟 کاشی‌های بالای صفحه‌ی اصلی دوباره خوانا شدند و تپه و درخت پشتشان دیده نمی‌شود",
+ "notes": "• ⬇️ به‌روزرسانی مثل V2Fall: حلقه‌ی پیشرفت دور آیکن، ادامه در پس‌زمینه با یک دکمه‌ی کوچک، لغو، دانلود با مرورگر و کپی لینک\n• ✨ صفحه‌ی «تغییرات نسخه» مرتب‌تر شد، نسخه‌های قبلی هم زیرش هست و دیگر روی صفحه‌ی خالی باز نمی‌شود",
  "force": false,
- "size": 2743687
+ "size": 2747219
 }
