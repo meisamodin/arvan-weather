@@ -1,12 +1,12 @@
 {
- "versionCode": 1121,
- "versionName": "1.99.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1121/ArvanWeather.apk",
+ "versionCode": 1122,
+ "versionName": "1.99.1",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1122/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🌳 صحنه‌ی صفحه‌ی اول فصل دارد: زمستان درخت‌ها بی‌برگ و چمن کم‌رنگ، بهار شکوفه، تابستان سبز، پاییز نارنجی و زرد؛ اگر برف باریده و هوا هنوز سرد است، زمین و شاخه‌ها سفید می‌مانند",
+ "notes": "• 🕌 اوقات شرعی در ابزارها برای همان شهری است که در اپ باز است (قبلاً همیشه تهران بود) و همیشه به وقت ایران حساب می‌شود، حتی اگر ساعت گوشی روی منطقه‌ی دیگری باشد.",
  "force": false,
- "size": 3778960
+ "size": 3779632
 }
