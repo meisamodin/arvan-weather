@@ -7,6 +7,8 @@ temperature with sea-level pressure lines, wind) + index.json, for the app's vie
 usage: python grid.py <out dir>
 """
 import os, sys, json, math, glob, datetime as dt, urllib.request
+import socket, time as _time
+socket.setdefaulttimeout(90)   # no download may hang the run (29 Dec: a stuck one held the maps for over an hour)
 import numpy as np, xarray as xr
 import matplotlib
 matplotlib.use('Agg')
@@ -112,8 +114,10 @@ except Exception as e:
 # Germany's ICON (13 km), both open data, the same run, every 3 h to 144 h; rain only (it is what the radar shows).
 # Each joins the mix with its own weight from Iran's stations and the radar's scorecard, so a model that errs counts less.
 RAINH = [h for h in STEPS3 if 0 < h <= 144]   # to 144 h like IFS's 3-hourly steps, so the mix does not change at the radar's end
+T_EXTRA = _time.time()
 def _grab(urls, path):
     import time
+    if time.time() - T_EXTRA > 20 * 60: raise RuntimeError('the extra models took too long')   # GEM and ICON together: 20 minutes at most
     for u in urls:
         for k in range(2):
             try: urllib.request.urlretrieve(u, path); return u
@@ -176,6 +180,7 @@ def get_icon(run, la_t, lo_t):
         vals.append(v[pick].reshape(LA_.shape) / 1000)                          # kg/m² from the start → m
     st = np.array([np.timedelta64(h, 'h') for h in RAINH]).astype('timedelta64[ns]')
     return {'tp': xr.DataArray(np.stack(vals), dims=('step', 'latitude', 'longitude'), coords={'step': st, 'latitude': la_t, 'longitude': lo_t})}
+T_EXTRA = _time.time()
 try:
     GEM = get_gem(run_ifs); print('GEM', len(GEM['tp'].step), 'steps')
 except Exception as e:
