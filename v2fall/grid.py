@@ -122,10 +122,24 @@ def wpair(var):
         return a / (a + b), b / (a + b)
     except Exception:
         return 0.6, 0.4
+# the radar's own scorecard (verify.py): once a week of airport reports has enough rain in it, each model's rain
+# weight also follows how well its rain matched them (half the stations' weight, half its CSI), so the mix keeps learning
+VS = {}
+try:
+    VS = json.load(urllib.request.urlopen('https://raw.githubusercontent.com/meisamodin/arvan-weather/v2fall-verify/summary.json', timeout=30)).get('models') or {}
+except Exception as e:
+    print('scorecard unavailable:', e)
+VK = {'ecmwf_ifs025': 'ifs', 'ecmwf_aifs025_single': 'aifs', 'gfs_seamless': 'gfs'}
 def wof(var, name, d):
     g = (W.get('global') or {}).get(var) or {}; M = W.get('models') or []
-    try: return float(g['w'][M.index(name)]) or d
-    except Exception: return d
+    try: w = float(g['w'][M.index(name)]) or d
+    except Exception: w = d
+    if var == 'p':
+        mx = VS.get('mix') or {}; c = (VS.get(VK.get(name, '')) or {}).get('csi')
+        if (mx.get('wet_obs') or 0) >= 40 and c is not None:
+            cs = [((VS.get(k) or {}).get('csi') or 0) for k in VK.values()]; ws = sum(cs) or 1
+            w = 0.5 * w + 0.5 * (c / ws) * 0.4      # 0.4: about what the three stations' weights add up to
+    return w
 def mix(key, var):
     """IFS, AIFS and GFS, each weighted by how well it did at Iran's stations (weights.json); a step a model lacks is
     left to the others"""
