@@ -60,8 +60,8 @@ class Field:
 
 def spawn(F, p, init=False):
     _, x, y, sn, lv = F.pick()
-    p.update(k='s' if sn else 'r', lv=lv, x=x + random.random() * F.cw, y=y + (random.random() * F.ch if init else 0),
-             life=F.ch * (1.1 + random.random() * .6), d=0, ph=random.random() * 6.28)
+    off = random.random() * F.ch * (1 if init else .3)   # each drop stays inside its own cell: drawn only where the model has rain
+    p.update(k='s' if sn else 'r', lv=lv, cx=x, x=x + random.random() * F.cw, y=y + off, life=F.ch - off, d=0, ph=random.random() * 6.28)
 
 def particles(F):
     if not F.ok or not F.cells: return []
@@ -87,7 +87,7 @@ def draw(base, F, P, t, flashes):
             p['x'] += (math.sin(p['ph']) * .5 + u * .03) * sc; p['y'] += vy; p['d'] += vy
             rr = (.8 + p['lv'] * .3) * max(1, sc)
             d.ellipse([p['x'] - rr, p['y'] - rr, p['x'] + rr, p['y'] + rr], fill=(255, 255, 255, int(255 * (.6 + p['lv'] * .08))))
-        if p['d'] > p['life'] or not (F.L <= p['x'] <= F.R): spawn(F, p)
+        if p['d'] > p['life'] or not (p['cx'] <= p['x'] <= p['cx'] + F.cw): spawn(F, p)
     # lightning: a glow and a jagged stroke
     for (x, y, s) in F.bolts:
         if random.random() < .07 + s * .05: flashes.append([x, y, s, 0])

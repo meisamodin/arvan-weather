@@ -495,7 +495,7 @@ body[data-fx=fog]{--bg1:#6b7480!important;--bg2:#a9b1ba!important}
 
 <script>
 'use strict';
-const VERSION='1.97.0';
+const VERSION='1.97.1';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem('aw.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('aw.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('aw.'+k)}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6216,7 +6216,7 @@ html.awin #t-now>:not(.hero){animation:awIn .55s cubic-bezier(.2,.8,.2,1) both;a
    if(B.fresh){B.fresh=0;const n=Math.min(900,Math.round(B.tot*3.2));P=[];for(let i=0;i<n;i++)P.push(spawn({},true));const wn=f.w&&f.w.length?120:0;for(let i=0;i<wn;i++)P.push(spawnW({},true))}
    function pick(){let r=Math.random()*B.tot,lo=0,hi=B.cells.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(B.cells[m].c0<=r)lo=m;else hi=m-1}return B.cells[lo]}
    function wind(x,y){if(!f.w||!f.w.length)return[0,0];const ww=f.wcell/(x1-x0)*(b2-b0)*w,wh=f.wcell/(y1-y0)*(b3-b1)*hh;const c=Math.max(0,Math.min(f.w[0].length-1,Math.floor((x-b0*w)/ww))),r=Math.max(0,Math.min(f.w.length-1,Math.floor((y-b1*hh)/wh)));return f.w[r][c]}
-   function spawn(p,init){if(!B.cells.length){p.dead=1;return p}const c=pick();p.k=c.sn?'s':'r';p.lv=c.lv;p.x=c.x+Math.random()*cw;p.y0=c.y;p.y=c.y+(init?Math.random()*ch:0);p.life=ch*(1.1+Math.random()*.6);p.d=0;p.ph=Math.random()*6.28;return p}
+   function spawn(p,init){if(!B.cells.length){p.dead=1;return p}const c=pick();p.k=c.sn?'s':'r';p.lv=c.lv;p.cx=c.x;p.x=c.x+Math.random()*cw;p.y0=c.y;const off=Math.random()*ch*(init?1:.3);p.y=c.y+off;p.life=ch-off;p.d=0;p.ph=Math.random()*6.28;return p}
    function spawnW(p){p.k='w';p.x=b0*w+Math.random()*(b2-b0)*w;p.y=b1*hh+Math.random()*(b3-b1)*hh;p.d=0;p.life=40+Math.random()*60;return p}
    g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,hh);
    g.save();g.beginPath();g.rect(b0*w,b1*hh,(b2-b0)*w,(b3-b1)*hh);g.clip();
@@ -6227,7 +6227,7 @@ html.awin #t-now>:not(.hero){animation:awIn .55s cubic-bezier(.2,.8,.2,1) both;a
     const [u]=wind(p.x,p.y);
     if(p.k==='r'){const vy=(2.2+p.lv*.9)*sc*k,vx=u*.05*sc*k;p.x+=vx;p.y+=vy;p.d+=vy;const L=(3+p.lv*1.6)*sc;g.strokeStyle=`rgba(${p.lv>2?'191,219,254':'224,242,254'},${.35+p.lv*.1})`;g.lineWidth=(p.lv>2?1.3:1)*Math.max(.8,sc);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-vx*L/vy,p.y-L);g.stroke()}
     else{p.ph+=.05*k;const vy=(.35+p.lv*.12)*sc*k;p.x+=(Math.sin(p.ph)*.35+u*.03)*sc*k;p.y+=vy;p.d+=vy;g.fillStyle=`rgba(255,255,255,${.55+p.lv*.1})`;g.beginPath();g.arc(p.x,p.y,(.7+p.lv*.25)*Math.max(.8,sc),0,6.3);g.fill()}
-    if(p.d>p.life)spawn(p)}
+    if(p.d>p.life||p.x<p.cx||p.x>p.cx+cw)spawn(p)}
    // lightning: each bolt flashes now and then — a glow, a jagged stroke, sometimes a double flash
    for(const b of B.bolts){if(t>b.next){flashes.push({x:b.x,y:b.y,t0:t,s:b.s,seed:Math.random()});if(Math.random()<.35)flashes.push({x:b.x+(Math.random()-.5)*8,y:b.y,t0:t+140,s:b.s*.8,seed:Math.random()});b.next=t+1800+Math.random()*(5200-b.s*2600);sky=Math.max(sky,.05+b.s*.05)}}
    flashes=flashes.filter(q=>t-q.t0<420);for(const q of flashes){const a=t-q.t0;if(a<0)continue;const e=Math.max(0,1-a/420);const R=(26+q.s*30)*sc*1.6;
@@ -6264,7 +6264,7 @@ html.awin #t-now>:not(.hero){animation:awIn .55s cubic-bezier(.2,.8,.2,1) both;a
     const nw=G.v==='w'?650:220;for(let i=0;i<nw;i++)P.push(spw({},1))}
    if(!B)return;
    function pick(){let r=Math.random()*B.tot,lo=0,hi=B.cells.length-1;while(lo<hi){const m=(lo+hi)>>1;if(B.cells[m].c0<r)lo=m+1;else hi=m}return B.cells[lo]}
-   function sp(p,init){if(!B.cells.length){p.dead=1;return p}const q=pick();p.k=q.k;p.w=q.w;p.x=q.x+(Math.random()-.5)*B.step;p.y=q.y-B.step/2+(init?Math.random()*B.step:0);p.d=0;p.life=B.step*(1+Math.random());p.ph=Math.random()*6.3;return p}
+   function sp(p,init){if(!B.cells.length){p.dead=1;return p}const q=pick();p.k=q.k;p.w=q.w;p.x=q.x+(Math.random()-.5)*B.step;const off=Math.random()*B.step*(init?1:.3);p.y=q.y-B.step/2+off;p.d=0;p.life=B.step-off;p.ph=Math.random()*6.3;return p}
    function spw(p,init){p.k='w';p.x=Math.random()*G.w;p.y=Math.random()*G.h;p.d=0;p.life=30+Math.random()*50;p.age=init?Math.random()*p.life:0;p.tr=[];return p}
    // fade the old trails a little each frame, so wind leaves a tail
    g.globalCompositeOperation='destination-out';g.fillStyle=`rgba(0,0,0,${G.v==='w'?.12:.6})`;g.fillRect(0,0,G.w,G.h);g.globalCompositeOperation='source-over';

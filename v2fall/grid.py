@@ -267,14 +267,15 @@ def radar_frame2(h, rate, cloud, t2, cape, name, u=None, v_=None):
     ax.imshow(np.dstack([rgb, a]), origin='lower', extent=ext, transform=ccrs.PlateCarree(), interpolation='bilinear', zorder=3)
     if cape is not None:
         cu = up(cape); ru = up(rate)
-        m = ((cu >= 150) & (ru >= 0.8)) | ((cu >= 400) & (ru >= 0.4))
+        # bolts only where a thunderstorm is really likely: strong instability with convective-strength rain (owner: «دقیق باشه، الکی نزنه»)
+        m = ((cu >= 500) & (ru >= 1.5)) | ((cu >= 1000) & (ru >= 0.8))
         yy, xx = np.where(m)
         if len(yy):
             LU, AU = grid_up(); seen = {}
             for y_, x_ in zip(yy, xx):
                 key = (int(AU[y_] / 0.9), int(LU[x_] / 0.9)); w = cu[y_, x_] * ru[y_, x_]
                 if key not in seen or w > seen[key][0]: seen[key] = (w, y_, x_)
-            pts = sorted(seen.values(), reverse=True)[:45]; bolts = [[round(float(LU[x_]), 2), round(float(AU[y_]), 2), round(min(1.0, w / 3000), 2)] for w, y_, x_ in pts]
+            pts = sorted(seen.values(), reverse=True)[:25]; bolts = [[round(float(LU[x_]), 2), round(float(AU[y_]), 2), round(min(1.0, w / 3000), 2)] for w, y_, x_ in pts]
             ax.scatter([LU[x_] for _, _, x_ in pts], [AU[y_] for _, y_, _ in pts], marker=BOLT, s=110, color='#fde047', edgecolors='#422006', linewidths=.6, transform=ccrs.PlateCarree(), zorder=6)
     ax.add_feature(cf.COASTLINE.with_scale('50m'), linewidth=.7, edgecolor='#cbd5e1', zorder=4)
     ax.add_feature(cf.BORDERS.with_scale('50m'), linewidth=1, edgecolor='#e2e8f0', zorder=4)
@@ -287,7 +288,7 @@ def radar_frame2(h, rate, cloud, t2, cape, name, u=None, v_=None):
     fig.text(0.985, 0.955, 'V2Fall · Forecast Radar', ha='right', fontsize=14, weight='bold', color='#f1f5f9')
     fig.text(0.985, 0.925, 'clouds · rain by strength · snow · lightning', ha='right', fontsize=9, color='#94a3b8')
     fig.text(0.015, 0.955, f'Tehran {valid + dt.timedelta(hours=3.5):%a %d %b  %H:%M}', ha='left', fontsize=11, color='#e2e8f0', weight='bold')
-    fig.text(0.015, 0.925, f'+{h} h from the {RUN:%HZ %d %b} run', ha='left', fontsize=9, color='#94a3b8')
+    fig.text(0.015, 0.925, f'+{h} h from the {RUN:%HZ %d %b} run · rain = mean rate of the 3 h before', ha='left', fontsize=9, color='#94a3b8')
     for i_, (cm_, lab) in enumerate([(R2, 'rain  mm/h'), (S2, 'snow')]):
         cx = fig.add_axes([0.06 + i_ * 0.47, 0.06, 0.41, 0.018]); cx.imshow(np.linspace(0, 1, 256)[None, :], aspect='auto', cmap=cm_); cx.set_yticks([])
         cx.set_xticks([0, 64, 128, 192, 255]); cx.set_xticklabels(['0.1', '0.4', '1.7', '7', '30'] if i_ == 0 else ['light', '', 'moderate', '', 'heavy'], fontsize=7, color='#cbd5e1')
