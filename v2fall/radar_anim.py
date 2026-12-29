@@ -12,10 +12,17 @@ FADE = 4                    # of them, the last ones cross-fade into the next st
 FPS = 12
 MAXH = int(os.environ.get('ANIM_MAXH', 48))
 
+import datetime as dt
 idx = json.load(open(os.path.join(OUT, 'index.json')))
-steps = [h for h in idx.get('radar_steps', []) if 0 < h <= MAXH and os.path.exists(os.path.join(OUT, f'radar_{h:03d}.jpg'))]
-if len(steps) < 3:
-    print('anim: not enough radar frames'); sys.exit(0)
+# start from now, not from the model run (the run is hours old when the maps are made): past frames are not a forecast
+try:
+    run_t = dt.datetime.strptime(idx['run'], '%Y-%m-%dT%HZ').replace(tzinfo=dt.timezone.utc)
+    H0 = max(0, (dt.datetime.now(dt.timezone.utc) - run_t).total_seconds() / 3600 - 1.5)
+except Exception:
+    H0 = 0
+if os.environ.get('ANIM_H0'): H0 = float(os.environ['ANIM_H0'])
+ALL = [h for h in idx.get('radar_steps', []) if h > H0 and os.path.exists(os.path.join(OUT, f'radar_{h:03d}.jpg'))]
+VARIANTS = [12, 24, MAXH]          # the bot picks the shortest that covers what was asked («باران ۱۰ ساعت آینده» → 12)
 random.seed(7)
 
 def load(h):
@@ -110,25 +117,36 @@ def draw(base, F, P, t, flashes):
     im.paste(lay, (int(F.L), int(F.T)), lay)
     return im
 
-tmp = os.path.join('/tmp', 'radar_anim'); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
-n = 0; flashes = []
-prev = None
-for i, h in enumerate(steps):
-    base, fx = load(h)
-    F = Field(fx, *base.size); P = particles(F)
-    nxt = load(steps[i + 1])[0] if i + 1 < len(steps) else None
-    reps = SUB * (2 if i == 0 else 1)          # hold the first frame a little longer
-    for j in range(reps):
-        fr = draw(base, F, P, j, flashes)
-        if nxt is not None and j >= reps - FADE:
-            fr = Image.blend(fr, nxt, (j - (reps - FADE) + 1) / (FADE + 1))
-        fr.save(os.path.join(tmp, f'{n:05d}.jpg'), quality=90); n += 1
-for j in range(SUB * 2):                       # and the last one
-    fr = draw(base, F, P, j, flashes); fr.save(os.path.join(tmp, f'{n:05d}.jpg'), quality=90); n += 1
+def make(steps, span):
+    sub = max(SUB, int(100 / len(steps)))   # short spans play slower, so the video is at least ~8 s
+    tmp = os.path.join('/tmp', 'radar_anim'); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    n = 0; flashes = []
+    prev = None
+    for i, h in enumerate(steps):
+        base, fx = load(h)
+        F = Field(fx, *base.size); P = particles(F)
+        nxt = load(steps[i + 1])[0] if i + 1 < len(steps) else None
+        reps = sub * (2 if i == 0 else 1)          # hold the first frame a little longer
+        for j in range(reps):
+            fr = draw(base, F, P, j, flashes)
+            if nxt is not None and j >= reps - FADE:
+                fr = Image.blend(fr, nxt, (j - (reps - FADE) + 1) / (FADE + 1))
+            fr.save(os.path.join(tmp, f'{n:05d}.jpg'), quality=90); n += 1
+    for j in range(sub * 2):                       # and the last one
+        fr = draw(base, F, P, j, flashes); fr.save(os.path.join(tmp, f'{n:05d}.jpg'), quality=90); n += 1
 
-out = os.path.join(OUT, 'radar_anim.mp4')
-subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(tmp, '%05d.jpg'),
-                '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', out], check=True)
-json.dump({'run': idx.get('run'), 'from': steps[0], 'to': steps[-1], 'frames': n, 'bytes': os.path.getsize(out)},
-          open(os.path.join(OUT, 'radar_anim.json'), 'w'))
-print('anim:', n, 'frames', os.path.getsize(out), 'bytes', steps[0], '→', steps[-1], 'h')
+    out = os.path.join(OUT, 'radar_anim.mp4' if span == MAXH else f'radar_anim_{span}.mp4')
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(tmp, '%05d.jpg'),
+                    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', out], check=True)
+    print('anim', span, 'h:', n, 'frames', os.path.getsize(out), 'bytes', steps[0], '→', steps[-1], 'h')
+    return {'file': os.path.basename(out), 'from': steps[0], 'to': steps[-1], 'hours': span, 'frames': n}
+
+meta = {'run': idx.get('run'), 'h0': round(H0, 1), 'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'v': []}
+for span in VARIANTS:
+    st = [h for h in ALL if h <= H0 + span + 1.5]
+    if len(st) >= 3: meta['v'].append(make(st, span))
+if meta['v']:
+    big = meta['v'][-1]; meta.update({'from': big['from'], 'to': big['to']})
+    json.dump(meta, open(os.path.join(OUT, 'radar_anim.json'), 'w'))
+else:
+    print('anim: not enough radar frames')
