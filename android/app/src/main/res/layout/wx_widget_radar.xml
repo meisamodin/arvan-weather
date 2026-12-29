@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/x_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="8dp" android:background="@drawable/wx_night">
+    <TextView android:id="@+id/x_msg" style="@style/WxT" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:gravity="right" android:maxLines="1" android:ellipsize="end" />
+    <ImageView android:id="@+id/x_map" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="5dp" android:scaleType="centerCrop" android:contentDescription="radar" />
+</LinearLayout>
