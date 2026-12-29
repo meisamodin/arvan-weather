@@ -1,12 +1,12 @@
 {
- "versionCode": 1120,
- "versionName": "1.98.1",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1120/ArvanWeather.apk",
+ "versionCode": 1121,
+ "versionName": "1.99.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1121/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "V2Fall: GFS joins IFS and AIFS in the maps (each weighted by its record at Iran's stations; AIFS filled between its 6-hourly steps so every radar frame has the same mix); the radar's forecast at Iran's airports (stn_fc.json) and a 3-hourly scorecard against their METAR reports (verify.py, branch v2fall-verify), shown under the radar",
+ "notes": "• 🌳 صحنه‌ی صفحه‌ی اول فصل دارد: زمستان درخت‌ها بی‌برگ و چمن کم‌رنگ، بهار شکوفه، تابستان سبز، پاییز نارنجی و زرد؛ اگر برف باریده و هوا هنوز سرد است، زمین و شاخه‌ها سفید می‌مانند",
  "force": false,
- "size": 3777380
+ "size": 3778960
 }
