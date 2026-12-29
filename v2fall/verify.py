@@ -54,14 +54,15 @@ for k, s in fc['st'].items():
     f = s['f'].get(str(h))
     if not f: continue
     n += 1
-    for i, name in enumerate(cols[:4]):
+    for i, name in enumerate(cols):
+        if name == 'bolt' or i >= len(f): continue
         v = f[i]
         if v is None: continue
         c = DAY.setdefault(lead, {}).setdefault(name, [0, 0, 0, 0])   # hit, miss, false alarm, correct no
         w = v >= 0.1
         c[0 if (w and o['wet']) else 1 if (o['wet'] and not w) else 2 if w else 3] += 1
     t = DAY.setdefault(lead, {}).setdefault('bolt', [0, 0, 0, 0])
-    b = bool(f[4])
+    b = bool(f[cols.index('bolt')])
     t[0 if (b and o['ts']) else 1 if (o['ts'] and not b) else 2 if b else 3] += 1
 
 hist['done'] = (hist['done'] + [key])[-400:]
@@ -76,7 +77,7 @@ def score(c):
             'csi': round(a / (a + b + f), 3) if a + b + f else None, 'acc': round((a + z) / tot, 3) if tot else None}
 days = sorted(hist['days'])[-7:]
 S = {'at': now.strftime('%Y-%m-%dT%H:%MZ'), 'days': len(days), 'from': days[0] if days else '', 'models': {}, 'lead': {}}
-for name in cols[:4] + ['bolt']:
+for name in cols:
     tot = [0, 0, 0, 0]
     for d in days:
         for L, by in hist['days'][d].items():

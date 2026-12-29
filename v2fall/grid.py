@@ -108,6 +108,56 @@ try:
 except Exception as e:
     print('GFS unavailable:', e); GFS = {}
 
+# ---- more models for the rain (29 Dec, owner: «GFS sometimes errs — bring all the models»): Canada's GEM (15 km) and
+# Germany's ICON (13 km), both open data, the same run, every 3 h to 144 h; rain only (it is what the radar shows).
+# Each joins the mix with its own weight from Iran's stations and the radar's scorecard, so a model that errs counts less.
+RAINH = [h for h in STEPS3 if 0 < h <= 144]   # to 144 h like IFS's 3-hourly steps, so the mix does not change at the radar's end
+def _grab(urls, path):
+    import time
+    for u in urls:
+        for k in range(2):
+            try: urllib.request.urlretrieve(u, path); return u
+            except Exception: time.sleep(3)
+    raise RuntimeError('none of ' + urls[0])
+def get_gem(run):
+    d = run.strftime('%Y%m%d%H'); vals = []; grid = None
+    for f in RAINH:
+        p = f'/tmp/gem_{f:03d}.grib2'
+        _grab([f'https://dd.weather.gc.ca/today/model_gem_global/15km/grib2/lat_lon/{run.hour:02d}/{f:03d}/CMC_glb_APCP_SFC_0_latlon.15x.15_{d}_P{f:03d}.grib2',
+               f'https://dd.weather.gc.ca/model_gem_global/15km/grib2/lat_lon/{run.hour:02d}/{f:03d}/CMC_glb_APCP_SFC_0_latlon.15x.15_{d}_P{f:03d}.grib2'], p)
+        ds = xr.open_dataset(p, engine='cfgrib', backend_kwargs={'indexpath': ''}); v = ds[list(ds.data_vars)[0]]
+        lo = v['longitude'].values; lo = np.where(lo > 180, lo - 360, lo)
+        v = v.assign_coords(longitude=lo).sortby('longitude').sortby('latitude').sel(longitude=slice(BOX[0] - 1, BOX[1] + 1), latitude=slice(BOX[2] - 1, BOX[3] + 1))
+        vals.append(v.values / 1000); grid = v                                   # mm (kg/m²), from the start → m
+    st = np.array([np.timedelta64(h, 'h') for h in RAINH]).astype('timedelta64[ns]')
+    return {'tp': xr.DataArray(np.stack(vals), dims=('step', 'latitude', 'longitude'), coords={'step': st, 'latitude': grid.latitude.values, 'longitude': grid.longitude.values})}
+def get_icon(run, la_t, lo_t):
+    import bz2
+    from scipy.spatial import cKDTree
+    d = run.strftime('%Y%m%d%H'); B = f'https://opendata.dwd.de/weather/nwp/icon/grib/{run.hour:02d}'
+    def one(url):
+        _grab([url], '/tmp/icon.bz2'); open('/tmp/icon.grib2', 'wb').write(bz2.decompress(open('/tmp/icon.bz2', 'rb').read()))
+        ds = xr.open_dataset('/tmp/icon.grib2', engine='cfgrib', backend_kwargs={'indexpath': ''}); return ds[list(ds.data_vars)[0]].values.ravel()
+    clat = one(f'{B}/clat/icon_global_icosahedral_time-invariant_{d}_CLAT.grib2.bz2'); clon = one(f'{B}/clon/icon_global_icosahedral_time-invariant_{d}_CLON.grib2.bz2')
+    if np.abs(clat).max() < 3.5: clat, clon = np.degrees(clat), np.degrees(clon)   # radians in some files
+    keep = (clat > BOX[2] - 2) & (clat < BOX[3] + 2) & (clon > BOX[0] - 2) & (clon < BOX[1] + 2)
+    idx = np.where(keep)[0]; tree = cKDTree(np.c_[clat[idx], clon[idx] * np.cos(np.radians(32))])
+    LO_, LA_ = np.meshgrid(lo_t, la_t); _, nn = tree.query(np.c_[LA_.ravel(), LO_.ravel() * np.cos(np.radians(32))]); pick = idx[nn]
+    vals = []
+    for f in RAINH:
+        v = one(f'{B}/tot_prec/icon_global_icosahedral_single-level_{d}_{f:03d}_TOT_PREC.grib2.bz2')
+        vals.append(v[pick].reshape(LA_.shape) / 1000)                          # kg/m² from the start → m
+    st = np.array([np.timedelta64(h, 'h') for h in RAINH]).astype('timedelta64[ns]')
+    return {'tp': xr.DataArray(np.stack(vals), dims=('step', 'latitude', 'longitude'), coords={'step': st, 'latitude': la_t, 'longitude': lo_t})}
+try:
+    GEM = get_gem(run_ifs); print('GEM', len(RAINH), 'steps')
+except Exception as e:
+    print('GEM unavailable:', e); GEM = {}
+try:
+    ICON = get_icon(run_ifs, IFS['tp'].latitude.values, IFS['tp'].longitude.values); print('ICON', len(RAINH), 'steps')
+except Exception as e:
+    print('ICON unavailable:', e); ICON = {}
+
 # ---- V2Fall weights ----
 W = {}
 try:
@@ -129,7 +179,7 @@ try:
     VS = json.load(urllib.request.urlopen('https://raw.githubusercontent.com/meisamodin/arvan-weather/v2fall-verify/summary.json', timeout=30)).get('models') or {}
 except Exception as e:
     print('scorecard unavailable:', e)
-VK = {'ecmwf_ifs025': 'ifs', 'ecmwf_aifs025_single': 'aifs', 'gfs_seamless': 'gfs'}
+VK = {'ecmwf_ifs025': 'ifs', 'ecmwf_aifs025_single': 'aifs', 'gfs_seamless': 'gfs', 'gem_seamless': 'gem', 'icon_seamless': 'icon'}
 def wof(var, name, d):
     g = (W.get('global') or {}).get(var) or {}; M = W.get('models') or []
     try: w = float(g['w'][M.index(name)]) or d
@@ -138,7 +188,7 @@ def wof(var, name, d):
         mx = VS.get('mix') or {}; c = (VS.get(VK.get(name, '')) or {}).get('csi')
         if (mx.get('wet_obs') or 0) >= 40 and c is not None:
             cs = [((VS.get(k) or {}).get('csi') or 0) for k in VK.values()]; ws = sum(cs) or 1
-            w = 0.5 * w + 0.5 * (c / ws) * 0.4      # 0.4: about what the three stations' weights add up to
+            w = 0.5 * w + 0.5 * (c / ws) * 0.55     # 0.55: about what the five models' station weights add up to
     return w
 def mix(key, var):
     """IFS, AIFS and GFS, each weighted by how well it did at Iran's stations (weights.json); a step a model lacks is
@@ -146,7 +196,7 @@ def mix(key, var):
     a = IFS.get(key)
     if a is None: return None
     parts = [(a, wof(var, 'ecmwf_ifs025', .6))]
-    for M, name, d in ((AI, 'ecmwf_aifs025_single', .4), (GFS, 'gfs_seamless', .3)):
+    for M, name, d in ((AI, 'ecmwf_aifs025_single', .4), (GFS, 'gfs_seamless', .3), (GEM, 'gem_seamless', .3), (ICON, 'icon_seamless', .3)):
         b = M.get(key)
         if b is not None: parts.append((b.interp(latitude=a.latitude, longitude=a.longitude), wof(var, name, d)))
     out = a.copy() * 0; wsum = a.copy() * 0
@@ -456,15 +506,15 @@ if not SAMPLE and RADAR:
             if da is None: return None
             try: return da.interp(latitude=lat, longitude=lon)
             except Exception: return None
-        Mi, Ma, Mg = IFS.get('tp'), onto(AI.get('tp')), onto(GFS.get('tp'))
+        Mi, Ma, Mg, Me, Mc = IFS.get('tp'), onto(AI.get('tp')), onto(GFS.get('tp')), onto(GEM.get('tp')), onto(ICON.get('tp'))
         S = {}
         for k, (la_, lo_) in seen.items():
             yi = int(np.abs(lat - la_).argmin()); xi = int(np.abs(lon - lo_).argmin()); F = {}
             for h in RADAR:
                 b = any(abs(x[0] - lo_) <= .6 and abs(x[1] - la_) <= .6 for x in BOLTS.get(h, []))
-                F[str(h)] = [rate_at(TP, h, yi, xi), rate_at(Mi, h, yi, xi), rate_at(Ma, h, yi, xi), rate_at(Mg, h, yi, xi), 1 if b else 0]
+                F[str(h)] = [rate_at(TP, h, yi, xi), rate_at(Mi, h, yi, xi), rate_at(Ma, h, yi, xi), rate_at(Mg, h, yi, xi), 1 if b else 0, rate_at(Me, h, yi, xi), rate_at(Mc, h, yi, xi)]
             S[k] = {'la': la_, 'lo': lo_, 'f': F}
-        json.dump({'run': RUN.strftime('%Y-%m-%dT%HZ'), 'cols': ['mix', 'ifs', 'aifs', 'gfs', 'bolt'], 'st': S}, open(os.path.join(OUT, 'stn_fc.json'), 'w'), separators=(',', ':'))
+        json.dump({'run': RUN.strftime('%Y-%m-%dT%HZ'), 'cols': ['mix', 'ifs', 'aifs', 'gfs', 'bolt', 'gem', 'icon'], 'st': S}, open(os.path.join(OUT, 'stn_fc.json'), 'w'), separators=(',', ':'))
         print('station forecasts:', len(S), 'stations')
     except Exception as e:
         print('station forecasts failed:', e)
