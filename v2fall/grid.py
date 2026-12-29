@@ -119,38 +119,65 @@ def _grab(urls, path):
             try: urllib.request.urlretrieve(u, path); return u
             except Exception: time.sleep(3)
     raise RuntimeError('none of ' + urls[0])
+def _cut(v):
+    lo = v['longitude'].values; lo = np.where(lo > 180, lo - 360, lo)
+    return v.assign_coords(longitude=lo).sortby('longitude').sortby('latitude').sel(longitude=slice(BOX[0] - 1, BOX[1] + 1), latitude=slice(BOX[2] - 1, BOX[3] + 1))
+def _shift(cum, steps, run2, la, lo):
+    """a model run at another hour than IFS: its total rain is put on IFS's clock (hours from IFS's run); before its own
+    run starts, the mix of the others is its base, so only the rain after that is its own"""
+    d = int((run2 - run_ifs).total_seconds() // 3600)
+    out = {}
+    for h2, c in zip(steps, cum):
+        h1 = h2 + d
+        if h1 <= 0 or h1 > max(RAINH): continue
+        out[h1] = c
+    if not out: raise RuntimeError('no common hours')
+    hs = sorted(out); base = 0
+    if d > 0:
+        try: base = IFS['tp'].sel(step=np.timedelta64(d, 'h')).interp(latitude=la, longitude=lo).values
+        except Exception: base = 0
+    elif d < 0:
+        first = {h2: c for h2, c in zip(steps, cum)}.get(-d); base = -first if first is not None else 0
+    st = np.array([np.timedelta64(h, 'h') for h in hs]).astype('timedelta64[ns]')
+    return xr.DataArray(np.stack([out[h] + base for h in hs]), dims=('step', 'latitude', 'longitude'), coords={'step': st, 'latitude': la, 'longitude': lo})
 def get_gem(run):
-    d = run.strftime('%Y%m%d%H'); vals = []; grid = None
-    for f in RAINH:
-        p = f'/tmp/gem_{f:03d}.grib2'
-        _grab([f'https://dd.weather.gc.ca/today/model_gem_global/15km/grib2/lat_lon/{run.hour:02d}/{f:03d}/CMC_glb_APCP_SFC_0_latlon.15x.15_{d}_P{f:03d}.grib2',
-               f'https://dd.weather.gc.ca/model_gem_global/15km/grib2/lat_lon/{run.hour:02d}/{f:03d}/CMC_glb_APCP_SFC_0_latlon.15x.15_{d}_P{f:03d}.grib2'], p)
-        ds = xr.open_dataset(p, engine='cfgrib', backend_kwargs={'indexpath': ''}); v = ds[list(ds.data_vars)[0]]
-        lo = v['longitude'].values; lo = np.where(lo > 180, lo - 360, lo)
-        v = v.assign_coords(longitude=lo).sortby('longitude').sortby('latitude').sel(longitude=slice(BOX[0] - 1, BOX[1] + 1), latitude=slice(BOX[2] - 1, BOX[3] + 1))
-        vals.append(v.values / 1000); grid = v                                   # mm (kg/m²), from the start → m
-    st = np.array([np.timedelta64(h, 'h') for h in RAINH]).astype('timedelta64[ns]')
-    return {'tp': xr.DataArray(np.stack(vals), dims=('step', 'latitude', 'longitude'), coords={'step': st, 'latitude': grid.latitude.values, 'longitude': grid.longitude.values})}
+    # MSC's datamart keeps only today's runs; the IFS run when it is there, else today's newest
+    now = dt.datetime.now(dt.timezone.utc); tries = [run.replace(tzinfo=dt.timezone.utc) if run.tzinfo is None else run] + [now.replace(hour=h, minute=0, second=0, microsecond=0) for h in (12, 0)]
+    la = IFS['tp'].latitude.values; lo = IFS['tp'].longitude.values
+    for r2 in tries:
+        if r2 > now: continue
+        try:
+            cum = []; tot = None; steps = []
+            for f in range(3, max(RAINH) + 1, 3):
+                p = f'/tmp/gem_{f:03d}.grib2'
+                _grab([f'https://dd.weather.gc.ca/today/model_gdps/15km/{r2.hour:02d}/{f:03d}/{r2:%Y%m%d}T{r2.hour:02d}Z_MSC_GDPS_Precip-Accum3h_Sfc_LatLon0.15_PT{f:03d}H.grib2'], p)
+                ds = xr.open_dataset(p, engine='cfgrib', backend_kwargs={'indexpath': ''}); v = _cut(ds[list(ds.data_vars)[0]]).interp(latitude=la, longitude=lo)
+                b = np.nan_to_num(v.values) / 1000                                      # a 3-hour bucket in mm → m
+                tot = b if tot is None else tot + b; cum.append(tot.copy()); steps.append(f)
+            print('GEM run', r2)
+            return {'tp': _shift(cum, steps, r2.replace(tzinfo=None) if run_ifs.tzinfo is None else r2, la, lo)}
+        except Exception as e:
+            print('GEM', r2, e)
+    raise RuntimeError('no GEM run')
 def get_icon(run, la_t, lo_t):
-    import bz2
     from scipy.spatial import cKDTree
-    d = run.strftime('%Y%m%d%H'); B = f'https://opendata.dwd.de/weather/nwp/icon/grib/{run.hour:02d}'
+    R = f'{run:%Y-%m-%dT%H}:00'; B = 'https://opendata.dwd.de/weather/nwp/v1/m/icon/p'
     def one(url):
-        _grab([url], '/tmp/icon.bz2'); open('/tmp/icon.grib2', 'wb').write(bz2.decompress(open('/tmp/icon.bz2', 'rb').read()))
+        _grab([url], '/tmp/icon.grib2')
         ds = xr.open_dataset('/tmp/icon.grib2', engine='cfgrib', backend_kwargs={'indexpath': ''}); return ds[list(ds.data_vars)[0]].values.ravel()
-    clat = one(f'{B}/clat/icon_global_icosahedral_time-invariant_{d}_CLAT.grib2.bz2'); clon = one(f'{B}/clon/icon_global_icosahedral_time-invariant_{d}_CLON.grib2.bz2')
+    clat = one(f'{B}/CLAT/r/{R}/s/PT000H00M.grib2'); clon = one(f'{B}/CLON/r/{R}/s/PT000H00M.grib2')
     if np.abs(clat).max() < 3.5: clat, clon = np.degrees(clat), np.degrees(clon)   # radians in some files
     keep = (clat > BOX[2] - 2) & (clat < BOX[3] + 2) & (clon > BOX[0] - 2) & (clon < BOX[1] + 2)
     idx = np.where(keep)[0]; tree = cKDTree(np.c_[clat[idx], clon[idx] * np.cos(np.radians(32))])
     LO_, LA_ = np.meshgrid(lo_t, la_t); _, nn = tree.query(np.c_[LA_.ravel(), LO_.ravel() * np.cos(np.radians(32))]); pick = idx[nn]
     vals = []
     for f in RAINH:
-        v = one(f'{B}/tot_prec/icon_global_icosahedral_single-level_{d}_{f:03d}_TOT_PREC.grib2.bz2')
+        v = one(f'{B}/TOT_PREC/r/{R}/s/PT{f:03d}H00M.grib2')
         vals.append(v[pick].reshape(LA_.shape) / 1000)                          # kg/m² from the start → m
     st = np.array([np.timedelta64(h, 'h') for h in RAINH]).astype('timedelta64[ns]')
     return {'tp': xr.DataArray(np.stack(vals), dims=('step', 'latitude', 'longitude'), coords={'step': st, 'latitude': la_t, 'longitude': lo_t})}
 try:
-    GEM = get_gem(run_ifs); print('GEM', len(RAINH), 'steps')
+    GEM = get_gem(run_ifs); print('GEM', len(GEM['tp'].step), 'steps')
 except Exception as e:
     print('GEM unavailable:', e); GEM = {}
 try:
