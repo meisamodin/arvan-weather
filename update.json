@@ -1,12 +1,12 @@
 {
- "versionCode": 1116,
- "versionName": "1.96.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1116/ArvanWeather.apk",
+ "versionCode": 1118,
+ "versionName": "1.97.1",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1118/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 🌩️ رادار V2Fall زنده شد: طرح تازه و خواناتر، و روی نقشه باران می‌بارد (هرجا شدیدتر، تندتر و پرتر)، برف آرام می‌ریزد، رعد و برق می‌زند و باد می‌وزد. دکمه ✨ خاموش/روشنش می‌کند\n• 🧩 ویجت‌ها هر کدام عکس واقعی خودشان را در فهرست ویجت‌ها نشان می‌دهند (نه آیکون تکراری) و نام‌هایشان کوتاه و جدا شد؛ میان‌برهای آیکون نسخه‌ی سایت هم هرکدام آیکون خودشان را دارند",
+ "notes": "Radar accuracy: lightning only with strong instability and convective-strength rain (CAPE ≥500 with ≥1.5 mm/h, or ≥1000 with ≥0.8), at most 25 bolts; moving rain/snow stays inside the cells the model has it in (app radar, Iran map and the video); the frame says rain is the mean rate of the 3 h before",
  "force": false,
- "size": 3476228
+ "size": 3478084
 }
