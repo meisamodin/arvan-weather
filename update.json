@@ -1,12 +1,12 @@
 {
- "versionCode": 1118,
- "versionName": "1.97.1",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1118/ArvanWeather.apk",
+ "versionCode": 1119,
+ "versionName": "1.98.0",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1119/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "Radar accuracy: lightning only with strong instability and convective-strength rain (CAPE ≥500 with ≥1.5 mm/h, or ≥1000 with ≥0.8), at most 25 bolts; moving rain/snow stays inside the cells the model has it in (app radar, Iran map and the video); the frame says rain is the mean rate of the 3 h before",
+ "notes": "• 📡 روی رادار V2Fall دکمه‌ی «واقعی» آمد: رادار واقعیِ اندازه‌گیری‌شده‌ی الان روی قاب پیش‌بینی می‌نشیند تا ببینی پیش‌بینی چقدر درست بوده\n• 🌧️ اگر تا یک ساعت دیگر باران یا برف بیاید، زیر دمای صفحه‌ی اول نوشته می‌شود «حدود ۳۰ دقیقه دیگر باران»\n• 🗺️ ویجت تازه «رادار اطراف شهرت»: رادار پیش‌بینی V2Fall دور شهرت روی صفحه‌ی گوشی\n• 🎬 در خروجی رادار، ویدیوی زنده‌ی آماده (همان که بات می‌فرستد) با یک دکمه ذخیره یا فرستاده می‌شود",
  "force": false,
- "size": 3478084
+ "size": 3776872
 }
