@@ -66,6 +66,48 @@ try:
 except Exception as e:
     print('AIFS unavailable:', e); AI = {}
 
+# ---- GFS (NOAA, 0.25°), the third model of the maps (29 Dec, owner: «هرچی مدله وصل کن») — the same run as IFS, only
+# Iran's box, from NOMADS' filter; rain comes in 6-hour buckets (0-3, 0-6, 6-9, 6-12 …) and is summed back to a total
+def get_gfs(run):
+    import time, tempfile
+    out = {k: [] for k in ('tp', 't2m', 'u10', 'v10', 'msl', 'tcc')}; steps = []; cum = {0: None}; grid = None
+    base = 'https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?dir=%2Fgfs.{d}%2F{h:02d}%2Fatmos&file=gfs.t{h:02d}z.pgrb2.0p25.f{f:03d}'
+    q = ('&var_APCP=on&lev_surface=on&var_TMP=on&lev_2_m_above_ground=on&var_UGRD=on&var_VGRD=on&lev_10_m_above_ground=on'
+         '&var_PRMSL=on&lev_mean_sea_level=on&var_TCDC=on&lev_entire_atmosphere=on'
+         f'&subregion=&toplat={BOX[3] + 1}&leftlon={BOX[0] - 1}&rightlon={BOX[1] + 1}&bottomlat={BOX[2] - 1}')
+    for f in [x for x in STEPS3 if x > 0]:
+        u = base.format(d=run.strftime('%Y%m%d'), h=run.hour, f=f) + q; path = f'/tmp/gfs_{f:03d}.grib2'
+        for k in range(3):
+            try: urllib.request.urlretrieve(u, path); break
+            except Exception as e:
+                if k == 2: raise
+                time.sleep(4 + 6 * k)
+        def rd(keys):
+            ds = xr.open_dataset(path, engine='cfgrib', backend_kwargs={'filter_by_keys': keys, 'indexpath': ''})
+            v = ds[list(ds.data_vars)[0]]; lo = v['longitude'].values; lo = np.where(lo > 180, lo - 360, lo)
+            return v.assign_coords(longitude=lo).sortby('longitude').sortby('latitude'), ds
+        tp, ds = rd({'shortName': 'tp'})
+        # the bucket: GRIB's step range «s-e»
+        sr = str(ds['tp'].attrs.get('GRIB_stepRange', '') or getattr(ds, 'attrs', {}).get('GRIB_stepRange', ''))
+        try: s0 = int(sr.split('-')[0]) if '-' in sr else (f - (f % 6 or 6))
+        except Exception: s0 = f - (f % 6 or 6)
+        prev = cum.get(s0); tot = tp.values / 1000 + (0 if prev is None else prev)   # mm → m, like IFS
+        cum[f] = tot
+        steps.append(f); out['tp'].append(tot)
+        out['t2m'].append(rd({'shortName': '2t'})[0].values); out['u10'].append(rd({'shortName': '10u'})[0].values)
+        out['v10'].append(rd({'shortName': '10v'})[0].values); out['msl'].append(rd({'shortName': 'prmsl'})[0].values)
+        try: out['tcc'].append(rd({'shortName': 'tcc'})[0].values / 100)
+        except Exception: out['tcc'].append(np.full_like(out['t2m'][-1], np.nan))
+        grid = tp
+        time.sleep(0.6)
+    st = np.array([np.timedelta64(h, 'h') for h in steps]).astype('timedelta64[ns]')
+    return {k: xr.DataArray(np.stack(v), dims=('step', 'latitude', 'longitude'), coords={'step': st, 'latitude': grid.latitude.values, 'longitude': grid.longitude.values})
+            for k, v in out.items() if len(v) == len(steps)}
+try:
+    GFS = get_gfs(run_ifs); print('GFS', len(GFS.get('tp', [])), 'steps')
+except Exception as e:
+    print('GFS unavailable:', e); GFS = {}
+
 # ---- V2Fall weights ----
 W = {}
 try:
@@ -80,17 +122,27 @@ def wpair(var):
         return a / (a + b), b / (a + b)
     except Exception:
         return 0.6, 0.4
+def wof(var, name, d):
+    g = (W.get('global') or {}).get(var) or {}; M = W.get('models') or []
+    try: return float(g['w'][M.index(name)]) or d
+    except Exception: return d
 def mix(key, var):
+    """IFS, AIFS and GFS, each weighted by how well it did at Iran's stations (weights.json); a step a model lacks is
+    left to the others"""
     a = IFS.get(key)
     if a is None: return None
-    b = AI.get(key)
-    if b is None: return a
-    wa, wb = wpair(var)
-    b = b.interp(latitude=a.latitude, longitude=a.longitude)
-    common = sorted(set(a.step.values) & set(b.step.values))
-    out = a.copy()
-    out.loc[dict(step=common)] = wa * a.sel(step=common) + wb * b.sel(step=common)
-    return out  # steps only IFS has (every 3 h) stay IFS
+    parts = [(a, wof(var, 'ecmwf_ifs025', .6))]
+    for M, name, d in ((AI, 'ecmwf_aifs025_single', .4), (GFS, 'gfs_seamless', .3)):
+        b = M.get(key)
+        if b is not None: parts.append((b.interp(latitude=a.latitude, longitude=a.longitude), wof(var, name, d)))
+    out = a.copy() * 0; wsum = a.copy() * 0
+    for b, w in parts:
+        # a model with fewer steps (AIFS: every 6 h) is filled in time between its own steps, so every frame has the
+        # same mix (mixing only every other frame made the 3-hourly rain jump); outside its range → NaN, left out below
+        bb = b.interp(step=a.step)
+        ok = np.isfinite(bb)
+        out = out + xr.where(ok, bb * w, 0); wsum = wsum + xr.where(ok, w, 0)
+    return xr.where(wsum > 0, out / wsum.where(wsum > 0), a)
 
 TP = mix('tp', 'p'); T2 = mix('t2m', 't'); U = mix('u10', 'w'); V = mix('v10', 'w'); P = mix('msl', 't'); CC = mix('tcc', 't'); CAPE = IFS.get('cape')
 lat = T2.latitude.values; lon = T2.longitude.values
@@ -247,8 +299,9 @@ S2 = _LSC.from_list('s2', [(0, '#bfe3ff'), (.35, '#7cc4ff'), (.6, '#c7d2fe'), (.
 M2 = _LSC.from_list('m2', [(0, '#fbcfe8'), (1, '#db2777')])
 def _smooth(a, sig=1.1):
     return _gf(_zm(np.nan_to_num(np.asarray(a, dtype=float)), UP, order=3), sig * UP / 2)
+BOLTS = {}
 def radar_frame2(h, rate, cloud, t2, cape, name, u=None, v_=None):
-    bolts = []
+    bolts = BOLTS.setdefault(h, [])
     fig.clf()
     ax = fig.add_axes([0.01, 0.12, 0.98, 0.80], projection=ccrs.PlateCarree())
     ax.set_extent(BOX, ccrs.PlateCarree())
@@ -275,7 +328,7 @@ def radar_frame2(h, rate, cloud, t2, cape, name, u=None, v_=None):
             for y_, x_ in zip(yy, xx):
                 key = (int(AU[y_] / 0.9), int(LU[x_] / 0.9)); w = cu[y_, x_] * ru[y_, x_]
                 if key not in seen or w > seen[key][0]: seen[key] = (w, y_, x_)
-            pts = sorted(seen.values(), reverse=True)[:25]; bolts = [[round(float(LU[x_]), 2), round(float(AU[y_]), 2), round(min(1.0, w / 3000), 2)] for w, y_, x_ in pts]
+            pts = sorted(seen.values(), reverse=True)[:25]; bolts[:] = [[round(float(LU[x_]), 2), round(float(AU[y_]), 2), round(min(1.0, w / 3000), 2)] for w, y_, x_ in pts]
             ax.scatter([LU[x_] for _, _, x_ in pts], [AU[y_] for _, y_, _ in pts], marker=BOLT, s=110, color='#fde047', edgecolors='#422006', linewidths=.6, transform=ccrs.PlateCarree(), zorder=6)
     ax.add_feature(cf.COASTLINE.with_scale('50m'), linewidth=.7, edgecolor='#cbd5e1', zorder=4)
     ax.add_feature(cf.BORDERS.with_scale('50m'), linewidth=1, edgecolor='#e2e8f0', zorder=4)
@@ -364,6 +417,44 @@ for h in steps:
             frame('storm', i, np.where(rain6 > 0.5, cp, 0))
         except Exception as e: print('storm frame', e)
     print('hour', h, 'done', flush=True)
+# ---- the radar's forecast at Iran's weather stations (airports' METAR), for v2fall/verify.py: every 3-hourly frame,
+# the rain rate of the mix and of each model alone (mm/h, the 3 hours before), and whether a bolt is drawn near —
+# so the radar can be scored against what the stations really reported, model by model
+if not SAMPLE and RADAR:
+    try:
+        req = urllib.request.Request('https://aviationweather.gov/api/data/metar?bbox=%s,%s,%s,%s&hours=3&format=json' % (24, 43.5, 40.5, 64), headers={'User-Agent': 'V2Fall/1.0'})
+        M = json.load(urllib.request.urlopen(req, timeout=60)); seen = {}
+        for m in M:
+            k = m.get('icaoId'); la_, lo_ = m.get('lat'), m.get('lon')
+            if k and la_ is not None and lo_ is not None and BOX[2] <= la_ <= BOX[3] and BOX[0] <= lo_ <= BOX[1]: seen[k] = (round(float(la_), 3), round(float(lo_), 3))
+        def rate_at(da, h, yi, xi):
+            if da is None: return None
+            try:
+                a1 = da.sel(step=np.timedelta64(h, 'h'), method=None) if np.timedelta64(h, 'h') in da.step.values else da.interp(step=np.timedelta64(h, 'h'))
+                a0 = da.sel(step=np.timedelta64(h - 3, 'h')) if np.timedelta64(h - 3, 'h') in da.step.values else (da.interp(step=np.timedelta64(h - 3, 'h')) if h > 3 else None)
+                v1 = float(a1.values[yi, xi]) if a1.ndim == 2 else float(a1.interp(latitude=lat[yi], longitude=lon[xi]))
+                v0 = 0.0 if a0 is None else (float(a0.values[yi, xi]) if a0.ndim == 2 else float(a0.interp(latitude=lat[yi], longitude=lon[xi])))
+                v = max(0.0, (v1 - v0) * 1000 / 3)
+                return None if not math.isfinite(v) else round(v, 3)
+            except Exception:
+                return None
+        def onto(da):  # a model on its own grid → the mix's grid
+            if da is None: return None
+            try: return da.interp(latitude=lat, longitude=lon)
+            except Exception: return None
+        Mi, Ma, Mg = IFS.get('tp'), onto(AI.get('tp')), onto(GFS.get('tp'))
+        S = {}
+        for k, (la_, lo_) in seen.items():
+            yi = int(np.abs(lat - la_).argmin()); xi = int(np.abs(lon - lo_).argmin()); F = {}
+            for h in RADAR:
+                b = any(abs(x[0] - lo_) <= .6 and abs(x[1] - la_) <= .6 for x in BOLTS.get(h, []))
+                F[str(h)] = [rate_at(TP, h, yi, xi), rate_at(Mi, h, yi, xi), rate_at(Ma, h, yi, xi), rate_at(Mg, h, yi, xi), 1 if b else 0]
+            S[k] = {'la': la_, 'lo': lo_, 'f': F}
+        json.dump({'run': RUN.strftime('%Y-%m-%dT%HZ'), 'cols': ['mix', 'ifs', 'aifs', 'gfs', 'bolt'], 'st': S}, open(os.path.join(OUT, 'stn_fc.json'), 'w'), separators=(',', ':'))
+        print('station forecasts:', len(S), 'stations')
+    except Exception as e:
+        print('station forecasts failed:', e)
+
 if SAMPLE:
     os.makedirs(OUT, exist_ok=True)
     for _, h, rate, cc, t2, cp, u_, v2_ in sorted(SAMP, key=lambda x: -x[0])[:4]:

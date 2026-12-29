@@ -1,0 +1,21 @@
+name: V2Fall radar scorecard
+# Every 3 hours: the radar's forecast against Iran's airport reports (v2fall/verify.py), kept on the branch
+# «v2fall-verify» (history.json, summary.json). Not part of the app release.
+on:
+  schedule:
+    - cron: '7 1,4,7,10,13,16,19,22 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: v2fall-verify, cancel-in-progress: false }
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scorecard
+        run: |
+          git fetch -q origin v2fall-verify && git worktree add -q ~/v v2fall-verify || { git worktree add -q --orphan -b v2fall-verify ~/v || { mkdir -p ~/v && cd ~/v && git init -q -b v2fall-verify; }; }
+          python3 v2fall/verify.py ~/v
+          cd ~/v && git add -A && { git diff --cached --quiet || { git -c user.name=odin -c user.email=odin@users.noreply.github.com commit -qm "radar scorecard $(date -u +%FT%H)" && git push -q "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" HEAD:v2fall-verify; }; }

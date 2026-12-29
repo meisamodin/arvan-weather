@@ -495,7 +495,7 @@ body[data-fx=fog]{--bg1:#6b7480!important;--bg2:#a9b1ba!important}
 
 <script>
 'use strict';
-const VERSION='1.98.0';
+const VERSION='1.98.1';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem('aw.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('aw.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('aw.'+k)}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6303,6 +6303,11 @@ html.awin #t-now>:not(.hero){animation:awIn .55s cubic-bezier(.2,.8,.2,1) both;a
   el._rv=el._rv||{on:false};el._rv.k=k;el._rv.h=h;el._rv.I=I;
   if(!el._rv.btn){const top=el.querySelector('.top');if(top){const b=document.createElement('button');b.className='chip';b.id='gReal';b.textContent='📡 '+T('واقعی','Real');b.title=T('رادار واقعی الان روی قاب نزدیک به الان','The real radar now over the frame nearest to now');top.insertBefore(b,top.querySelector('#gDl'));el._rv.btn=b;b.onclick=()=>toggle(el,img)}}
   if(el._rv.btn)el._rv.btn.style.display=k==='radar'?'':'none';
+  // the radar's own scorecard (v2fall/verify.py): last 7 days against Iran's airport reports
+  if(!el._sc){el._sc=document.createElement('div');el._sc.className='note';el._sc.style.cssText='padding:4px 14px;font-size:12.5px';const st=document.getElementById('gStage');st&&st.after(el._sc);
+   mapsFetch('verify_summary.json?t='+Math.floor(Date.now()/36e5),9000).then(r=>r.ok?r.json():null).then(S=>{const m=S&&S.models&&S.models.mix;if(!m){el._sc.dataset.t='';return}
+    el._sc.dataset.t=m.wet_obs>=10&&m.pod!=null?'🎯 '+T('درستی رادار در '+fa(S.days)+' روز گذشته، با گزارش فرودگاه‌های ایران: از '+fa(m.wet_obs)+' بارش واقعی، '+fa(Math.round(m.pod*100))+'٪ را از قبل نشان داد'+(m.far!=null?' · '+fa(Math.round((1-m.far)*100))+'٪ از بارش‌هایی که نشان داد واقعاً آمد':''),'Radar check, last '+S.days+' days against Iran\'s airport reports: caught '+Math.round(m.pod*100)+'% of '+m.wet_obs+' real rains'+(m.far!=null?' · '+Math.round((1-m.far)*100)+'% of its rains were real':'')):'🎯 '+T('درستی رادار با گزارش فرودگاه‌ها در حال اندازه‌گیری است','The radar is being checked against airport reports');el._sc.textContent=el._rv.k==='radar'?el._sc.dataset.t:''}).catch(()=>{})}
+  el._sc.textContent=k==='radar'?(el._sc.dataset.t||''):'';
   if(el._rv.on)draw(el,img)};
  async function toggle(el,img){const R=el._rv;if(R.on){R.on=false;R.btn.classList.remove('on');R.cv&&(R.cv.style.opacity='0');return}
   try{const j=await rvGet(),p=(j.radar&&j.radar.past)||[],fr=p[p.length-1];if(!fr)throw 0;R.fr=fr;R.host=j.host;
