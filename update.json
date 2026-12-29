@@ -1,12 +1,12 @@
 {
- "versionCode": 1119,
- "versionName": "1.98.0",
- "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1119/ArvanWeather.apk",
+ "versionCode": 1120,
+ "versionName": "1.98.1",
+ "apk": "https://github.com/meisamodin/arvan-weather/releases/download/apk-1120/ArvanWeather.apk",
  "mirrors": [
   "https://cdn.jsdelivr.net/gh/meisamodin/arvan-weather@dl/ArvanWeather.apk",
   "https://raw.githubusercontent.com/meisamodin/arvan-weather/dl/ArvanWeather.apk"
  ],
- "notes": "• 📡 روی رادار V2Fall دکمه‌ی «واقعی» آمد: رادار واقعیِ اندازه‌گیری‌شده‌ی الان روی قاب پیش‌بینی می‌نشیند تا ببینی پیش‌بینی چقدر درست بوده\n• 🌧️ اگر تا یک ساعت دیگر باران یا برف بیاید، زیر دمای صفحه‌ی اول نوشته می‌شود «حدود ۳۰ دقیقه دیگر باران»\n• 🗺️ ویجت تازه «رادار اطراف شهرت»: رادار پیش‌بینی V2Fall دور شهرت روی صفحه‌ی گوشی\n• 🎬 در خروجی رادار، ویدیوی زنده‌ی آماده (همان که بات می‌فرستد) با یک دکمه ذخیره یا فرستاده می‌شود",
+ "notes": "V2Fall: GFS joins IFS and AIFS in the maps (each weighted by its record at Iran's stations; AIFS filled between its 6-hourly steps so every radar frame has the same mix); the radar's forecast at Iran's airports (stn_fc.json) and a 3-hourly scorecard against their METAR reports (verify.py, branch v2fall-verify), shown under the radar",
  "force": false,
- "size": 3776872
+ "size": 3777380
 }
