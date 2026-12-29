@@ -42,6 +42,12 @@ jobs:
       - name: Maps
         if: steps.chk.outputs.go == '1' && !inputs.sample
         run: python3 v2fall/grid.py ~/maps
+      - name: Radar video for the bot (radar_anim.mp4)
+        if: steps.chk.outputs.go == '1' && !inputs.sample
+        continue-on-error: true
+        run: |
+          which ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          python3 v2fall/radar_anim.py ~/maps
       - name: Publish
         if: steps.chk.outputs.go == '1' && !inputs.sample
         run: |
