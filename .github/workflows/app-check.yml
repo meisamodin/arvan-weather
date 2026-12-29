@@ -1,0 +1,53 @@
+name: app code check
+# A change proposed by the bot's /fix (owner, 29 Dec): before the owner can press «ادغام», every script of the web app
+# must still parse, the Python must compile, the Android XML must be well-formed, and — when Java or XML changed — the
+# Android app must still build. Nothing is published from here.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    name: app code check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Web app scripts parse
+        run: |
+          node -e '
+          const fs=require("fs"),vm=require("vm");let bad=0;
+          for(const f of ["index.html","tools.html"]){if(!fs.existsSync(f))continue;const h=fs.readFileSync(f,"utf8");let i=0;
+           for(const m of h.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="(?:application\/ld\+json|text\/template|module)")[^>]*>([\s\S]*?)<\/script>/g)){i++;try{new vm.Script(m[1],{filename:f+"#script"+i})}catch(e){bad++;console.log("✗",f,"script",i,e.message)}}
+           console.log(f,i,"scripts")}
+          for(const f of ["sw.js"])if(fs.existsSync(f))try{new vm.Script(fs.readFileSync(f,"utf8"))}catch(e){bad++;console.log("✗",f,e.message)}
+          for(const f of ["en.json","manifest.webmanifest"])if(fs.existsSync(f))try{JSON.parse(fs.readFileSync(f,"utf8"))}catch(e){bad++;console.log("✗",f,e.message)}
+          process.exit(bad?1:0)'
+      - name: Python compiles, XML is well-formed
+        run: |
+          python3 -m py_compile v2fall/*.py
+          python3 - <<'EOF'
+          import glob, sys, xml.etree.ElementTree as ET
+          bad = 0
+          for f in glob.glob('android/app/src/main/**/*.xml', recursive=True):
+              try: ET.parse(f)
+              except Exception as e: bad += 1; print('✗', f, e)
+          sys.exit(1 if bad else 0)
+          EOF
+      - name: Did Android change?
+        id: ch
+        run: git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -q '^android/' && echo a=1 >> $GITHUB_OUTPUT || echo a=0 >> $GITHUB_OUTPUT
+      - uses: actions/setup-java@v4
+        if: steps.ch.outputs.a == '1'
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.ch.outputs.a == '1'
+        with: { gradle-version: '8.7' }
+      - name: Android builds
+        if: steps.ch.outputs.a == '1'
+        run: |
+          W=android/app/src/main/assets/www; rm -rf $W && mkdir -p $W
+          cp index.html sw.js manifest.webmanifest privacy.html tools.html en.json $W/ 2>/dev/null || true; cp -r icons $W/
+          gradle -p android assembleDirectDebug --no-daemon
