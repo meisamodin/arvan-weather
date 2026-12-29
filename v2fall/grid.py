@@ -385,7 +385,8 @@ try:
         tp = cut(TP.isel(step=k).values * 1000)
         inc = np.zeros_like(tp) if last_tp is None else np.clip(tp - last_tp, 0, None); last_tp = tp
         frac = np.clip((2 - t2) / 1.5, 0, 1)
-        a = acc.setdefault(day, {'hi': t2.copy(), 'lo': t2.copy(), 'p': np.zeros_like(tp), 's': np.zeros_like(tp), 'w': ws.copy(), 'h': []})
+        a = acc.setdefault(day, {'hi': t2.copy(), 'lo': t2.copy(), 'p': np.zeros_like(tp), 's': np.zeros_like(tp), 'w': ws.copy(), 'h': [], 'u': np.zeros_like(tp), 'v': np.zeros_like(tp)})
+        a['u'] += cut(U.isel(step=k).values); a['v'] += cut(V.isel(step=k).values)
         a['hi'] = np.maximum(a['hi'], t2); a['lo'] = np.minimum(a['lo'], t2); a['p'] += inc; a['s'] += inc * frac; a['w'] = np.maximum(a['w'], ws); a['h'].append(h)
     keep = [d for d, a in acc.items() if a['h'][-1] - a['h'][0] >= 12]
     enc = {'hi': lambda x: np.round((x + 40) * 2), 'lo': lambda x: np.round((x + 40) * 2), 'p': lambda x: np.round(40 * np.log1p(x)), 's': lambda x: np.round(40 * np.log1p(x)), 'w': lambda x: np.round(x)}
@@ -394,9 +395,16 @@ try:
         for v in ['hi', 'lo', 'p', 's', 'w']:
             buf += np.clip(np.nan_to_num(enc[v](acc[d][v]), nan=255), 0, 254).astype(np.uint8).tobytes()
     open(os.path.join(OUT, 'v2f_daily.bin'), 'wb').write(bytes(buf))
+    # the day's mean wind (m/s, east and north), for the moving wind on the app's map: a second file so the first keeps its layout
+    uvb = bytearray()
+    for d in keep:
+        for c in 'uv':
+            uvb += np.clip(np.nan_to_num(np.round((acc[d][c] / max(1, len(acc[d]['h'])) + 64) * 2), nan=255), 0, 254).astype(np.uint8).tobytes()
+    open(os.path.join(OUT, 'v2f_dailyuv.bin'), 'wb').write(bytes(uvb))
     DAILY = {'file': 'v2f_daily.bin', 'lat0': float(la_s[ordr][0]), 'lon0': float(lo_s[0]), 'dlat': float(abs(lat[1] - lat[0])), 'dlon': float(abs(lon[1] - lon[0])),
              'ny': int(la_ok.sum()), 'nx': int(lo_ok.sum()), 'days': keep, 'vars': ['hi', 'lo', 'p', 's', 'w'],
-             'enc': {'hi': 'b/2-40', 'lo': 'b/2-40', 'p': 'expm1(b/40)', 's': 'expm1(b/40)', 'w': 'b'}}
+             'enc': {'hi': 'b/2-40', 'lo': 'b/2-40', 'p': 'expm1(b/40)', 's': 'expm1(b/40)', 'w': 'b'},
+             'uv': {'file': 'v2f_dailyuv.bin', 'vars': ['u', 'v'], 'enc': 'b/2-64 m/s'}}
     print('daily field:', len(keep), 'days', DAILY['ny'], 'x', DAILY['nx'], len(buf), 'bytes')
 except Exception as e:
     print('daily field failed:', e)
